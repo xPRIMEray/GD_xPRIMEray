@@ -1,0 +1,130 @@
+{
+ "schema": "xPRIMEray.HudHelpSurfaces",
+ "version": "1.0",
+ "phrases": {
+  "pointer": "Scene shortcuts (?:remain|stay) active",
+  "pnote_policy": "P(?: Profile)?:? [^\\n]*LIVE \\+ next(?:[- ]acquisition)?|P Profile \\(LIVE \\+ next\\)|P changes [^\\n]*LIVE",
+  "pnote_seal": "seal kept|seal(?:ed evidence)? (?:is )?unchanged|this seal is unchanged"
+ },
+ "tokens": {
+  "P": "(?<![A-Za-z+])P(?![A-Za-z0-9])",
+  "F": "(?<![A-Za-z+])F(?![A-Za-z0-9])",
+  "Tab": "(?<![A-Za-z+])Tab\\b",
+  "O": "(?<![A-Za-z+])O(?![A-Za-z])",
+  "F1": "(?<![A-Za-z+])F1(?![0-9])",
+  "F2": "(?<![A-Za-z+])F2(?![0-9])|F1/F2",
+  "F6": "(?<![A-Za-z+])F6(?![0-9])",
+  "F7": "(?<![A-Za-z+])F7(?![0-9])|F6-F9",
+  "F8": "(?<![A-Za-z+])F8(?![0-9])|F6-F9",
+  "F9": "(?<![A-Za-z+])F9(?![0-9])|F6-F9",
+  "F10": "(?<![A-Za-z+])F10\\b",
+  "I": "(?<![A-Za-z+])I(?![A-Za-z])",
+  "Esc": "(?<![A-Za-z+])Esc\\b",
+  "G": "(?<![A-Za-z+])G(?![A-Za-z])",
+  "Q": "(?<![A-Za-z+])Q(?![A-Za-z])",
+  "N": "(?<![A-Za-z+])N(?![A-Za-z])",
+  "H": "(?<![A-Za-z+])H(?![A-Za-z])",
+  "V": "(?<![A-Za-z+])V(?![A-Za-z])",
+  "R": "(?<![A-Za-z+])R(?![A-Za-z])",
+  "L": "(?<![A-Za-z+])L(?![A-Za-z])",
+  "[": "\\[",
+  "]": "\\]",
+  "WASD": "\\bWASD\\b",
+  "Shift": "(?<![A-Za-z])Shift(?![+A-Za-z])",
+  "Mouse": "\\b[Mm]ouse\\b",
+  ",": "(?:^|[\\s\\u00b7|]),(?=\\s|$)",
+  ".": "(?:^|[\\s\\u00b7|/])\\.(?=\\s|$)",
+  "0": "(?<![\\w.%])0(?![\\w.])",
+  "1": "(?<![\\w.%])1(?![\\w.])"
+ },
+ "surfaces": [
+  {
+   "id": "wb.card.inspect",
+   "file": "UI/InstrumentStatusCard.gd",
+   "function": "_secondary_control_reference",
+   "select": {
+    "contains": "Suspended until Esc"
+   },
+   "kind": "complete_reference",
+   "partition": "card",
+   "contexts": [
+    "workbench.inspect",
+    "workbench.pixel_life"
+   ],
+   "require": [
+    "pnote_policy",
+    "pnote_seal"
+   ],
+   "owner_note": "Workbench card, Inspect and Pixel Life (input disabled) variant"
+  },
+  {
+   "id": "wb.card.normal",
+   "file": "UI/InstrumentStatusCard.gd",
+   "function": "_secondary_control_reference",
+   "select": {
+    "contains": "Opacity"
+   },
+   "kind": "partial_hint",
+   "partition": "all_active",
+   "contexts": [
+    "workbench.instrument"
+   ],
+   "require": []
+  },
+  {
+   "id": "wb.observer",
+   "file": "Transport/TransportChamberOrchestrator.gd",
+   "function": "_on_locomotion_mode_changed",
+   "select": {
+    "contains": "Esc Inspect"
+   },
+   "kind": "partial_hint",
+   "partition": "all_active",
+   "contexts": [
+    "workbench.explore",
+    "workbench.instrument"
+   ],
+   "route": "Esc Inspect",
+   "require": [
+    "pnote_policy"
+   ]
+  },
+  {
+   "id": "gal.truth.full",
+   "file": "Experiences/SuspendedPortalGalleryController.gd",
+   "function": "_update_presentation_hud",
+   "select": {
+    "contains": "THE OPTICAL FUNHOUSE / INSTRUMENT"
+   },
+   "kind": "complete_reference",
+   "partition": "disabled_lines",
+   "contexts": [
+    "gallery.instrument"
+   ],
+   "header_only": true,
+   "require": [
+    "pnote_policy",
+    "pnote_seal"
+   ]
+  },
+  {
+   "id": "pl.title",
+   "file": "UI/PixelLifeInspector.gd",
+   "function": "_render",
+   "select": {
+    "contains": "PIXEL LIFE"
+   },
+   "kind": "active_reference",
+   "partition": "all_active",
+   "contexts": [
+    "workbench.pixel_life"
+   ],
+   "require": [
+    "pointer",
+    "pnote_policy",
+    "pnote_seal"
+   ],
+   "owner_note": "Pixel Life local warning. At portrait layouts Pixel Life covers the instrument card (measured), so the title must itself state that scene shortcuts stay active, list them completely, and carry the P and seal notes."
+  }
+ ]
+}

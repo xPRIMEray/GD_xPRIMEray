@@ -1,0 +1,116 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$id": "xPRIMEray.HudControlRegistry/1.0",
+ "title": "xPRIMEray offline HUD control registry",
+ "type": "object",
+ "required": ["schema", "version", "generated_from", "phase_order", "contexts", "scene_closure", "navigates", "input_map",
+              "controls", "gui_routes", "acknowledged_unregistered", "unbound_actions", "summary"],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {"enum": ["xPRIMEray.HudControlRegistry"]},
+  "version": {"enum": ["1.0"]},
+  "generated_from": {
+   "type": "object", "required": ["extractor", "annotations_sha256", "sources"], "additionalProperties": false,
+   "properties": {
+    "extractor": {"type": "string", "pattern": "^xPRIMEray\\.HudHandlerFacts/"},
+    "annotations_sha256": {"$ref": "#/definitions/sha256"},
+    "sources": {"type": "object", "additionalProperties": {
+     "type": "object", "required": ["sha256", "git_blob_sha1", "bytes"], "additionalProperties": false,
+     "properties": {"sha256": {"$ref": "#/definitions/sha256"}, "git_blob_sha1": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+                    "bytes": {"type": "integer"}}}}
+   }
+  },
+  "phase_order": {"type": "array", "items": {"type": "string"}, "minItems": 6},
+  "contexts": {"type": "array", "minItems": 1, "items": {
+   "type": "object", "required": ["id", "scene", "establish", "lazy_instanced"], "additionalProperties": false,
+   "properties": {"id": {"type": "string", "pattern": "^(workbench|gallery)\\.[a-z_]+$"}, "scene": {"enum": ["workbench", "gallery"]},
+                  "establish": {"type": "string"}, "lazy_instanced": {"type": "array", "items": {"type": "string"}}}}},
+  "scene_closure": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+  "navigates": {"type": "object"},
+  "input_map": {"type": "object"},
+  "controls": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/control"}},
+  "gui_routes": {"type": "array", "items": {"$ref": "#/definitions/route_entry"}},
+  "acknowledged_unregistered": {"type": "array"},
+  "unbound_actions": {"type": "array", "items": {"type": "string"}},
+  "summary": {"type": "object", "required": ["controls", "gui_routes", "facts", "facts_registered", "acknowledged_unregistered"]}
+ },
+ "definitions": {
+  "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+  "status": {"type": "object", "required": ["status", "reason"], "additionalProperties": false,
+   "properties": {"status": {"enum": ["ACTIVE", "SUSPENDED", "DISABLED", "ABSENT", "UNBOUND"]}, "reason": {"type": "string"}}},
+  "handler": {
+   "type": "object",
+   "required": ["script", "script_sha256", "script_git_blob", "function", "line", "phase", "phase_rank", "input", "press", "echo",
+                "modifiers", "state_conditions", "propagation", "calls", "anchor_sha256"],
+   "additionalProperties": false,
+   "properties": {
+    "script": {"type": "string", "pattern": "\\.(gd|cs)$"},
+    "script_sha256": {"$ref": "#/definitions/sha256"},
+    "script_git_blob": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "function": {"type": "string"},
+    "line": {"type": "integer"},
+    "phase": {"type": "string", "pattern": "^(input|gui_input|gui_input\\(signal\\)|shortcut_input|unhandled_key_input|unhandled_input|poll:\\w+)$"},
+    "phase_rank": {"type": ["integer", "null"]},
+    "input": {"type": "object", "required": ["kind", "code"], "additionalProperties": false,
+     "properties": {"kind": {"enum": ["key", "mouse_button", "mouse_motion", "action_event", "action_poll", "key_poll"]}, "code": {"type": "string"}}},
+    "press": {"enum": ["press", "release", "press_and_release", "held(poll)", "motion"]},
+    "echo": {"enum": ["accepted", "rejected", "only", "n/a"]},
+    "modifiers": {"type": "object", "required": ["shift", "ctrl", "alt", "meta"], "additionalProperties": false,
+     "properties": {"shift": {"$ref": "#/definitions/mod"}, "ctrl": {"$ref": "#/definitions/mod"},
+                    "alt": {"$ref": "#/definitions/mod"}, "meta": {"$ref": "#/definitions/mod"}}},
+    "state_conditions": {"type": "array", "items": {"type": "object", "required": ["atom", "polarity"],
+     "properties": {"atom": {"type": "string"}, "polarity": {"type": "boolean"}}}},
+    "propagation": {"enum": ["consumed", "not_consumed", "n/a(poll)"]},
+    "calls": {"type": "array", "items": {"type": "string"}},
+    "anchor_sha256": {"$ref": "#/definitions/sha256"}
+   }
+  },
+  "mod": {"enum": ["required", "forbidden", "alters", "ignored", "n/a"]},
+  "control": {
+   "type": "object",
+   "required": ["control_id", "label", "help_tokens", "initiator", "operator_facing", "authoritative_state_owner", "invoked_setter",
+                "effect_class", "scientific_effect", "observables", "notes", "effect_gates", "scene_applicability", "propagation",
+                "handlers", "status_by_context"],
+   "additionalProperties": false,
+   "properties": {
+    "control_id": {"type": "string", "pattern": "^[a-z_]+(\\.[a-z0-9_]+)+$"},
+    "label": {"type": "string"},
+    "help_tokens": {"type": "array", "items": {"type": "string"}},
+    "initiator": {"enum": ["keyboard", "pointer", "action_poll", "gui_signal"]},
+    "operator_facing": {"type": "boolean"},
+    "authoritative_state_owner": {"type": "string", "minLength": 1},
+    "invoked_setter": {"type": ["string", "null"]},
+    "effect_class": {"enum": ["presentation", "acquisition", "selected_future_policy", "live_policy", "debug_presentation", "camera",
+                              "field_parameter", "navigation", "export", "external", "none"]},
+    "scientific_effect": {"type": "string"},
+    "observables": {"type": "array", "items": {"type": "string"}},
+    "notes": {"type": "string"},
+    "effect_gates": {"type": "array", "items": {"type": "object", "required": ["function", "condition"]}},
+    "scene_applicability": {"type": "object", "additionalProperties": {"enum": ["eager", "lazy", "absent"]}},
+    "propagation": {"type": "string", "pattern": "^(consumed|not_consumed|n/a\\(poll\\)|conditional:.+)$"},
+    "handlers": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/handler"}},
+    "status_by_context": {"type": "object", "additionalProperties": {"$ref": "#/definitions/status"}}
+   }
+  },
+  "route_entry": {
+   "type": "object",
+   "required": ["control_id", "label", "initiator", "authoritative_state_owner", "invoked_setter", "effect_class", "scientific_effect",
+                "notes", "scene_applicability", "routes"],
+   "additionalProperties": false,
+   "properties": {
+    "control_id": {"type": "string", "pattern": "^gui\\.[a-z0-9_.]+$"},
+    "label": {"type": "string"},
+    "initiator": {"enum": ["gui_signal"]},
+    "authoritative_state_owner": {"type": "string", "minLength": 1},
+    "invoked_setter": {"type": ["string", "null"]},
+    "effect_class": {"type": "string"},
+    "scientific_effect": {"type": "string"},
+    "notes": {"type": "string"},
+    "scene_applicability": {"type": "object", "additionalProperties": {"enum": ["eager", "lazy", "absent"]}},
+    "routes": {"type": "array", "minItems": 1, "items": {"type": "object",
+     "required": ["script", "script_sha256", "line", "source", "signal", "callback", "calls", "anchor_sha256"],
+     "properties": {"script_sha256": {"$ref": "#/definitions/sha256"}, "anchor_sha256": {"$ref": "#/definitions/sha256"}}}}
+   }
+  }
+ }
+}

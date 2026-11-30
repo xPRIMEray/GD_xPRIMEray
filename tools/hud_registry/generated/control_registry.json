@@ -1,0 +1,6717 @@
+{
+ "acknowledged_unregistered": [],
+ "contexts": [
+  {
+   "establish": "fresh Workbench; presentation Explore",
+   "id": "workbench.explore",
+   "lazy_instanced": [],
+   "scene": "workbench"
+  },
+  {
+   "establish": "H from Explore",
+   "id": "workbench.instrument",
+   "lazy_instanced": [],
+   "scene": "workbench"
+  },
+  {
+   "establish": "Esc (side dock open; exclusive inspection)",
+   "id": "workbench.inspect",
+   "lazy_instanced": [],
+   "scene": "workbench"
+  },
+  {
+   "establish": "I (Pixel Life open; dock closed)",
+   "id": "workbench.pixel_life",
+   "lazy_instanced": [
+    "UI/PixelLifeInspector.gd"
+   ],
+   "scene": "workbench"
+  },
+  {
+   "establish": "Inspect with keyboard focus in a TextEdit / LineEdit",
+   "id": "workbench.text_focus",
+   "lazy_instanced": [],
+   "scene": "workbench"
+  },
+  {
+   "establish": "fresh Gallery (current scene); compact HUD",
+   "id": "gallery.explore",
+   "lazy_instanced": [],
+   "scene": "gallery"
+  },
+  {
+   "establish": "H in Gallery (full HUD)",
+   "id": "gallery.instrument",
+   "lazy_instanced": [],
+   "scene": "gallery"
+  }
+ ],
+ "controls": [
+  {
+   "authoritative_state_owner": "TransportChamberOrchestrator._optical_only_presentation",
+   "control_id": "chamber.optical_only.o",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "f7937f44dec8aa23c31ee199373ea1f47a2665474841c59eb6eca3d41e65a973",
+     "calls": [
+      "ToggleOpticalOnlyPresentation"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_O",
+      "kind": "key"
+     },
+     "line": 106,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/TransportChamberOrchestrator.gd",
+     "script_git_blob": "b1e2f468d6eea6e7d7886ece5c6910690c34b100",
+     "script_sha256": "ebc1e20c10807943f1dc202590524387ef2ff47f96b335bbb3fda64a68492d2a",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [
+    "O"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "ToggleOpticalOnlyPresentation",
+   "label": "O Optical-only",
+   "notes": "",
+   "observables": [
+    "chamber.optical_only"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "TransportChamberOrchestrator._advanced_telemetry_visible",
+   "control_id": "chamber.telemetry.tab",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "4a30e46c0ed9c6f8f1076f53024c5644f4d3244bd57bfaaf561158cb65464708",
+     "calls": [
+      "_set_advanced_telemetry_visible"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_TAB",
+      "kind": "key"
+     },
+     "line": 103,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/TransportChamberOrchestrator.gd",
+     "script_git_blob": "b1e2f468d6eea6e7d7886ece5c6910690c34b100",
+     "script_sha256": "ebc1e20c10807943f1dc202590524387ef2ff47f96b335bbb3fda64a68492d2a",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [
+    "Tab"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_advanced_telemetry_visible",
+   "label": "Tab Telemetry",
+   "notes": "No input gate (active during Inspect and Pixel Life). Toggling telemetry resets the field-structure display to hidden.",
+   "observables": [
+    "chamber.telemetry"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FieldDialController._field_strength",
+   "control_id": "field.dial.preset",
+   "effect_class": "field_parameter",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "c2bdb1af2223d1257546a9317fef8c418afd0b533059a79d071f27d9ddae752c",
+     "calls": [
+      "_set_field_strength"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_0",
+      "kind": "key"
+     },
+     "line": 65,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FieldDialController.gd",
+     "script_git_blob": "042e6a89ace56b3837596bbaf66e815ad1dacf2b",
+     "script_sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "d16178435206ca856e67a10532e11d6a6cb5b56aaeda7704af2a50116c2b7283",
+     "calls": [
+      "_set_field_strength"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_1",
+      "kind": "key"
+     },
+     "line": 68,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FieldDialController.gd",
+     "script_git_blob": "042e6a89ace56b3837596bbaf66e815ad1dacf2b",
+     "script_sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "0",
+    "1"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_field_strength",
+   "label": "0 / 1 field strength",
+   "notes": "",
+   "observables": [
+    "dial.strength"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "sets the field strength to 0 or 1",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FieldDialController._field_strength",
+   "control_id": "field.dial.step",
+   "effect_class": "field_parameter",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "ce467c1f59de8ae2f8a6bf6aeef221ef8fa2f889add52d4277e0e5fb33d172e2",
+     "calls": [
+      "_begin_held_step"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_COMMA",
+      "kind": "key"
+     },
+     "line": 59,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FieldDialController.gd",
+     "script_git_blob": "042e6a89ace56b3837596bbaf66e815ad1dacf2b",
+     "script_sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "6cdc2e7623861829fc861ad401dd5c66ab3dfe79621bee1d734c547d3ed1f9e7",
+     "calls": [
+      "_begin_held_step"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_PERIOD",
+      "kind": "key"
+     },
+     "line": 62,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FieldDialController.gd",
+     "script_git_blob": "042e6a89ace56b3837596bbaf66e815ad1dacf2b",
+     "script_sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    ",",
+    "."
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_begin_held_step",
+   "label": ", . field strength step (hold)",
+   "notes": "",
+   "observables": [
+    "dial.strength"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "changes the field strength of the live scene (a later acquisition records the new field content digest)",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FieldDialController._held_direction",
+   "control_id": "field.dial.step_release",
+   "effect_class": "field_parameter",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "1745a7e69b776a99f5522f72f2d91c93d8c5ec355fdabc919585dae7a874da70",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_PERIOD",
+      "kind": "key"
+     },
+     "line": 71,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "release",
+     "propagation": "not_consumed",
+     "script": "Transport/FieldDialController.gd",
+     "script_git_blob": "042e6a89ace56b3837596bbaf66e815ad1dacf2b",
+     "script_sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_held_direction > 0",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "e01b8c5a8e26ba4becceab5669f94723c9f15630642f93d8a54cd80d0fd4104b",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_COMMA",
+      "kind": "key"
+     },
+     "line": 71,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "release",
+     "propagation": "not_consumed",
+     "script": "Transport/FieldDialController.gd",
+     "script_git_blob": "042e6a89ace56b3837596bbaf66e815ad1dacf2b",
+     "script_sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_held_direction < 0",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": ", . release stops the held step",
+   "notes": "Release events are not consumed.",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "none",
+   "control_id": "film.f.alt_unhandled",
+   "effect_class": "none",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "843fe09d040f3484bbf38cf7abb1097664e8797d9863baaa113b508eaf12b2d1",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F",
+      "kind": "key"
+     },
+     "line": 5464,
+     "modifiers": {
+      "alt": "required",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Alt+F (not handled)",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "none",
+   "control_id": "film.f.ctrl_unhandled",
+   "effect_class": "none",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "041e6af7b7d65d9558b7a6b9a9aeec74a64ecf5afac80f4c4509f3bcb37dd6d1",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F",
+      "kind": "key"
+     },
+     "line": 5464,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "required",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Ctrl+F (not handled)",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera field-structure presentation",
+   "control_id": "film.field_structure.toggle",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "4048740f557788bf54ebaa1396e5b8b43ae12cc78981e7d3fc1cc9f8213f315d",
+     "calls": [
+      "ToggleFieldStructureVisibility"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F",
+      "kind": "key"
+     },
+     "line": 5422,
+     "modifiers": {
+      "alt": "forbidden",
+      "ctrl": "forbidden",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [
+    "F"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "ToggleFieldStructureVisibility",
+   "label": "F Field",
+   "notes": "No input gate: stays active during Inspect and Pixel Life. Ctrl+F / Alt+F are not handled.",
+   "observables": [
+    "film.field_structure"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none (presentation only; field content digest unchanged)",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FilmController._mode",
+   "control_id": "film.live.toggle",
+   "effect_class": "acquisition",
+   "effect_gates": [
+    {
+     "condition": "not _input_enabled",
+     "function": "Transport/FilmController.gd::ToggleLiveFromInput"
+    }
+   ],
+   "handlers": [
+    {
+     "anchor_sha256": "273da3518d12a45289fac1c62f30695f4c0470ae7f5ab722d234076281f0accf",
+     "calls": [
+      "ToggleLiveFromInput"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_G",
+      "kind": "key"
+     },
+     "line": 88,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FilmController.gd",
+     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
+     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_mode == FilmMode.LIVE",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "c0314705b128c6d22d1475037e9eeba480ded68ac739e290f40b6c8d875d6bfb",
+     "calls": [
+      "ToggleLiveFromInput"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_G",
+      "kind": "key"
+     },
+     "line": 88,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FilmController.gd",
+     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
+     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "ToggleLiveFromInput()",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "d18d3af046b9a1470c1370dec2e6cdb1eb78b9019888c0a6f7203311c78fc474",
+     "calls": [
+      "_emit_operator_observation_accepted",
+      "ToggleLiveFromInput"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_G",
+      "kind": "key"
+     },
+     "line": 88,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FilmController.gd",
+     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
+     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "ToggleLiveFromInput()",
+       "polarity": true
+      },
+      {
+       "atom": "_mode == FilmMode.LIVE",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "G"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "ToggleLiveFromInput",
+   "label": "G Film",
+   "notes": "",
+   "observables": [
+    "controller.mode"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "starts or stops LIVE film; releasing a seal into LIVE does not alter the sealed record",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f10",
+   "effect_class": "live_policy",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "2a1188b9122f41c3abdc12d979df72e9094f2f3c850c35b4757de9aa75b4b99e",
+     "calls": [
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F10",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "7073aaed7b911154c843dd86d1d0786194cc0b58304119c11e7faed8d475fc11",
+     "calls": [
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F10",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "F10"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F10 legacy macro",
+   "notes": "Disabled; in the Gallery the not-consumed F10 reaches the Gallery capture handler.",
+   "observables": [
+    "film.macro_selected"
+   ],
+   "operator_facing": true,
+   "propagation": "conditional:consumed/not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f6",
+   "effect_class": "live_policy",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "c0f4db9ea8e07a9e8355b3d581535082483bb06bb64306627e3902e04af68b64",
+     "calls": [
+      "GetNextRuntimeMacroMode",
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F6",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "dd314d15413701d67c6c8d3bf31cf113dd465a4bda22e124366300061206542c",
+     "calls": [
+      "GetNextRuntimeMacroMode",
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F6",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "F6"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F6 legacy macro cycle",
+   "notes": "Disabled in both scenes (RuntimeMacroHotkeysEnabled = false); not consumed, so the event propagates.",
+   "observables": [
+    "film.macro_selected"
+   ],
+   "operator_facing": true,
+   "propagation": "conditional:consumed/not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f7",
+   "effect_class": "live_policy",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "7168aa29edbee6504ac2cf91eb275d8152c5e6cf0066324da9be9b91df726e00",
+     "calls": [
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F7",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "b95553e69b73ebecfb6bc0427a219050e88ac093a949f9efde90402011734f98",
+     "calls": [
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F7",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "F7"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F7 legacy macro",
+   "notes": "",
+   "observables": [
+    "film.macro_selected"
+   ],
+   "operator_facing": true,
+   "propagation": "conditional:consumed/not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f8",
+   "effect_class": "live_policy",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "59bd4b7ae069549322745865c97680bb424cfd291ee1205e5423099e02abd68e",
+     "calls": [
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F8",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "7c91e314d1794887b925c0117b352ed22fbb29355da393cca9010bbbda108ff1",
+     "calls": [
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F8",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "F8"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F8 legacy macro",
+   "notes": "",
+   "observables": [
+    "film.macro_selected"
+   ],
+   "operator_facing": true,
+   "propagation": "conditional:consumed/not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f9",
+   "effect_class": "live_policy",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "1a413b094de036fcad5fd3150c92a63dbf46c1a12b8897c5b2bb7052afbdeec1",
+     "calls": [
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F9",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "b398c95e70db34a2e4bebef71845cb5746f1440b0903bb0415761eadaf58fb57",
+     "calls": [
+      "TryApplyRuntimeMacroMode"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F9",
+      "kind": "key"
+     },
+     "line": 5468,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "F9"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F9 legacy macro",
+   "notes": "",
+   "observables": [
+    "film.macro_selected"
+   ],
+   "operator_facing": true,
+   "propagation": "conditional:consumed/not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FilmController._opacity",
+   "control_id": "film.opacity.down",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "e49e56d66fb7119888f03c702caf7393e211e294690e96c13457a0914c2435ea",
+     "calls": [
+      "set_opacity"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_BRACKETLEFT",
+      "kind": "key"
+     },
+     "line": 91,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FilmController.gd",
+     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
+     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "["
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "set_opacity",
+   "label": "[ film opacity",
+   "notes": "",
+   "observables": [
+    "controller.opacity"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FilmController._opacity",
+   "control_id": "film.opacity.up",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "31ab8b2efd8cf69ad5dbcd5e527417afd0341bbe7d78fc2f4cf066df415e951e",
+     "calls": [
+      "set_opacity"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_BRACKETRIGHT",
+      "kind": "key"
+     },
+     "line": 94,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FilmController.gd",
+     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
+     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "]"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "set_opacity",
+   "label": "] film opacity",
+   "notes": "",
+   "observables": [
+    "controller.opacity"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "none",
+   "control_id": "film.p.alt_unhandled",
+   "effect_class": "none",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "b2298e91eddae046469f2b1c8023f4d4a4c78b634d1ce41c51b1265a38199158",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_P",
+      "kind": "key"
+     },
+     "line": 5464,
+     "modifiers": {
+      "alt": "required",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Alt+P (not handled)",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "none",
+   "control_id": "film.p.ctrl_unhandled",
+   "effect_class": "none",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "e64339f72bc6bd68599642f43397e49f7726501db83f69218377f0f3a1ce3c83",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_P",
+      "kind": "key"
+     },
+     "line": 5464,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "required",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Ctrl+P (not handled)",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FilmController (Formal request) / GrinFilmCamera._probeViewMode (sealed view)",
+   "control_id": "film.probe_view.q",
+   "effect_class": "acquisition",
+   "effect_gates": [
+    {
+     "condition": "not _input_enabled",
+     "function": "Transport/FilmController.gd::HandleProbeViewInput"
+    },
+    {
+     "condition": "_mode == FilmMode.LIVE",
+     "function": "Transport/FilmController.gd::HandleProbeViewInput"
+    },
+    {
+     "condition": "_formal_acquisition_active()",
+     "function": "Transport/FilmController.gd::HandleProbeViewInput"
+    }
+   ],
+   "handlers": [
+    {
+     "anchor_sha256": "a54e15bdd5cf9ae21d2566d65849592847419b11c9f654ac34197d0793c7dcbf",
+     "calls": [
+      "dyn:HandleProbeViewKeyInput"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_Q",
+      "kind": "key"
+     },
+     "line": 5403,
+     "modifiers": {
+      "alt": "forbidden",
+      "ctrl": "alters",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "controller != null",
+       "polarity": true
+      },
+      {
+       "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "d3963eb124a28dab00e9d38efe6332791feced47490e23fabfffdfb710e9c94e",
+     "calls": [
+      "dyn:HandleProbeViewInput"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_Q",
+      "kind": "key"
+     },
+     "line": 5408,
+     "modifiers": {
+      "alt": "forbidden",
+      "ctrl": "alters",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
+       "polarity": false
+      },
+      {
+       "atom": "controller != null",
+       "polarity": true
+      },
+      {
+       "atom": "controller.HasMethod(\"HandleProbeViewInput\")",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "1038553ba10ec00f66758e2566011f5faba432be07b46f3a49023c67ccc2ed03",
+     "calls": [
+      "SetProbeView"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_Q",
+      "kind": "key"
+     },
+     "line": 5412,
+     "modifiers": {
+      "alt": "forbidden",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
+       "polarity": false
+      },
+      {
+       "atom": "controller.HasMethod(\"HandleProbeViewInput\")",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "3d67418adc17e5b2f5148e00aa117210aedb7a66d488a9e96398504ab8d66276",
+     "calls": [
+      "SetProbeView"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_Q",
+      "kind": "key"
+     },
+     "line": 5412,
+     "modifiers": {
+      "alt": "forbidden",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
+       "polarity": false
+      },
+      {
+       "atom": "controller != null",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "70c478e3076d03b355ddcfd91d9aa42de96bd5be11910fce4a6102ca69c7c047",
+     "calls": [
+      "SetProbeView"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_Q",
+      "kind": "key"
+     },
+     "line": 5412,
+     "modifiers": {
+      "alt": "forbidden",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "controller != null",
+       "polarity": false
+      },
+      {
+       "atom": "controller.HasMethod(\"HandleProbeViewInput\")",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "a78748ff1fd4674f485d21e3f4b33098019edcbdd41915022c727abaa03a79dd",
+     "calls": [
+      "SetProbeView"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_Q",
+      "kind": "key"
+     },
+     "line": 5412,
+     "modifiers": {
+      "alt": "forbidden",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "controller != null",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Q"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "HandleProbeViewKeyInput",
+   "label": "Q Formal/View",
+   "notes": "Consumed by GrinFilmCamera even when FilmController refuses it (refusal is recorded in the input disposition). Alt+Q is not handled.",
+   "observables": [
+    "film.probe_view",
+    "film.capture_generation"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "with no seal: requests a Formal acquisition; with a seal: cycles the sealed Q view (Shift reverses); Ctrl+Q requests a replacement acquisition",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds; state-dependent gates: ['Transport/FilmController.gd::HandleProbeViewInput | _mode == FilmMode.LIVE', 'Transport/FilmController.gd::HandleProbeViewInput | _formal_acquisition_active()']",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds; state-dependent gates: ['Transport/FilmController.gd::HandleProbeViewInput | _mode == FilmMode.LIVE', 'Transport/FilmController.gd::HandleProbeViewInput | _formal_acquisition_active()']",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds; state-dependent gates: ['Transport/FilmController.gd::HandleProbeViewInput | _mode == FilmMode.LIVE', 'Transport/FilmController.gd::HandleProbeViewInput | _formal_acquisition_active()']",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "Transport/FilmController.gd::HandleProbeViewInput | not _input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds; state-dependent gates: ['Transport/FilmController.gd::HandleProbeViewInput | _mode == FilmMode.LIVE', 'Transport/FilmController.gd::HandleProbeViewInput | _formal_acquisition_active()']",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "Transport/FilmController.gd::HandleProbeViewInput | not _input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "Transport/FilmController.gd::HandleProbeViewInput | not _input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile",
+   "control_id": "film.profile.cycle",
+   "effect_class": "selected_future_policy",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "4bf319eecb1fff85f9aff6e1747d4845cc1f2be15776707df2e470e157873edd",
+     "calls": [
+      "CycleProbeProfile"
+     ],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_P",
+      "kind": "key"
+     },
+     "line": 5429,
+     "modifiers": {
+      "alt": "forbidden",
+      "ctrl": "forbidden",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [
+    "P"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "CycleProbeProfile",
+   "label": "P Profile",
+   "notes": "No input gate: stays active during Inspect and Pixel Life. Shift+P also cycles; Ctrl+P / Alt+P are not handled.",
+   "observables": [
+    "film.profile"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "changes the selected profile, the LIVE-applied policy and the next acquisition's request; an active acquisition keeps its frozen request; existing sealed evidence is unchanged",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "none",
+   "control_id": "film.q.alt_unhandled",
+   "effect_class": "none",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "5dc442bf9c23055f5fefecaf327671daaea3b5be9875b2a29d98195c7bcc979b",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_Q",
+      "kind": "key"
+     },
+     "line": 5464,
+     "modifiers": {
+      "alt": "required",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "GrinFilmCamera.cs",
+     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "state_conditions": [
+      {
+       "atom": "RuntimeMacroHotkeysEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Alt+Q (not handled)",
+   "notes": "Falls through to the disabled macro switch; not consumed.",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "RuntimeMacroHotkeysEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FilmController._shading_mode",
+   "control_id": "film.shading.cycle",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "9bd6d72503c094a67527891f0a49e8360da37be9703d18b4301a95dfe8bf0058",
+     "calls": [
+      "cycle_shading_mode"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_N",
+      "kind": "key"
+     },
+     "line": 97,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/FilmController.gd",
+     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
+     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "N"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "cycle_shading_mode",
+   "label": "N Shading",
+   "notes": "",
+   "observables": [
+    "controller.shading"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "SuspendedPortalGalleryController capture",
+   "control_id": "gallery.capture.f10",
+   "effect_class": "export",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "dbd8786220f64e713c15b5948da7370c3dee4097125c847e6c8db0c75e2e6806",
+     "calls": [
+      "_capture_current_viewport"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_F10",
+      "kind": "key"
+     },
+     "line": 130,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Experiences/SuspendedPortalGalleryController.gd",
+     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
+     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [
+    "F10"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_capture_current_viewport",
+   "label": "F10 capture (Shift: variant)",
+   "notes": "Reached because GrinFilmCamera's disabled F10 macro does not consume the event. Not probed at runtime (writes files).",
+   "observables": [],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "absent"
+   },
+   "scientific_effect": "writes a viewport capture file",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "SceneTree current scene",
+   "control_id": "gallery.escape.workbench",
+   "effect_class": "navigation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "6d4bb5d04aa56940db2eb0ac71d31779222719f7d2b5997f787a928c767148e2",
+     "calls": [
+      "SCENE_NAVIGATOR.navigate",
+      "result.get"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_ESCAPE",
+      "kind": "key"
+     },
+     "line": 113,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Experiences/SuspendedPortalGalleryController.gd",
+     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
+     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "state_conditions": [
+      {
+       "atom": "get_tree().current_scene == self",
+       "polarity": true
+      },
+      {
+       "atom": "bool(result.get(\"ok\", false))",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "baf41132ff0590043e7415b11abdec0bbb94670ae74e481795a95feed3fa3226",
+     "calls": [
+      "SCENE_NAVIGATOR.navigate",
+      "result.get"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_ESCAPE",
+      "kind": "key"
+     },
+     "line": 113,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Experiences/SuspendedPortalGalleryController.gd",
+     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
+     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "state_conditions": [
+      {
+       "atom": "get_tree().current_scene == self",
+       "polarity": true
+      },
+      {
+       "atom": "bool(result.get(\"ok\", false))",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Esc"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "navigate",
+   "label": "Esc Workbench",
+   "notes": "Consumed only when the Gallery is the current scene.",
+   "observables": [
+    "gallery.scene"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "absent"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "SuspendedPortalGalleryController._labels_visible",
+   "control_id": "gallery.labels.l",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "a7eb2aa3f909a3024530dac9f766cb979fa2c627702cf18f12b1f394fb932e09",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_L",
+      "kind": "key"
+     },
+     "line": 119,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Experiences/SuspendedPortalGalleryController.gd",
+     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
+     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [
+    "L"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "L Labels",
+   "notes": "",
+   "observables": [
+    "gallery.labels"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "absent"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "SuspendedPortalGalleryController._full_hud",
+   "control_id": "gallery.presentation.h",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "a40257dac2f406cda79b21fd3728f6246271f4c952d3e6caaea6931a9725aa7d",
+     "calls": [
+      "_apply_hud_layout"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_H",
+      "kind": "key"
+     },
+     "line": 124,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Experiences/SuspendedPortalGalleryController.gd",
+     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
+     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [
+    "H"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_apply_hud_layout",
+   "label": "H Explore/Instrument",
+   "notes": "",
+   "observables": [
+    "gallery.full_hud"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "absent"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "SuspendedPortalGalleryController._rings_visible",
+   "control_id": "gallery.rings.r",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "ae6221fb8b5827ef8a48feb2b2a9650a0973d01e39208b7cdd7d3cffcd986101",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_R",
+      "kind": "key"
+     },
+     "line": 115,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Experiences/SuspendedPortalGalleryController.gd",
+     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
+     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [
+    "R"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "R Rings",
+   "notes": "",
+   "observables": [
+    "gallery.rings"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "absent"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FreeFlyCamera rotation",
+   "control_id": "legacy_camera.look",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "35eb90423da9408aef0595b2c15d48aba36d19b4ac461afecd8924990b7dff5c",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "motion",
+      "kind": "mouse_motion"
+     },
+     "line": 59,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "motion",
+     "propagation": "not_consumed",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "Input.mouse_mode == Input.MOUSE_MODE_CAPTURED",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "pointer",
+   "invoked_setter": null,
+   "label": "legacy camera mouse look",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "Input.mouse_mode",
+   "control_id": "legacy_camera.mouse_toggle",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "cb1dda9cc71308ccd48ce1920398ab9598c7365309f49109f4585398ca2eb05b",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "ui_cancel",
+      "kind": "action_event"
+     },
+     "line": 61,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "Input.mouse_mode == Input.MOUSE_MODE_CAPTURED",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "47da6a42c7a4ede35aad5f19620ceb1140ea9969621dc3ae811f6e4285609a43",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "ui_cancel",
+      "kind": "action_event"
+     },
+     "line": 63,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "Input.mouse_mode == Input.MOUSE_MODE_CAPTURED",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "ui_cancel legacy camera mouse toggle",
+   "notes": "Legacy Overspace PlayerCamera. Disabled at runtime by TransportChamberOrchestrator._ready (SetInputEnabled(false,false)); not consumed when enabled. Esc is consumed earlier by the Workbench _input handler in any case.",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FreeFlyCamera position",
+   "control_id": "legacy_camera.move",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "0521a5af08b6e6115403e1f48b50ae3033798565613f4cb62216d8ad4534b3b9",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_PhysicsProcess",
+     "input": {
+      "code": "move_forward",
+      "kind": "action_poll"
+     },
+     "line": 75,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_PhysicsProcess",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "746cb9af1ef4a6a395d582719d2b3e555605d3cd750198462d3d3445ae41ee9a",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_PhysicsProcess",
+     "input": {
+      "code": "move_backward",
+      "kind": "action_poll"
+     },
+     "line": 78,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_PhysicsProcess",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "179220bc8fda6914fa3df56e3f3ad8d38f1dda9bb645bf3e6e8ac0179a1b8119",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_PhysicsProcess",
+     "input": {
+      "code": "move_left",
+      "kind": "action_poll"
+     },
+     "line": 81,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_PhysicsProcess",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "7f178c9328256d4a67cbb4fea03ecc8bbda787910687e20674c7def82b3476eb",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_PhysicsProcess",
+     "input": {
+      "code": "move_right",
+      "kind": "action_poll"
+     },
+     "line": 84,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_PhysicsProcess",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "legacy camera move",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "n/a(poll)",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FreeFlyCamera position",
+   "control_id": "legacy_camera.move_vertical",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "b6ce02376312563d6409e137d8fa7aaa73d9d8d81848413b84437a99e4c49d72",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_PhysicsProcess",
+     "input": {
+      "code": "move_up",
+      "kind": "action_poll"
+     },
+     "line": 87,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_PhysicsProcess",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "fee46afb08e039f4e4cd0cfc234155759624322463055091e94fb8d1c44aacce",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_PhysicsProcess",
+     "input": {
+      "code": "move_down",
+      "kind": "action_poll"
+     },
+     "line": 90,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_PhysicsProcess",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "legacy camera up/down (unbound actions)",
+   "notes": "move_up / move_down are not defined in project.godot [input].",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "n/a(poll)",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "action move_up is not in the project input map",
+     "status": "UNBOUND"
+    },
+    "workbench.inspect": {
+     "reason": "action move_up is not in the project input map",
+     "status": "UNBOUND"
+    },
+    "workbench.instrument": {
+     "reason": "action move_up is not in the project input map",
+     "status": "UNBOUND"
+    },
+    "workbench.pixel_life": {
+     "reason": "action move_up is not in the project input map",
+     "status": "UNBOUND"
+    },
+    "workbench.text_focus": {
+     "reason": "action move_up is not in the project input map",
+     "status": "UNBOUND"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "FreeFlyCamera speed",
+   "control_id": "legacy_camera.sprint",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "2ad987ac8b1390ef886c307372b02434dc00f8a491abc936d11efa1421b125d2",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_PhysicsProcess",
+     "input": {
+      "code": "move_sprint",
+      "kind": "action_poll"
+     },
+     "line": 98,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_PhysicsProcess",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "FreeFlyCamera.cs",
+     "script_git_blob": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+     "script_sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa",
+     "state_conditions": [
+      {
+       "atom": "InputEnabled",
+       "polarity": true
+      },
+      {
+       "atom": "direction != Vector3.Zero",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "legacy camera sprint",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "n/a(poll)",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.inspect": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.instrument": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.pixel_life": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.text_focus": {
+     "reason": "InputEnabled",
+     "status": "DISABLED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "PixelLifeInspector._selected_event",
+   "control_id": "pixel_life.event.left_right",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "18c74aedfdfa02ee177539c0f18224024f9db6855d082bae6f8423d6ba32251c",
+     "calls": [
+      "_step_event"
+     ],
+     "echo": "accepted",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_LEFT",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "forbidden",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "6bbd8734b630c150bd59fc2035c80df2f86b70957dbf013ccf7f698a5bb45ffc",
+     "calls": [
+      "_step_event"
+     ],
+     "echo": "accepted",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_RIGHT",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "forbidden",
+      "meta": "ignored",
+      "shift": "alters"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Left",
+    "Right"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_step_event",
+   "label": "Left/Right event step (Shift: every event)",
+   "notes": "",
+   "observables": [
+    "pixel_life.selected_event"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "PixelLifeInspector._selected_event / _focus_row",
+   "control_id": "pixel_life.ledger.click",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "c4ec8bc5241c6a1388b65914f61d26310811dd4f18704c6f70239b4d31a683a1",
+     "calls": [
+      "_render",
+      "_hit_targets.find"
+     ],
+     "echo": "n/a",
+     "function": "_on_ledger_input",
+     "input": {
+      "code": "MOUSE_BUTTON_LEFT",
+      "kind": "mouse_button"
+     },
+     "line": 485,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "gui_input(signal)",
+     "phase_rank": 2,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "best >= 0",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "08a187c51274412585a6151faa10373eeb4b881d7ea2d9ab02c697b2c72eaae9",
+     "calls": [
+      "floor",
+      "_row_height",
+      "_render",
+      "_hit_targets.find",
+      "_rows.size"
+     ],
+     "echo": "n/a",
+     "function": "_on_ledger_input",
+     "input": {
+      "code": "MOUSE_BUTTON_LEFT",
+      "kind": "mouse_button"
+     },
+     "line": 491,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "gui_input(signal)",
+     "phase_rank": 2,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "best >= 0",
+       "polarity": false
+      },
+      {
+       "atom": "row >= 0",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "0ae42d604818a66e8ee541a5a06cbed87aa3586dd79a967b001b09bd55d13b10",
+     "calls": [
+      "floor",
+      "_row_height",
+      "_set_focus_row",
+      "_render",
+      "_hit_targets.find",
+      "_rows.size"
+     ],
+     "echo": "n/a",
+     "function": "_on_ledger_input",
+     "input": {
+      "code": "MOUSE_BUTTON_LEFT",
+      "kind": "mouse_button"
+     },
+     "line": 491,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "gui_input(signal)",
+     "phase_rank": 2,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "best >= 0",
+       "polarity": false
+      },
+      {
+       "atom": "row >= 0",
+       "polarity": true
+      },
+      {
+       "atom": "row < _rows.size()",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "6c37236e69f35df66b8243ae5c57a228a300171a3a3eb65432bb87c461b6b903",
+     "calls": [
+      "floor",
+      "_row_height",
+      "_render",
+      "_hit_targets.find",
+      "_rows.size"
+     ],
+     "echo": "n/a",
+     "function": "_on_ledger_input",
+     "input": {
+      "code": "MOUSE_BUTTON_LEFT",
+      "kind": "mouse_button"
+     },
+     "line": 491,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "gui_input(signal)",
+     "phase_rank": 2,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "best >= 0",
+       "polarity": false
+      },
+      {
+       "atom": "row < _rows.size()",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "pointer",
+   "invoked_setter": "_render",
+   "label": "Ledger click selects an event",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "PixelLifeInspector._rows",
+   "control_id": "pixel_life.locator.click",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "1b56ac96b84dd5bd11549be30e6e16e457ab4d86920f6808234e023bbf4a1d04",
+     "calls": [
+      "SelectPixel"
+     ],
+     "echo": "n/a",
+     "function": "_on_locator_input",
+     "input": {
+      "code": "MOUSE_BUTTON_LEFT",
+      "kind": "mouse_button"
+     },
+     "line": 498,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "gui_input(signal)",
+     "phase_rank": 2,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": []
+    }
+   ],
+   "help_tokens": [],
+   "initiator": "pointer",
+   "invoked_setter": "SelectPixel",
+   "label": "Locator click selects a pixel",
+   "notes": "",
+   "observables": [],
+   "operator_facing": false,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "PixelLifeInspector._rows",
+   "control_id": "pixel_life.pixel.move",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "3a1a74cf579de602cfddd04eea9cc50c0b4794b837155051c7789b19216db488",
+     "calls": [
+      "_move_focused_pixel"
+     ],
+     "echo": "accepted",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_LEFT",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "required",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "48b21de53fc08b6c9029db6c11533d047f1deb5f380a6982dabe366c7c1e4293",
+     "calls": [
+      "_move_focused_pixel"
+     ],
+     "echo": "accepted",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_RIGHT",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "required",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "d44c56bc4ef49a6f6f8473f5f51e21d01e271b128b8f528bd990b961cec08e0d",
+     "calls": [
+      "_move_focused_pixel"
+     ],
+     "echo": "accepted",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_DOWN",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "required",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "fbdfe177c48b28de867e9f9731cc799694d55b1ad075bb9d0fd488423b1433ed",
+     "calls": [
+      "_move_focused_pixel"
+     ],
+     "echo": "accepted",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_UP",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "required",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Ctrl+arrows"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_move_focused_pixel",
+   "label": "Ctrl+arrows move the compared pixel",
+   "notes": "",
+   "observables": [
+    "pixel_life.rows"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "PixelLifeInspector._rows",
+   "control_id": "pixel_life.reset.home",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "8f42008c52d2134dd03966efbc5ada75ea495a212fbd7e1daeacf804f497a8fb",
+     "calls": [
+      "ResetToAcceptanceRows"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_HOME",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Home"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "ResetToAcceptanceRows",
+   "label": "Home acceptance rows",
+   "notes": "",
+   "observables": [
+    "pixel_life.rows"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "PixelLifeInspector._focus_row",
+   "control_id": "pixel_life.row.up_down",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "49408217ebb06e92b246e36eab8e6c3b38337708d8e54ec8e91ad33e7db5614d",
+     "calls": [
+      "_set_focus_row"
+     ],
+     "echo": "accepted",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_DOWN",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "forbidden",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "7435b23926486df9d7b7cce087dc6e7820afc0f0bdfb1fbd1165edb08f026713",
+     "calls": [
+      "_set_focus_row"
+     ],
+     "echo": "accepted",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_UP",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "forbidden",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Up",
+    "Down"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_focus_row",
+   "label": "Up/Down compared pixel",
+   "notes": "Echo (key repeat) accepted.",
+   "observables": [
+    "pixel_life.focus_row"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "PixelLifeInspector._show_unavailable",
+   "control_id": "pixel_life.unavailable.u",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "8f81aef51e154800432947410cda54acb9830c8ed3ae35b47e800a941a1b42a3",
+     "calls": [
+      "_render"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_key_input",
+     "input": {
+      "code": "KEY_U",
+      "kind": "key"
+     },
+     "line": 466,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_key_input",
+     "phase_rank": 4,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/PixelLifeInspector.gd",
+     "script_git_blob": "cbad87f92d87c7b29f4edc163663c323e733d576",
+     "script_sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40",
+     "state_conditions": [
+      {
+       "atom": "_open",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "U"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_render",
+   "label": "U unavailable detail",
+   "notes": "Echo rejected and not consumed.",
+   "observables": [
+    "pixel_life.show_unavailable"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "TransportChamberPlayer._loco_mode",
+   "control_id": "player.locomotion.v",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "a97887d1a45d7de587f40329a740afda282e55c32681a95fbdbe36a60e12f616",
+     "calls": [
+      "_toggle_locomotion_mode"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_V",
+      "kind": "key"
+     },
+     "line": 35,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "V"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_toggle_locomotion_mode",
+   "label": "V Walk/Fly",
+   "notes": "",
+   "observables": [
+    "player.locomotion"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "TransportChamberPlayer transform / _pitch",
+   "control_id": "player.look.mouse",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "4ac67f02915e2dd1c50235d399e04098950434fb25994111a846356095105a34",
+     "calls": [
+      "rotate_y"
+     ],
+     "echo": "n/a",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "motion",
+      "kind": "mouse_motion"
+     },
+     "line": 30,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "motion",
+     "propagation": "not_consumed",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "Input.mouse_mode == Input.MOUSE_MODE_CAPTURED",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Mouse"
+   ],
+   "initiator": "pointer",
+   "invoked_setter": "rotate_y",
+   "label": "Mouse look",
+   "notes": "Requires a captured mouse; not consumed.",
+   "observables": [
+    "player.rotation"
+   ],
+   "operator_facing": true,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled / Input.mouse_mode == Input.MOUSE_MODE_CAPTURED",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled / Input.mouse_mode == Input.MOUSE_MODE_CAPTURED",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled / Input.mouse_mode == Input.MOUSE_MODE_CAPTURED",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "TransportChamberPlayer speed",
+   "control_id": "player.move.sprint",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "817c41f6288783486f9cee3c6fbd19d9bd4fb872a2c21dd888c432a4d6b89b2d",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_sprint",
+      "kind": "action_poll"
+     },
+     "line": 79,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Shift"
+   ],
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "Shift sprint",
+   "notes": "",
+   "observables": [
+    "player.position"
+   ],
+   "operator_facing": true,
+   "propagation": "n/a(poll)",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "TransportChamberPlayer.velocity",
+   "control_id": "player.move.wasd",
+   "effect_class": "camera",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "ab4109f572e3b5a2809a969c9a172737b434ce0282040d08f4b75ef43cd9a9db",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_forward",
+      "kind": "action_poll"
+     },
+     "line": 60,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "_loco_mode == LocomotionMode.FLY",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "3f6153db5a95bacbeda7a6441701a321ec26a291bef217514d21a43000461bbf",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_backward",
+      "kind": "action_poll"
+     },
+     "line": 62,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "_loco_mode == LocomotionMode.FLY",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "988230d56fddb5fa468e13b5235249343d12547e86078d91ad4c1b6af85c8593",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_left",
+      "kind": "action_poll"
+     },
+     "line": 64,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "_loco_mode == LocomotionMode.FLY",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "f1f7a3c3899465fbf595e381e56ffe01e8375cd3dbb96fa61d426977a282a9e8",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_right",
+      "kind": "action_poll"
+     },
+     "line": 66,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "_loco_mode == LocomotionMode.FLY",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "d9be6e94de7b90469fa26f60c4f565459700025bb56928e9be684a303d53d2f8",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_forward",
+      "kind": "action_poll"
+     },
+     "line": 69,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "_loco_mode == LocomotionMode.FLY",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "2633336ca3ef6298296ff3e03cca561bb45efe4f6d3340a9d6951fce5ccca9bb",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_backward",
+      "kind": "action_poll"
+     },
+     "line": 71,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "_loco_mode == LocomotionMode.FLY",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "a198d0296f6e427007e2e4210c7ea44bfad5491716ef800707d8a302e4d9cb5a",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_left",
+      "kind": "action_poll"
+     },
+     "line": 73,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "_loco_mode == LocomotionMode.FLY",
+       "polarity": false
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "1a1db1187519fd85596cfd0dffda7df13fc46b1bbd4c58326bea5e178bdf8043",
+     "calls": [],
+     "echo": "n/a",
+     "function": "_physics_process",
+     "input": {
+      "code": "move_right",
+      "kind": "action_poll"
+     },
+     "line": 75,
+     "modifiers": {
+      "alt": "n/a",
+      "ctrl": "n/a",
+      "meta": "n/a",
+      "shift": "n/a"
+     },
+     "phase": "poll:_physics_process",
+     "phase_rank": null,
+     "press": "held(poll)",
+     "propagation": "n/a(poll)",
+     "script": "Transport/TransportChamberPlayer.gd",
+     "script_git_blob": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+     "script_sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9",
+     "state_conditions": [
+      {
+       "atom": "_input_enabled",
+       "polarity": true
+      },
+      {
+       "atom": "_pose_held",
+       "polarity": false
+      },
+      {
+       "atom": "_loco_mode == LocomotionMode.FLY",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "WASD"
+   ],
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "WASD move",
+   "notes": "Polled in _physics_process: event consumption elsewhere does not block it; only _input_enabled and a held SNAPSHOT pose do.",
+   "observables": [
+    "player.position"
+   ],
+   "operator_facing": true,
+   "propagation": "n/a(poll)",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "_input_enabled",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "RayBeamRenderer.DebugMode",
+   "control_id": "renderer.debug.f1",
+   "effect_class": "debug_presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "0896f18880dcee88c4105020c9511f9bb8314bf159f6949f49d6b95500f166ca",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F1",
+      "kind": "key"
+     },
+     "line": 2186,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "RayBeamRenderer.cs",
+     "script_git_blob": "1be0a92cded038744e8348cb3a85d7f2661f7886",
+     "script_sha256": "21575457167736e88cbee2c9e8c07df2831478c730c896d8e0f7205ac51b4358",
+     "state_conditions": [
+      {
+       "atom": "DebugHotkeysEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "F1"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "F1 renderer debug rays",
+   "notes": "Direct field write; not consumed. Active in the Workbench (also during Inspect and Pixel Life); disabled in the Gallery.",
+   "observables": [
+    "renderer.debug_mode"
+   ],
+   "operator_facing": true,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "DebugHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "DebugHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "RayBeamRenderer.DebugDrawOnlyHits",
+   "control_id": "renderer.debug.f2",
+   "effect_class": "debug_presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "43d6bb0ff7737c91b00049ac24a65ad94b621243c546945731b56dd9fbe37a7b",
+     "calls": [],
+     "echo": "rejected",
+     "function": "_UnhandledInput",
+     "input": {
+      "code": "KEY_F2",
+      "kind": "key"
+     },
+     "line": 2186,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "RayBeamRenderer.cs",
+     "script_git_blob": "1be0a92cded038744e8348cb3a85d7f2661f7886",
+     "script_sha256": "21575457167736e88cbee2c9e8c07df2831478c730c896d8e0f7205ac51b4358",
+     "state_conditions": [
+      {
+       "atom": "DebugHotkeysEnabled",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "F2"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "F2 renderer hits-only",
+   "notes": "",
+   "observables": [
+    "renderer.hits_only"
+   ],
+   "operator_facing": true,
+   "propagation": "not_consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "DebugHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "gallery.instrument": {
+     "reason": "DebugHotkeysEnabled",
+     "status": "DISABLED"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "ObservatoryWorkbench._workbench_open",
+   "control_id": "workbench.inspect.toggle",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "1ffc74f56e74e281aac2e6270559717c745c5c28c1e8fba4e2eebf3ba6dc1bc4",
+     "calls": [
+      "_set_workbench_open",
+      "_keyboard_focus_blocks_shortcuts"
+     ],
+     "echo": "rejected",
+     "function": "_input",
+     "input": {
+      "code": "KEY_ESCAPE",
+      "kind": "key"
+     },
+     "line": 45,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "input",
+     "phase_rank": 0,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/ObservatoryWorkbench.gd",
+     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
+     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "state_conditions": [
+      {
+       "atom": "_keyboard_focus_blocks_shortcuts()",
+       "polarity": false
+      },
+      {
+       "atom": "_pixel_life_open",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Esc"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_workbench_open",
+   "label": "Esc Inspect",
+   "notes": "Opening Inspect suspends player, film controller and field dial input (SetInputEnabled(false)) and releases the mouse.",
+   "observables": [
+    "workbench.open"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "not _pixel_life_open",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "not _keyboard_focus_blocks_shortcuts()",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "ObservatoryWorkbench._pixel_life_open",
+   "control_id": "workbench.pixel_life.close_esc",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "7baebf93abb23dc79acc2fdad3a3856bfc2a22e890173c484bb4999981937854",
+     "calls": [
+      "_set_pixel_life_open",
+      "_keyboard_focus_blocks_shortcuts"
+     ],
+     "echo": "rejected",
+     "function": "_input",
+     "input": {
+      "code": "KEY_ESCAPE",
+      "kind": "key"
+     },
+     "line": 42,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "input",
+     "phase_rank": 0,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/ObservatoryWorkbench.gd",
+     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
+     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "state_conditions": [
+      {
+       "atom": "_keyboard_focus_blocks_shortcuts()",
+       "polarity": false
+      },
+      {
+       "atom": "_pixel_life_open",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Esc"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_pixel_life_open",
+   "label": "Esc closes Pixel Life",
+   "notes": "",
+   "observables": [
+    "workbench.pixel_life_open"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "_pixel_life_open",
+     "status": "SUSPENDED"
+    },
+    "workbench.inspect": {
+     "reason": "_pixel_life_open",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "_pixel_life_open",
+     "status": "SUSPENDED"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "not _keyboard_focus_blocks_shortcuts() / _pixel_life_open",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "ObservatoryWorkbench._pixel_life_open",
+   "control_id": "workbench.pixel_life.toggle",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "c2bf14ffce30d92644b5da831d421a8367431026f755612bdd764b330e3cfc5f",
+     "calls": [
+      "_set_pixel_life_open",
+      "_keyboard_focus_blocks_shortcuts"
+     ],
+     "echo": "rejected",
+     "function": "_input",
+     "input": {
+      "code": "KEY_I",
+      "kind": "key"
+     },
+     "line": 39,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "input",
+     "phase_rank": 0,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/ObservatoryWorkbench.gd",
+     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
+     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "state_conditions": [
+      {
+       "atom": "_keyboard_focus_blocks_shortcuts()",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "I"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_pixel_life_open",
+   "label": "I Pixel Life",
+   "notes": "Handled in _input (before GUI). Lazily instantiates UI/PixelLifeInspector.tscn on first open. Blocked while a text field has focus.",
+   "observables": [
+    "workbench.pixel_life_open"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.text_focus": {
+     "reason": "not _keyboard_focus_blocks_shortcuts()",
+     "status": "SUSPENDED"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "ObservatoryWorkbench._workbench_open / Input.mouse_mode",
+   "control_id": "workbench.pointer.click",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "a30fa47949561ebc06c86e4c0b1e42a42c8eb2cb2df00729a02d75622f270003",
+     "calls": [
+      "_set_workbench_open"
+     ],
+     "echo": "n/a",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "MOUSE_BUTTON_LEFT",
+      "kind": "mouse_button"
+     },
+     "line": 59,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/ObservatoryWorkbench.gd",
+     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
+     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "state_conditions": [
+      {
+       "atom": "_pixel_life_open",
+       "polarity": false
+      },
+      {
+       "atom": "_workbench_open",
+       "polarity": true
+      }
+     ]
+    },
+    {
+     "anchor_sha256": "5185a2942ca7784a965345151c6d22a8282ba95bdbcff600c961a4cc766e8240",
+     "calls": [
+      "_update_hint"
+     ],
+     "echo": "n/a",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "MOUSE_BUTTON_LEFT",
+      "kind": "mouse_button"
+     },
+     "line": 62,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "not_consumed",
+     "script": "UI/ObservatoryWorkbench.gd",
+     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
+     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "state_conditions": [
+      {
+       "atom": "_pixel_life_open",
+       "polarity": false
+      },
+      {
+       "atom": "_workbench_open",
+       "polarity": false
+      },
+      {
+       "atom": "Input.mouse_mode != Input.MOUSE_MODE_CAPTURED",
+       "polarity": true
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "Click"
+   ],
+   "initiator": "pointer",
+   "invoked_setter": "_set_workbench_open",
+   "label": "Click: close Inspect / recapture mouse",
+   "notes": "Left click not consumed by GUI: closes Inspect (consumed) or recaptures the mouse (not consumed). Ignored while Pixel Life is open.",
+   "observables": [
+    "workbench.open",
+    "input.mouse_mode"
+   ],
+   "operator_facing": false,
+   "propagation": "conditional:consumed/not_consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "not _pixel_life_open / _workbench_open",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "ObservatoryWorkbench._closed_presentation_level",
+   "control_id": "workbench.presentation.h",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "cc49b24d3a95001cd6630192bd1d20ccfae13f8c84529acc5ccc1dba0723fa8c",
+     "calls": [
+      "_apply_presentation_level",
+      "_update_hint",
+      "_keyboard_focus_blocks_shortcuts"
+     ],
+     "echo": "rejected",
+     "function": "_input",
+     "input": {
+      "code": "KEY_H",
+      "kind": "key"
+     },
+     "line": 48,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "input",
+     "phase_rank": 0,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "UI/ObservatoryWorkbench.gd",
+     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
+     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "state_conditions": [
+      {
+       "atom": "_keyboard_focus_blocks_shortcuts()",
+       "polarity": false
+      },
+      {
+       "atom": "_workbench_open",
+       "polarity": false
+      },
+      {
+       "atom": "_pixel_life_open",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "H"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_apply_presentation_level",
+   "label": "H Explore/Instrument",
+   "notes": "Only while neither Inspect nor Pixel Life is open; otherwise H is not consumed by _input and nothing else in the Workbench handles it.",
+   "observables": [
+    "workbench.closed_level"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "gallery.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.inspect": {
+     "reason": "not _workbench_open",
+     "status": "SUSPENDED"
+    },
+    "workbench.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.pixel_life": {
+     "reason": "not _pixel_life_open",
+     "status": "SUSPENDED"
+    },
+    "workbench.text_focus": {
+     "reason": "not _keyboard_focus_blocks_shortcuts() / not _workbench_open",
+     "status": "SUSPENDED"
+    }
+   }
+  }
+ ],
+ "generated_from": {
+  "annotations_sha256": "33f73d150fe25cde78a425f49d38e17aff59c5e75754a4d98bc7104765eeb01f",
+  "extractor": "xPRIMEray.HudHandlerFacts/1.0",
+  "sources": {
+   "BoundaryLayerVolume.cs": {
+    "bytes": 7614,
+    "git_blob_sha1": "d640a8ee73afdc0182e14f8db40dfb4406260962",
+    "sha256": "d5b9040df9f755e25ae1ef0e246190fe7e4ae15d7939fbef7a83e2da6c57a23f"
+   },
+   "Experiences/SuspendedPortalGallery.tscn": {
+    "bytes": 231,
+    "git_blob_sha1": "d1b9f9b3f80b38dd38e8674a5e065a63b327bad8",
+    "sha256": "1d42c7837ddf1bacef356a296be5136f4f83e5fffb44efefe5170a5b972ce87c"
+   },
+   "Experiences/SuspendedPortalGalleryController.gd": {
+    "bytes": 37513,
+    "git_blob_sha1": "5922f0354242f8e2562ea5122468a25df2d407df",
+    "sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d"
+   },
+   "FieldGrid3D.cs": {
+    "bytes": 3239,
+    "git_blob_sha1": "a7f3f881f8d16ffc5651156396f19d2a2ce7ad1d",
+    "sha256": "dcb7c1ad8300c8d71a70958ed78c14cbe865f0767889bf1b98ae2e871f9d02d3"
+   },
+   "FieldSource3D.cs": {
+    "bytes": 77243,
+    "git_blob_sha1": "81dfe16184f13a9a166a3282b69fba62fd6aa93d",
+    "sha256": "ade83c28ace2e79d293ca598626bdc5455a974cfc0867c17fb3c27867d0e2e4a"
+   },
+   "FilmOverlay2D.cs": {
+    "bytes": 33767,
+    "git_blob_sha1": "38898f1646c635c83d8ca8267031b62b0706f072",
+    "sha256": "6572e022cc14b3c76da82d9394d7d850bcd5cc67222dec776924cd9d98ede647"
+   },
+   "FreeFlyCamera.cs": {
+    "bytes": 3172,
+    "git_blob_sha1": "0300c0ad8763eab83fbddc2c5861acb0d6aa5443",
+    "sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa"
+   },
+   "GrinFilmCamera.cs": {
+    "bytes": 1316751,
+    "git_blob_sha1": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
+    "sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce"
+   },
+   "HelloObservatoryWorld.tscn": {
+    "bytes": 266,
+    "git_blob_sha1": "9939ae37a1b475691b325b6271e4033e5f7192a9",
+    "sha256": "857adda62e105fee664f5fa2d442cd43bd650e6efcea5fc854286408c1472d0f"
+   },
+   "ObservatoryWorkbench.tscn": {
+    "bytes": 2819,
+    "git_blob_sha1": "618880f653a146064b8358a7350fdb9d5a2c6d13",
+    "sha256": "43f4e94e96dda9319a504ee8ebab895a7aa409a5e578f58d41fd20dbc424ea50"
+   },
+   "PerfScope.cs": {
+    "bytes": 6614,
+    "git_blob_sha1": "42d83ba2bafc985d9c85e1a7e9bd42d537229f30",
+    "sha256": "0b46a281b9e0fb11f137c57fc322655d00aab1367e5621d3d7f6b812e114b531"
+   },
+   "PerfStats.cs": {
+    "bytes": 19899,
+    "git_blob_sha1": "5410310b797d405f7074eda8e1f25df0d354dc76",
+    "sha256": "7956d22616d87ed63cf2d00e03d1ecce50542ed51e815874747bbc70a7754226"
+   },
+   "RayBeamRenderer.cs": {
+    "bytes": 292904,
+    "git_blob_sha1": "1be0a92cded038744e8348cb3a85d7f2661f7886",
+    "sha256": "21575457167736e88cbee2c9e8c07df2831478c730c896d8e0f7205ac51b4358"
+   },
+   "RendererCore/SceneSnapshot/GeometryEntitySOA.cs": {
+    "bytes": 452,
+    "git_blob_sha1": "1cd248ce23a93caa06ebc01ac019f78226bf11e1",
+    "sha256": "a3ebe6f83f2d31c13c8c96ea68b2c619d3f69ef52f1b7dda66ba803ed1cc11b7"
+   },
+   "RendererCore/SceneSnapshot/SceneSnapshot.cs": {
+    "bytes": 3832,
+    "git_blob_sha1": "f7fbf30fb99a680dfbf8099977cffb4e0d7d03b6",
+    "sha256": "29396c000ea60201cc91eb4e60a65d152bad9356f015fdd506fe0c6b8e487478"
+   },
+   "RendererCore/Scheduling/ObjectProbeOracle.cs": {
+    "bytes": 10269,
+    "git_blob_sha1": "dbcec5d060daf3cbe0b98734b966ad34ab8c6865",
+    "sha256": "b7998c9b9a9c6c7f8b0face43b319a37e4836d4a46af25ba0b1c5f2e8137e831"
+   },
+   "RendererCore/Scheduling/ObjectSeededTileScheduler.cs": {
+    "bytes": 30268,
+    "git_blob_sha1": "e05d7e1b9fc796ecee6e82945aa0579becbb67d5",
+    "sha256": "489fe3ac4df0a0cab5bf87f83c4ce3086016150aecb51258b1e5bae5d195aeb6"
+   },
+   "Transport/FieldDialController.gd": {
+    "bytes": 7152,
+    "git_blob_sha1": "042e6a89ace56b3837596bbaf66e815ad1dacf2b",
+    "sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10"
+   },
+   "Transport/FilmController.gd": {
+    "bytes": 19603,
+    "git_blob_sha1": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
+    "sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b"
+   },
+   "Transport/HermeticRoomDisplay.tscn": {
+    "bytes": 3784,
+    "git_blob_sha1": "890cbebe2d22e5c70c2b680d9286a70844b4c141",
+    "sha256": "95d5cb7e816c14d95aa53448a07648a572f7a3dbe6e8db5de1270a698687f7d4"
+   },
+   "Transport/TransportChamberOrchestrator.gd": {
+    "bytes": 16186,
+    "git_blob_sha1": "b1e2f468d6eea6e7d7886ece5c6910690c34b100",
+    "sha256": "ebc1e20c10807943f1dc202590524387ef2ff47f96b335bbb3fda64a68492d2a"
+   },
+   "Transport/TransportChamberPlayer.gd": {
+    "bytes": 4948,
+    "git_blob_sha1": "7eb491068fb2ea6f6ce54d87b2d8c5b63bd73db3",
+    "sha256": "672d67d658727aa7592d6cb78c3c36429ab1df6bcf4e0d27a00c88e24ab3d9b9"
+   },
+   "Transport/TransportChamberPlayer.tscn": {
+    "bytes": 798,
+    "git_blob_sha1": "8206eb4cb152682ee791873f2f389d9b5977e9e5",
+    "sha256": "772ff4c38dfb6eb68018e85de60a8be151e8c7b14522aec851cf54d614bb77f9"
+   },
+   "Transport/TransportChamberWorld.tscn": {
+    "bytes": 13755,
+    "git_blob_sha1": "4e5c4ed8d73795cf182ffaac0c9ac13f023569bb",
+    "sha256": "e602ed8ad343a8398d971b7e465ee7928cf99bd7b77d1b56a4dce6c09aff80b5"
+   },
+   "UI/EvidenceCard.gd": {
+    "bytes": 5523,
+    "git_blob_sha1": "f35ea05d1d820e9ab267d23fa59a36e0070ddf04",
+    "sha256": "962a165c0effa1e211e9f55c82d26bfc3fa6b7d0b992cb00ea7b7887485a3b74"
+   },
+   "UI/EvidenceCard.tscn": {
+    "bytes": 4359,
+    "git_blob_sha1": "dbcc8bccbb8d500bc92d325e9082de8cb852bfb1",
+    "sha256": "e038f9057f23fd08b7ec07c96e3afcb147f2c96c90d728880051034109e15a48"
+   },
+   "UI/InstrumentStatusCard.gd": {
+    "bytes": 12988,
+    "git_blob_sha1": "c831fff5175df63c31136d0e300ddc39b7e3ceab",
+    "sha256": "d3954a7f142b317c0371c521e62591881a92d132bfceaa6a7cb45abffe49b355"
+   },
+   "UI/InstrumentStatusCard.tscn": {
+    "bytes": 1785,
+    "git_blob_sha1": "e00966167568f7b3a17d4f0c83b2a8a51ea389dd",
+    "sha256": "8b4b31acb0dd77bf733c8c4b95a01780928fe19c46d05bfbcaf0ee0631a56adb"
+   },
+   "UI/ObservatoryWorkbench.gd": {
+    "bytes": 8067,
+    "git_blob_sha1": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
+    "sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0"
+   },
+   "UI/ObservatoryWorkbenchPanel.gd": {
+    "bytes": 16680,
+    "git_blob_sha1": "5330b1b18317291931ff887ecece38db135e9c6f",
+    "sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f"
+   },
+   "UI/ObservatoryWorkbenchPanel.tscn": {
+    "bytes": 6285,
+    "git_blob_sha1": "1b6266931b35e011a2e92e02bb95aada456c329f",
+    "sha256": "bdd71ad938f8104c02e732e3c48470dfb447ae7ddc73b0a8d698974d30c7c9b6"
+   },
+   "UI/PixelLifeInspector.gd": {
+    "bytes": 27216,
+    "git_blob_sha1": "cbad87f92d87c7b29f4edc163663c323e733d576",
+    "sha256": "d607c026206b9d591d563ee5520780e771712734cbf26446ab3b1415886e9f40"
+   },
+   "UI/PixelLifeInspector.tscn": {
+    "bytes": 2520,
+    "git_blob_sha1": "e23a606e73097e6a23b4634ee584060f985c2a62",
+    "sha256": "a75a500c4b4153c905b3ee942f0d051bf4dfd3f69b2409ef6b62298300e85879"
+   },
+   "UI/ProbePolicyInspector.gd": {
+    "bytes": 16934,
+    "git_blob_sha1": "d69f81831101778101f593dd3d24989eb5b44948",
+    "sha256": "ec74f559a61a7d0bf8b18b98f8da031424da478a601c896863cf314c6f02c9f9"
+   },
+   "UI/ProbePolicyInspector.tscn": {
+    "bytes": 5261,
+    "git_blob_sha1": "a5afed7d1ce2a3ce298b1036e12df7f6b66a4fe0",
+    "sha256": "8d8442a3df7a27cd421edd6a6ed55854d5538abdfd027ed2d35607d5027aa197"
+   },
+   "UI/SceneNavigator.gd": {
+    "bytes": 3909,
+    "git_blob_sha1": "d3858f07159603fe3b6498ad5bba8496a8a745ed",
+    "sha256": "c9e975331a7e966231a7036192b4444b2bd20389b83dfa698d84fef6abd25bdb"
+   },
+   "UI/SceneSelectorPanel.gd": {
+    "bytes": 1133,
+    "git_blob_sha1": "80ac9ba9f8423c20da48daf95bff18b38d8c7e29",
+    "sha256": "3a00555e5c88ecff018f51366c46ed15cd1d791a644e60c094510724623c5eee"
+   },
+   "UI/SceneSelectorPanel.tscn": {
+    "bytes": 1495,
+    "git_blob_sha1": "afd1ded4894902edf3ea0d66329816ebbad729e5",
+    "sha256": "6d95d90c27c6f5aa02a2bae81fa8616a2d50550f97c346650bde7d371e6c57e1"
+   },
+   "UI/TestBenchController.cs": {
+    "bytes": 31845,
+    "git_blob_sha1": "32be5384445a94eadf67cfd85df11d9d53a5b57e",
+    "sha256": "1cb46a065e3d014f51149c6e3bbdb2279b55893f2610bff67b327f95f27c01d0"
+   },
+   "UI/TestBenchPanel.gd": {
+    "bytes": 9151,
+    "git_blob_sha1": "58e6f9260955de335b493dd7b99986bcc98523f0",
+    "sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19"
+   },
+   "UI/TestBenchPanel.tscn": {
+    "bytes": 6677,
+    "git_blob_sha1": "bf9fac31c6097de2422489bc4bf2c886a1af2404",
+    "sha256": "e6e1946653e8dfd3cfee387b46164f291034d2fe4d4497fab3944f673deab352"
+   },
+   "Wormhole/Overspace/DensityLayer.cs": {
+    "bytes": 773,
+    "git_blob_sha1": "f2d20b8ccba53d30fd4a78bac6e6857f3ee51b15",
+    "sha256": "62a4a19fa96a8a77fd96755eb1811359d7de344fc6113bfd18b42e1b7232331e"
+   },
+   "Wormhole/Overspace/OverspacePortalDebugOverlay.cs": {
+    "bytes": 7828,
+    "git_blob_sha1": "3e919c6ef98a0754061a3c841b70ab42d6a80868",
+    "sha256": "4e1ef297bb8846691e5bfd1e264340f75f20c36700969403fae543a39e8d5b00"
+   },
+   "Wormhole/Overspace/OverspaceProfile.cs": {
+    "bytes": 1424,
+    "git_blob_sha1": "4267fa57750a211880ff88362f57f7042512a76d",
+    "sha256": "5bd28050849598b95188999294c67afcdee18cc39c0a4d5e7c0befbc6892490e"
+   },
+   "Wormhole/Overspace/OverspaceTrophyRoomDemo.cs": {
+    "bytes": 17788,
+    "git_blob_sha1": "73721036be042d9a74f924432a2c8e348d26e115",
+    "sha256": "846f9ebff5be69abb4a40e12654c465494d38ebfa6cc06e8eca9ad4026648f73"
+   },
+   "Wormhole/Overspace/PortalAnchor.cs": {
+    "bytes": 785,
+    "git_blob_sha1": "b43b522392439759b063c5e3d8f84cd8d77482b9",
+    "sha256": "37c804c3ca494ec30e4e860df6116fdd86c67b838516e548de314809327e3747"
+   },
+   "Wormhole/Overspace/PortalLink.cs": {
+    "bytes": 722,
+    "git_blob_sha1": "22c378b975ba11f2314d883555e4f8ebf766788d",
+    "sha256": "8bb819d31dd24f6ae678fc67499d5291aff45e6820d96e40803e602e827dfb0e"
+   },
+   "Wormhole/WormholePortal.cs": {
+    "bytes": 13859,
+    "git_blob_sha1": "c85ef5a512e2b743474ae714b80f7df4a69c6726",
+    "sha256": "5b0722631d414dd4f9f745d2d727331a31e13768df9ae4fc2f342b956ddbbf63"
+   },
+   "overspace_trophy_room_demo.tscn": {
+    "bytes": 19953,
+    "git_blob_sha1": "97eef41e40b153f24abf45805b4c9547c736e488",
+    "sha256": "f80337dd6a956d89e07663dceaa66019b90eec06b21b3f950c608cc4eec97647"
+   },
+   "project.godot": {
+    "bytes": 3347,
+    "git_blob_sha1": "322cb69be1e2dfbfbd1f60a29e159414c556f0c3",
+    "sha256": "5fff5b7521a0863e89e4ac8e8334033fc5bd58d6bf638da5959127b9913519f3"
+   }
+  }
+ },
+ "gui_routes": [
+  {
+   "authoritative_state_owner": "EvidenceCard log visibility",
+   "control_id": "gui.evidence.log_toggle",
+   "effect_class": "presentation",
+   "initiator": "gui_signal",
+   "invoked_setter": "set_log_visible",
+   "label": "Evidence card log toggle",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "55def6b8a917e6ff31b617e695c84b2117a7f28a6fc20edcf39202c5257933c2",
+     "callback": "_toggle_log",
+     "calls": [
+      "set_log_visible"
+     ],
+     "line": 24,
+     "script": "UI/EvidenceCard.gd",
+     "script_sha256": "962a165c0effa1e211e9f55c82d26bfc3fa6b7d0b992cb00ea7b7887485a3b74",
+     "signal": "pressed",
+     "source": "_log_toggle"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "ProbePolicyInspector view",
+   "control_id": "gui.policy_inspector.show_all",
+   "effect_class": "presentation",
+   "initiator": "gui_signal",
+   "invoked_setter": null,
+   "label": "Policy inspector show-all",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "8324d0a0f9cbb1e5e4a286d81e876490d552d8e149a9822946177a50a69aa821",
+     "callback": "_on_show_all_toggled",
+     "calls": [
+      "_refresh_configuration_text"
+     ],
+     "line": 101,
+     "script": "UI/ProbePolicyInspector.gd",
+     "script_sha256": "ec74f559a61a7d0bf8b18b98f8da031424da478a601c896863cf314c6f02c9f9",
+     "signal": "toggled",
+     "source": "_show_all"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "SceneTree current scene",
+   "control_id": "gui.scene_selector.gallery",
+   "effect_class": "navigation",
+   "initiator": "gui_signal",
+   "invoked_setter": "navigate",
+   "label": "Scene selector: Gallery",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "30f3898c5692ccb06a12fdc9f75215ddf4fbe3a1a5d4e09d697c0b69db44333e",
+     "callback": "_navigate",
+     "calls": [
+      "_refresh_current_scene",
+      "SceneNavigator.navigate",
+      "result.get"
+     ],
+     "line": 11,
+     "script": "UI/SceneSelectorPanel.gd",
+     "script_sha256": "3a00555e5c88ecff018f51366c46ed15cd1d791a644e60c094510724623c5eee",
+     "signal": "pressed",
+     "source": "_gallery_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "SceneTree current scene",
+   "control_id": "gui.scene_selector.workbench",
+   "effect_class": "navigation",
+   "initiator": "gui_signal",
+   "invoked_setter": "navigate",
+   "label": "Scene selector: Workbench",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "134464e5e49a86c3da91e3c6256dd53ceef7db7d4b1c78a805209032b1fc845c",
+     "callback": "_navigate",
+     "calls": [
+      "_refresh_current_scene",
+      "SceneNavigator.navigate",
+      "result.get"
+     ],
+     "line": 10,
+     "script": "UI/SceneSelectorPanel.gd",
+     "script_sha256": "3a00555e5c88ecff018f51366c46ed15cd1d791a644e60c094510724623c5eee",
+     "signal": "pressed",
+     "source": "_workbench_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "TestBenchController",
+   "control_id": "gui.testbench.atomic_quick",
+   "effect_class": "export",
+   "initiator": "gui_signal",
+   "invoked_setter": null,
+   "label": "Test bench atomic quick",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "d3c0da42ed3a363c2eea27a84501682160b59f97c560b262ab8c8420752638ab",
+     "callback": "_on_atomic_quick_pressed",
+     "calls": [
+      "_select_recipe_by_id",
+      "_update_status",
+      "_select_option_by_text",
+      "_invoke_plan"
+     ],
+     "line": 57,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "pressed",
+     "source": "_atomic_quick_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "OS clipboard",
+   "control_id": "gui.testbench.copy",
+   "effect_class": "external",
+   "initiator": "gui_signal",
+   "invoked_setter": "CopyExactCommand",
+   "label": "Test bench copy command",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "066003ae3fd0baa3734832b3c09c7cea395ac7a5fa471c135aaa1a8df199e43a",
+     "callback": "_on_copy_pressed",
+     "calls": [
+      "_update_status",
+      "dyn:CopyExactCommand"
+     ],
+     "line": 59,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "pressed",
+     "source": "_copy_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "TestBenchController",
+   "control_id": "gui.testbench.dry_run",
+   "effect_class": "export",
+   "initiator": "gui_signal",
+   "invoked_setter": null,
+   "label": "Test bench dry run",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "2bb95fce858550a0de1630a21c497b2eeccb966051281155280d92fe8514fd95",
+     "callback": "_on_dry_run_pressed",
+     "calls": [
+      "_invoke_plan"
+     ],
+     "line": 55,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "pressed",
+     "source": "_dry_run_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.testbench.open_contact",
+   "effect_class": "external",
+   "initiator": "gui_signal",
+   "invoked_setter": "OpenContactSheet",
+   "label": "Test bench open contact sheet",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "bceb608d7d584f248a6c1ee656ffc4564130ed2ccfeb29afc9de5873be1eed66",
+     "callback": "_on_open_contact_pressed",
+     "calls": [
+      "_update_status",
+      "dyn:OpenContactSheet"
+     ],
+     "line": 62,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "pressed",
+     "source": "_open_contact_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.testbench.open_folder",
+   "effect_class": "external",
+   "initiator": "gui_signal",
+   "invoked_setter": "OpenLatestFolder",
+   "label": "Test bench open folder",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "217bb48673c81f1c5d69b09c070af7c7912ab613923c9af9785e9c7df40fac79",
+     "callback": "_on_open_folder_pressed",
+     "calls": [
+      "_update_status",
+      "dyn:OpenLatestFolder"
+     ],
+     "line": 60,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "pressed",
+     "source": "_open_folder_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.testbench.open_report",
+   "effect_class": "external",
+   "initiator": "gui_signal",
+   "invoked_setter": "OpenReport",
+   "label": "Test bench open report",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "89805581eea4bd159c1246323a247777c7a82d739f884c3448dcf833ed56730c",
+     "callback": "_on_open_report_pressed",
+     "calls": [
+      "_update_status",
+      "dyn:OpenReport"
+     ],
+     "line": 61,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "pressed",
+     "source": "_open_report_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "TestBenchPanel options",
+   "control_id": "gui.testbench.recipe",
+   "effect_class": "presentation",
+   "initiator": "gui_signal",
+   "invoked_setter": "_refresh_recipe_dependent_options",
+   "label": "Test bench recipe",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "480dcd6ae0ad24de7f8eb12ae4173c4f9736a373aca91cfcb9354b7bf82a70ba",
+     "callback": "<lambda>",
+     "calls": [
+      "_refresh_recipe_dependent_options"
+     ],
+     "line": 54,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "item_selected",
+     "source": "_recipe_options"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "TestBenchController",
+   "control_id": "gui.testbench.run",
+   "effect_class": "export",
+   "initiator": "gui_signal",
+   "invoked_setter": null,
+   "label": "Test bench run",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "550c3553c1a9f34908076edadb6896e00e9b4871f9f297ee164f44378b419b1b",
+     "callback": "_on_run_pressed",
+     "calls": [
+      "_invoke_plan"
+     ],
+     "line": 56,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "pressed",
+     "source": "_run_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "TestBenchController",
+   "control_id": "gui.testbench.stop",
+   "effect_class": "export",
+   "initiator": "gui_signal",
+   "invoked_setter": "StopRun",
+   "label": "Test bench stop",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "2d2a83c8b6ed96767c4c360b3a9b3b7ce5d40de95e0eb82149cb35c7e8b0aaa2",
+     "callback": "_on_stop_pressed",
+     "calls": [
+      "_update_status",
+      "dyn:StopRun"
+     ],
+     "line": 58,
+     "script": "UI/TestBenchPanel.gd",
+     "script_sha256": "2f57508d7ae877dcb413ca691a5a59b4d7adf9e1836d1c9994d479ee01582a19",
+     "signal": "pressed",
+     "source": "_stop_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "TransportChamberOrchestrator._demo_presentation_enabled",
+   "control_id": "gui.workbench.demo_mode",
+   "effect_class": "presentation",
+   "initiator": "gui_signal",
+   "invoked_setter": "SetDemoPresentationMode",
+   "label": "Demo presentation checkbox",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "fa148c085562675ec7d19c40fbf130feeadb0779189e96311111c20f8c964248",
+     "callback": "_on_demo_mode_toggled",
+     "calls": [
+      "_sync_presentation_controls",
+      "dyn:SetDemoPresentationMode"
+     ],
+     "line": 99,
+     "script": "UI/ObservatoryWorkbenchPanel.gd",
+     "script_sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f",
+     "signal": "toggled",
+     "source": "_demo_mode_check"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "ObservatoryWorkbenchPanel selection / EvidenceCard",
+   "control_id": "gui.workbench.fixture_select",
+   "effect_class": "presentation",
+   "initiator": "gui_signal",
+   "invoked_setter": "populate",
+   "label": "Fixture buttons",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "ae03cc14623f42d710411e58f74c5daeb22ad6d194484333219af2a4b6dd4b9a",
+     "callback": "_on_fixture_selected",
+     "calls": [
+      "_build_card_data",
+      "_evidence_card.populate"
+     ],
+     "line": 103,
+     "script": "UI/ObservatoryWorkbenchPanel.gd",
+     "script_sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f",
+     "signal": "pressed",
+     "source": "btn"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.workbench.open_bundle",
+   "effect_class": "external",
+   "initiator": "gui_signal",
+   "invoked_setter": "OpenLatestFolder",
+   "label": "Open bundle folder",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "29cd2f39c4c667fe3c3b652db2423804370f35eeaa45ac7e56067c2544465516",
+     "callback": "_on_open_bundle_pressed",
+     "calls": [
+      "dyn:OpenLatestFolder"
+     ],
+     "line": 96,
+     "script": "UI/ObservatoryWorkbenchPanel.gd",
+     "script_sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f",
+     "signal": "pressed",
+     "source": "_open_bundle_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.workbench.open_report",
+   "effect_class": "external",
+   "initiator": "gui_signal",
+   "invoked_setter": "OpenReport",
+   "label": "Open report",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "f074b707c732067fd6e2f52f57619f00db4c4713a7b334debed46bcb663a6912",
+     "callback": "_on_open_report_pressed",
+     "calls": [
+      "dyn:OpenReport"
+     ],
+     "line": 97,
+     "script": "UI/ObservatoryWorkbenchPanel.gd",
+     "script_sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f",
+     "signal": "pressed",
+     "source": "_open_report_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "TransportChamberOrchestrator._optical_only_presentation",
+   "control_id": "gui.workbench.optical_only",
+   "effect_class": "presentation",
+   "initiator": "gui_signal",
+   "invoked_setter": "SetOpticalOnlyPresentation",
+   "label": "Optical-only checkbox",
+   "notes": "GUI route to the same owner as O.",
+   "routes": [
+    {
+     "anchor_sha256": "660b39674d4c5a284c83a320836063115cefc098db4c684720e0961524e41619",
+     "callback": "_on_optical_only_toggled",
+     "calls": [
+      "_sync_presentation_controls",
+      "dyn:SetOpticalOnlyPresentation"
+     ],
+     "line": 98,
+     "script": "UI/ObservatoryWorkbenchPanel.gd",
+     "script_sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f",
+     "signal": "toggled",
+     "source": "_optical_only_check"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile",
+   "control_id": "gui.workbench.profile_option",
+   "effect_class": "selected_future_policy",
+   "initiator": "gui_signal",
+   "invoked_setter": "SetProbeProfileByIndex",
+   "label": "Profile dropdown",
+   "notes": "Initiator is the Observatory panel GUI signal, not camera input (corrects v0.2).",
+   "routes": [
+    {
+     "anchor_sha256": "e51657cdcca4d663ac1eab8cd4d613fd02ee97855d0106d5eab2307bdd1fd0ff",
+     "callback": "_on_probe_profile_selected",
+     "calls": [
+      "_sync_probe_profile_control",
+      "dyn:SetProbeProfileByIndex"
+     ],
+     "line": 100,
+     "script": "UI/ObservatoryWorkbenchPanel.gd",
+     "script_sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f",
+     "signal": "item_selected",
+     "source": "_probe_profile_option"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "same owner as P; SetProbeProfileByIndex refuses while a Formal acquisition owns the snapshot"
+  },
+  {
+   "authoritative_state_owner": "fixture runner controller",
+   "control_id": "gui.workbench.run",
+   "effect_class": "export",
+   "initiator": "gui_signal",
+   "invoked_setter": "RunJson",
+   "label": "Workbench Run fixture",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "0f4012c8ba7ee36ddcae6bfc595094a6e3842ac083933726c8c4e34fd1d72a5b",
+     "callback": "_on_run_pressed",
+     "calls": [
+      "_set_state_running",
+      "result.get",
+      "manifest.get",
+      "dyn:RunJson"
+     ],
+     "line": 94,
+     "script": "UI/ObservatoryWorkbenchPanel.gd",
+     "script_sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f",
+     "signal": "pressed",
+     "source": "_run_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "runs a fixture and writes a bundle"
+  },
+  {
+   "authoritative_state_owner": "fixture runner controller",
+   "control_id": "gui.workbench.stop",
+   "effect_class": "export",
+   "initiator": "gui_signal",
+   "invoked_setter": "StopRun",
+   "label": "Workbench Stop",
+   "notes": "",
+   "routes": [
+    {
+     "anchor_sha256": "8498d9f9ccbfdc89ddbcd1f07beac363c3a1fa819a4d391cb57e91ff6dd68d7f",
+     "callback": "_on_stop_pressed",
+     "calls": [
+      "dyn:StopRun"
+     ],
+     "line": 95,
+     "script": "UI/ObservatoryWorkbenchPanel.gd",
+     "script_sha256": "2812d4df3ed0b1c2baa55462795652e04ea46f4d4428a93ea4cb8a827c87cc5f",
+     "signal": "pressed",
+     "source": "_stop_button"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "eager"
+   },
+   "scientific_effect": "none"
+  }
+ ],
+ "input_map": {
+  "move_backward": [
+   {
+    "alt_pressed": "false",
+    "ctrl_pressed": "false",
+    "keycode": "83",
+    "meta_pressed": "false",
+    "physical_keycode": "83",
+    "shift_pressed": "false"
+   }
+  ],
+  "move_forward": [
+   {
+    "alt_pressed": "false",
+    "ctrl_pressed": "false",
+    "keycode": "87",
+    "meta_pressed": "false",
+    "physical_keycode": "87",
+    "shift_pressed": "false"
+   }
+  ],
+  "move_left": [
+   {
+    "alt_pressed": "false",
+    "ctrl_pressed": "false",
+    "keycode": "65",
+    "meta_pressed": "false",
+    "physical_keycode": "65",
+    "shift_pressed": "false"
+   }
+  ],
+  "move_right": [
+   {
+    "alt_pressed": "false",
+    "ctrl_pressed": "false",
+    "keycode": "68",
+    "meta_pressed": "false",
+    "physical_keycode": "68",
+    "shift_pressed": "false"
+   }
+  ],
+  "move_sprint": [
+   {
+    "alt_pressed": "false",
+    "ctrl_pressed": "false",
+    "keycode": "0",
+    "meta_pressed": "false",
+    "physical_keycode": "4194325",
+    "shift_pressed": "true"
+   }
+  ]
+ },
+ "navigates": {
+  "gallery": [
+   [
+    "UI/SceneNavigator.gd",
+    "Experiences/SuspendedPortalGallery.tscn"
+   ],
+   [
+    "UI/SceneNavigator.gd",
+    "ObservatoryWorkbench.tscn"
+   ]
+  ],
+  "workbench": []
+ },
+ "phase_order": [
+  "input",
+  "gui_input",
+  "gui_input(signal)",
+  "shortcut_input",
+  "unhandled_key_input",
+  "unhandled_input"
+ ],
+ "scene_closure": {
+  "gallery": [
+   "BoundaryLayerVolume.cs",
+   "Experiences/SuspendedPortalGalleryController.gd",
+   "FieldGrid3D.cs",
+   "FieldSource3D.cs",
+   "GrinFilmCamera.cs",
+   "PerfScope.cs",
+   "PerfStats.cs",
+   "RayBeamRenderer.cs",
+   "RendererCore/SceneSnapshot/GeometryEntitySOA.cs",
+   "RendererCore/SceneSnapshot/SceneSnapshot.cs",
+   "RendererCore/Scheduling/ObjectProbeOracle.cs",
+   "RendererCore/Scheduling/ObjectSeededTileScheduler.cs",
+   "Transport/FilmController.gd",
+   "Transport/TransportChamberPlayer.gd",
+   "UI/InstrumentStatusCard.gd",
+   "UI/SceneNavigator.gd",
+   "Wormhole/WormholePortal.cs"
+  ],
+  "workbench": [
+   "BoundaryLayerVolume.cs",
+   "FieldGrid3D.cs",
+   "FieldSource3D.cs",
+   "FilmOverlay2D.cs",
+   "FreeFlyCamera.cs",
+   "GrinFilmCamera.cs",
+   "PerfScope.cs",
+   "PerfStats.cs",
+   "RayBeamRenderer.cs",
+   "RendererCore/SceneSnapshot/GeometryEntitySOA.cs",
+   "RendererCore/SceneSnapshot/SceneSnapshot.cs",
+   "RendererCore/Scheduling/ObjectProbeOracle.cs",
+   "RendererCore/Scheduling/ObjectSeededTileScheduler.cs",
+   "Transport/FieldDialController.gd",
+   "Transport/FilmController.gd",
+   "Transport/TransportChamberOrchestrator.gd",
+   "Transport/TransportChamberPlayer.gd",
+   "UI/EvidenceCard.gd",
+   "UI/InstrumentStatusCard.gd",
+   "UI/ObservatoryWorkbench.gd",
+   "UI/ObservatoryWorkbenchPanel.gd",
+   "UI/PixelLifeInspector.gd",
+   "UI/ProbePolicyInspector.gd",
+   "UI/SceneSelectorPanel.gd",
+   "UI/TestBenchController.cs",
+   "UI/TestBenchPanel.gd",
+   "Wormhole/Overspace/DensityLayer.cs",
+   "Wormhole/Overspace/OverspacePortalDebugOverlay.cs",
+   "Wormhole/Overspace/OverspaceProfile.cs",
+   "Wormhole/Overspace/OverspaceTrophyRoomDemo.cs",
+   "Wormhole/Overspace/PortalAnchor.cs",
+   "Wormhole/Overspace/PortalLink.cs",
+   "Wormhole/WormholePortal.cs"
+  ]
+ },
+ "schema": "xPRIMEray.HudControlRegistry",
+ "summary": {
+  "acknowledged_unregistered": 0,
+  "controls": 50,
+  "facts": 116,
+  "facts_registered": 87,
+  "gui_routes": 21
+ },
+ "unbound_actions": [
+  "move_down",
+  "move_up"
+ ],
+ "version": "1.0"
+}

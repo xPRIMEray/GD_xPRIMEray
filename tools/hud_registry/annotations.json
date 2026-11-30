@@ -1,0 +1,1935 @@
+{
+ "acknowledged_findings": [
+  {
+   "action": "move_up",
+   "kind": "UNBOUND_ACTION",
+   "reason": "FreeFlyCamera polls move_up, which project.godot does not define; the branch can never fire (and the camera is disabled at runtime)."
+  },
+  {
+   "action": "move_down",
+   "kind": "UNBOUND_ACTION",
+   "reason": "FreeFlyCamera polls move_down, which project.godot does not define; the branch can never fire (and the camera is disabled at runtime)."
+  }
+ ],
+ "acknowledged_unregistered": [],
+ "contexts": [
+  {
+   "establish": "fresh Workbench; presentation Explore",
+   "id": "workbench.explore",
+   "lazy_instanced": [],
+   "scene": "workbench"
+  },
+  {
+   "establish": "H from Explore",
+   "id": "workbench.instrument",
+   "lazy_instanced": [],
+   "scene": "workbench"
+  },
+  {
+   "establish": "Esc (side dock open; exclusive inspection)",
+   "id": "workbench.inspect",
+   "lazy_instanced": [],
+   "scene": "workbench"
+  },
+  {
+   "establish": "I (Pixel Life open; dock closed)",
+   "id": "workbench.pixel_life",
+   "lazy_instanced": [
+    "UI/PixelLifeInspector.gd"
+   ],
+   "scene": "workbench"
+  },
+  {
+   "establish": "Inspect with keyboard focus in a TextEdit / LineEdit",
+   "id": "workbench.text_focus",
+   "lazy_instanced": [],
+   "scene": "workbench"
+  },
+  {
+   "establish": "fresh Gallery (current scene); compact HUD",
+   "id": "gallery.explore",
+   "lazy_instanced": [],
+   "scene": "gallery"
+  },
+  {
+   "establish": "H in Gallery (full HUD)",
+   "id": "gallery.instrument",
+   "lazy_instanced": [],
+   "scene": "gallery"
+  }
+ ],
+ "controls": [
+  {
+   "anchors": [
+    "c2bf14ffce30d92644b5da831d421a8367431026f755612bdd764b330e3cfc5f"
+   ],
+   "authoritative_state_owner": "ObservatoryWorkbench._pixel_life_open",
+   "control_id": "workbench.pixel_life.toggle",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "I"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_pixel_life_open",
+   "label": "I Pixel Life",
+   "match": {
+    "function": "_input",
+    "inputs": [
+     "key:KEY_I"
+    ],
+    "script": "UI/ObservatoryWorkbench.gd"
+   },
+   "notes": "Handled in _input (before GUI). Lazily instantiates UI/PixelLifeInspector.tscn on first open. Blocked while a text field has focus.",
+   "observables": [
+    "workbench.pixel_life_open"
+   ]
+  },
+  {
+   "anchors": [
+    "7baebf93abb23dc79acc2fdad3a3856bfc2a22e890173c484bb4999981937854"
+   ],
+   "authoritative_state_owner": "ObservatoryWorkbench._pixel_life_open",
+   "control_id": "workbench.pixel_life.close_esc",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "Esc"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_pixel_life_open",
+   "label": "Esc closes Pixel Life",
+   "match": {
+    "function": "_input",
+    "inputs": [
+     "key:KEY_ESCAPE"
+    ],
+    "script": "UI/ObservatoryWorkbench.gd",
+    "when": [
+     [
+      "_pixel_life_open",
+      true
+     ]
+    ]
+   },
+   "observables": [
+    "workbench.pixel_life_open"
+   ]
+  },
+  {
+   "anchors": [
+    "1ffc74f56e74e281aac2e6270559717c745c5c28c1e8fba4e2eebf3ba6dc1bc4"
+   ],
+   "authoritative_state_owner": "ObservatoryWorkbench._workbench_open",
+   "control_id": "workbench.inspect.toggle",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "Esc"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_workbench_open",
+   "label": "Esc Inspect",
+   "match": {
+    "function": "_input",
+    "inputs": [
+     "key:KEY_ESCAPE"
+    ],
+    "script": "UI/ObservatoryWorkbench.gd",
+    "when": [
+     [
+      "_pixel_life_open",
+      false
+     ]
+    ]
+   },
+   "notes": "Opening Inspect suspends player, film controller and field dial input (SetInputEnabled(false)) and releases the mouse.",
+   "observables": [
+    "workbench.open"
+   ]
+  },
+  {
+   "anchors": [
+    "cc49b24d3a95001cd6630192bd1d20ccfae13f8c84529acc5ccc1dba0723fa8c"
+   ],
+   "authoritative_state_owner": "ObservatoryWorkbench._closed_presentation_level",
+   "control_id": "workbench.presentation.h",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "H"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_apply_presentation_level",
+   "label": "H Explore/Instrument",
+   "match": {
+    "function": "_input",
+    "inputs": [
+     "key:KEY_H"
+    ],
+    "script": "UI/ObservatoryWorkbench.gd"
+   },
+   "notes": "Only while neither Inspect nor Pixel Life is open; otherwise H is not consumed by _input and nothing else in the Workbench handles it.",
+   "observables": [
+    "workbench.closed_level"
+   ]
+  },
+  {
+   "anchors": [
+    "5185a2942ca7784a965345151c6d22a8282ba95bdbcff600c961a4cc766e8240",
+    "a30fa47949561ebc06c86e4c0b1e42a42c8eb2cb2df00729a02d75622f270003"
+   ],
+   "authoritative_state_owner": "ObservatoryWorkbench._workbench_open / Input.mouse_mode",
+   "control_id": "workbench.pointer.click",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "Click"
+   ],
+   "initiator": "pointer",
+   "invoked_setter": "_set_workbench_open",
+   "label": "Click: close Inspect / recapture mouse",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "mouse_button:MOUSE_BUTTON_LEFT"
+    ],
+    "script": "UI/ObservatoryWorkbench.gd"
+   },
+   "notes": "Left click not consumed by GUI: closes Inspect (consumed) or recaptures the mouse (not consumed). Ignored while Pixel Life is open.",
+   "observables": [
+    "workbench.open",
+    "input.mouse_mode"
+   ],
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "273da3518d12a45289fac1c62f30695f4c0470ae7f5ab722d234076281f0accf",
+    "c0314705b128c6d22d1475037e9eeba480ded68ac739e290f40b6c8d875d6bfb",
+    "d18d3af046b9a1470c1370dec2e6cdb1eb78b9019888c0a6f7203311c78fc474"
+   ],
+   "authoritative_state_owner": "FilmController._mode",
+   "control_id": "film.live.toggle",
+   "effect_class": "acquisition",
+   "effect_gates": [
+    {
+     "condition": "not _input_enabled",
+     "function": "Transport/FilmController.gd::ToggleLiveFromInput"
+    }
+   ],
+   "help_tokens": [
+    "G"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "ToggleLiveFromInput",
+   "label": "G Film",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_G"
+    ],
+    "script": "Transport/FilmController.gd"
+   },
+   "observables": [
+    "controller.mode"
+   ],
+   "scientific_effect": "starts or stops LIVE film; releasing a seal into LIVE does not alter the sealed record"
+  },
+  {
+   "anchors": [
+    "e49e56d66fb7119888f03c702caf7393e211e294690e96c13457a0914c2435ea"
+   ],
+   "authoritative_state_owner": "FilmController._opacity",
+   "control_id": "film.opacity.down",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "["
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "set_opacity",
+   "label": "[ film opacity",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_BRACKETLEFT"
+    ],
+    "script": "Transport/FilmController.gd"
+   },
+   "observables": [
+    "controller.opacity"
+   ]
+  },
+  {
+   "anchors": [
+    "31ab8b2efd8cf69ad5dbcd5e527417afd0341bbe7d78fc2f4cf066df415e951e"
+   ],
+   "authoritative_state_owner": "FilmController._opacity",
+   "control_id": "film.opacity.up",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "]"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "set_opacity",
+   "label": "] film opacity",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_BRACKETRIGHT"
+    ],
+    "script": "Transport/FilmController.gd"
+   },
+   "observables": [
+    "controller.opacity"
+   ]
+  },
+  {
+   "anchors": [
+    "9bd6d72503c094a67527891f0a49e8360da37be9703d18b4301a95dfe8bf0058"
+   ],
+   "authoritative_state_owner": "FilmController._shading_mode",
+   "control_id": "film.shading.cycle",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "N"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "cycle_shading_mode",
+   "label": "N Shading",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_N"
+    ],
+    "script": "Transport/FilmController.gd"
+   },
+   "observables": [
+    "controller.shading"
+   ]
+  },
+  {
+   "anchors": [
+    "1038553ba10ec00f66758e2566011f5faba432be07b46f3a49023c67ccc2ed03",
+    "3d67418adc17e5b2f5148e00aa117210aedb7a66d488a9e96398504ab8d66276",
+    "70c478e3076d03b355ddcfd91d9aa42de96bd5be11910fce4a6102ca69c7c047",
+    "a54e15bdd5cf9ae21d2566d65849592847419b11c9f654ac34197d0793c7dcbf",
+    "a78748ff1fd4674f485d21e3f4b33098019edcbdd41915022c727abaa03a79dd",
+    "d3963eb124a28dab00e9d38efe6332791feced47490e23fabfffdfb710e9c94e"
+   ],
+   "authoritative_state_owner": "FilmController (Formal request) / GrinFilmCamera._probeViewMode (sealed view)",
+   "control_id": "film.probe_view.q",
+   "effect_class": "acquisition",
+   "effect_gates": [
+    {
+     "condition": "not _input_enabled",
+     "function": "Transport/FilmController.gd::HandleProbeViewInput"
+    },
+    {
+     "condition": "_mode == FilmMode.LIVE",
+     "function": "Transport/FilmController.gd::HandleProbeViewInput"
+    },
+    {
+     "condition": "_formal_acquisition_active()",
+     "function": "Transport/FilmController.gd::HandleProbeViewInput"
+    }
+   ],
+   "help_tokens": [
+    "Q"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "HandleProbeViewKeyInput",
+   "label": "Q Formal/View",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_Q"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "notes": "Consumed by GrinFilmCamera even when FilmController refuses it (refusal is recorded in the input disposition). Alt+Q is not handled.",
+   "observables": [
+    "film.probe_view",
+    "film.capture_generation"
+   ],
+   "scientific_effect": "with no seal: requests a Formal acquisition; with a seal: cycles the sealed Q view (Shift reverses); Ctrl+Q requests a replacement acquisition"
+  },
+  {
+   "anchors": [
+    "4048740f557788bf54ebaa1396e5b8b43ae12cc78981e7d3fc1cc9f8213f315d"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera field-structure presentation",
+   "control_id": "film.field_structure.toggle",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "F"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "ToggleFieldStructureVisibility",
+   "label": "F Field",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "notes": "No input gate: stays active during Inspect and Pixel Life. Ctrl+F / Alt+F are not handled.",
+   "observables": [
+    "film.field_structure"
+   ],
+   "scientific_effect": "none (presentation only; field content digest unchanged)"
+  },
+  {
+   "anchors": [
+    "4bf319eecb1fff85f9aff6e1747d4845cc1f2be15776707df2e470e157873edd"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile",
+   "control_id": "film.profile.cycle",
+   "effect_class": "selected_future_policy",
+   "help_tokens": [
+    "P"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "CycleProbeProfile",
+   "label": "P Profile",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_P"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "notes": "No input gate: stays active during Inspect and Pixel Life. Shift+P also cycles; Ctrl+P / Alt+P are not handled.",
+   "observables": [
+    "film.profile"
+   ],
+   "scientific_effect": "changes the selected profile, the LIVE-applied policy and the next acquisition's request; an active acquisition keeps its frozen request; existing sealed evidence is unchanged"
+  },
+  {
+   "anchors": [
+    "c0f4db9ea8e07a9e8355b3d581535082483bb06bb64306627e3902e04af68b64",
+    "dd314d15413701d67c6c8d3bf31cf113dd465a4bda22e124366300061206542c"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f6",
+   "effect_class": "live_policy",
+   "help_tokens": [
+    "F6"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F6 legacy macro cycle",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F6"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "notes": "Disabled in both scenes (RuntimeMacroHotkeysEnabled = false); not consumed, so the event propagates.",
+   "observables": [
+    "film.macro_selected"
+   ]
+  },
+  {
+   "anchors": [
+    "7168aa29edbee6504ac2cf91eb275d8152c5e6cf0066324da9be9b91df726e00",
+    "b95553e69b73ebecfb6bc0427a219050e88ac093a949f9efde90402011734f98"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f7",
+   "effect_class": "live_policy",
+   "help_tokens": [
+    "F7"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F7 legacy macro",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F7"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "observables": [
+    "film.macro_selected"
+   ]
+  },
+  {
+   "anchors": [
+    "59bd4b7ae069549322745865c97680bb424cfd291ee1205e5423099e02abd68e",
+    "7c91e314d1794887b925c0117b352ed22fbb29355da393cca9010bbbda108ff1"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f8",
+   "effect_class": "live_policy",
+   "help_tokens": [
+    "F8"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F8 legacy macro",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F8"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "observables": [
+    "film.macro_selected"
+   ]
+  },
+  {
+   "anchors": [
+    "1a413b094de036fcad5fd3150c92a63dbf46c1a12b8897c5b2bb7052afbdeec1",
+    "b398c95e70db34a2e4bebef71845cb5746f1440b0903bb0415761eadaf58fb57"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f9",
+   "effect_class": "live_policy",
+   "help_tokens": [
+    "F9"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F9 legacy macro",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F9"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "observables": [
+    "film.macro_selected"
+   ]
+  },
+  {
+   "anchors": [
+    "2a1188b9122f41c3abdc12d979df72e9094f2f3c850c35b4757de9aa75b4b99e",
+    "7073aaed7b911154c843dd86d1d0786194cc0b58304119c11e7faed8d475fc11"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.RuntimeMacroSelectedMode",
+   "control_id": "film.macro.f10",
+   "effect_class": "live_policy",
+   "help_tokens": [
+    "F10"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "TryApplyRuntimeMacroMode",
+   "label": "F10 legacy macro",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F10"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "notes": "Disabled; in the Gallery the not-consumed F10 reaches the Gallery capture handler.",
+   "observables": [
+    "film.macro_selected"
+   ]
+  },
+  {
+   "anchors": [
+    "5dc442bf9c23055f5fefecaf327671daaea3b5be9875b2a29d98195c7bcc979b"
+   ],
+   "authoritative_state_owner": "none",
+   "control_id": "film.q.alt_unhandled",
+   "effect_class": "none",
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Alt+Q (not handled)",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_Q"
+    ],
+    "modifiers_required": [
+     "alt"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "notes": "Falls through to the disabled macro switch; not consumed.",
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "041e6af7b7d65d9558b7a6b9a9aeec74a64ecf5afac80f4c4509f3bcb37dd6d1"
+   ],
+   "authoritative_state_owner": "none",
+   "control_id": "film.f.ctrl_unhandled",
+   "effect_class": "none",
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Ctrl+F (not handled)",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F"
+    ],
+    "modifiers_required": [
+     "ctrl"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "843fe09d040f3484bbf38cf7abb1097664e8797d9863baaa113b508eaf12b2d1"
+   ],
+   "authoritative_state_owner": "none",
+   "control_id": "film.f.alt_unhandled",
+   "effect_class": "none",
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Alt+F (not handled)",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F"
+    ],
+    "modifiers_required": [
+     "alt"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "e64339f72bc6bd68599642f43397e49f7726501db83f69218377f0f3a1ce3c83"
+   ],
+   "authoritative_state_owner": "none",
+   "control_id": "film.p.ctrl_unhandled",
+   "effect_class": "none",
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Ctrl+P (not handled)",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_P"
+    ],
+    "modifiers_required": [
+     "ctrl"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "b2298e91eddae046469f2b1c8023f4d4a4c78b634d1ce41c51b1265a38199158"
+   ],
+   "authoritative_state_owner": "none",
+   "control_id": "film.p.alt_unhandled",
+   "effect_class": "none",
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "Alt+P (not handled)",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_P"
+    ],
+    "modifiers_required": [
+     "alt"
+    ],
+    "script": "GrinFilmCamera.cs"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "0896f18880dcee88c4105020c9511f9bb8314bf159f6949f49d6b95500f166ca"
+   ],
+   "authoritative_state_owner": "RayBeamRenderer.DebugMode",
+   "control_id": "renderer.debug.f1",
+   "effect_class": "debug_presentation",
+   "help_tokens": [
+    "F1"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "F1 renderer debug rays",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F1"
+    ],
+    "script": "RayBeamRenderer.cs"
+   },
+   "notes": "Direct field write; not consumed. Active in the Workbench (also during Inspect and Pixel Life); disabled in the Gallery.",
+   "observables": [
+    "renderer.debug_mode"
+   ]
+  },
+  {
+   "anchors": [
+    "43d6bb0ff7737c91b00049ac24a65ad94b621243c546945731b56dd9fbe37a7b"
+   ],
+   "authoritative_state_owner": "RayBeamRenderer.DebugDrawOnlyHits",
+   "control_id": "renderer.debug.f2",
+   "effect_class": "debug_presentation",
+   "help_tokens": [
+    "F2"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "F2 renderer hits-only",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "key:KEY_F2"
+    ],
+    "script": "RayBeamRenderer.cs"
+   },
+   "observables": [
+    "renderer.hits_only"
+   ]
+  },
+  {
+   "anchors": [
+    "4a30e46c0ed9c6f8f1076f53024c5644f4d3244bd57bfaaf561158cb65464708"
+   ],
+   "authoritative_state_owner": "TransportChamberOrchestrator._advanced_telemetry_visible",
+   "control_id": "chamber.telemetry.tab",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "Tab"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_advanced_telemetry_visible",
+   "label": "Tab Telemetry",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_TAB"
+    ],
+    "script": "Transport/TransportChamberOrchestrator.gd"
+   },
+   "notes": "No input gate (active during Inspect and Pixel Life). Toggling telemetry resets the field-structure display to hidden.",
+   "observables": [
+    "chamber.telemetry"
+   ]
+  },
+  {
+   "anchors": [
+    "f7937f44dec8aa23c31ee199373ea1f47a2665474841c59eb6eca3d41e65a973"
+   ],
+   "authoritative_state_owner": "TransportChamberOrchestrator._optical_only_presentation",
+   "control_id": "chamber.optical_only.o",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "O"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "ToggleOpticalOnlyPresentation",
+   "label": "O Optical-only",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_O"
+    ],
+    "script": "Transport/TransportChamberOrchestrator.gd"
+   },
+   "observables": [
+    "chamber.optical_only"
+   ]
+  },
+  {
+   "anchors": [
+    "a97887d1a45d7de587f40329a740afda282e55c32681a95fbdbe36a60e12f616"
+   ],
+   "authoritative_state_owner": "TransportChamberPlayer._loco_mode",
+   "control_id": "player.locomotion.v",
+   "effect_class": "camera",
+   "help_tokens": [
+    "V"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_toggle_locomotion_mode",
+   "label": "V Walk/Fly",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_V"
+    ],
+    "script": "Transport/TransportChamberPlayer.gd"
+   },
+   "observables": [
+    "player.locomotion"
+   ]
+  },
+  {
+   "anchors": [
+    "4ac67f02915e2dd1c50235d399e04098950434fb25994111a846356095105a34"
+   ],
+   "authoritative_state_owner": "TransportChamberPlayer transform / _pitch",
+   "control_id": "player.look.mouse",
+   "effect_class": "camera",
+   "help_tokens": [
+    "Mouse"
+   ],
+   "initiator": "pointer",
+   "invoked_setter": "rotate_y",
+   "label": "Mouse look",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "mouse_motion:motion"
+    ],
+    "script": "Transport/TransportChamberPlayer.gd"
+   },
+   "notes": "Requires a captured mouse; not consumed.",
+   "observables": [
+    "player.rotation"
+   ]
+  },
+  {
+   "anchors": [
+    "1a1db1187519fd85596cfd0dffda7df13fc46b1bbd4c58326bea5e178bdf8043",
+    "2633336ca3ef6298296ff3e03cca561bb45efe4f6d3340a9d6951fce5ccca9bb",
+    "3f6153db5a95bacbeda7a6441701a321ec26a291bef217514d21a43000461bbf",
+    "988230d56fddb5fa468e13b5235249343d12547e86078d91ad4c1b6af85c8593",
+    "a198d0296f6e427007e2e4210c7ea44bfad5491716ef800707d8a302e4d9cb5a",
+    "ab4109f572e3b5a2809a969c9a172737b434ce0282040d08f4b75ef43cd9a9db",
+    "d9be6e94de7b90469fa26f60c4f565459700025bb56928e9be684a303d53d2f8",
+    "f1f7a3c3899465fbf595e381e56ffe01e8375cd3dbb96fa61d426977a282a9e8"
+   ],
+   "authoritative_state_owner": "TransportChamberPlayer.velocity",
+   "control_id": "player.move.wasd",
+   "effect_class": "camera",
+   "help_tokens": [
+    "WASD"
+   ],
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "WASD move",
+   "match": {
+    "function": "_physics_process",
+    "inputs": [
+     "action_poll:move_forward",
+     "action_poll:move_backward",
+     "action_poll:move_left",
+     "action_poll:move_right"
+    ],
+    "script": "Transport/TransportChamberPlayer.gd"
+   },
+   "notes": "Polled in _physics_process: event consumption elsewhere does not block it; only _input_enabled and a held SNAPSHOT pose do.",
+   "observables": [
+    "player.position"
+   ]
+  },
+  {
+   "anchors": [
+    "817c41f6288783486f9cee3c6fbd19d9bd4fb872a2c21dd888c432a4d6b89b2d"
+   ],
+   "authoritative_state_owner": "TransportChamberPlayer speed",
+   "control_id": "player.move.sprint",
+   "effect_class": "camera",
+   "help_tokens": [
+    "Shift"
+   ],
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "Shift sprint",
+   "match": {
+    "function": "_physics_process",
+    "inputs": [
+     "action_poll:move_sprint"
+    ],
+    "script": "Transport/TransportChamberPlayer.gd"
+   },
+   "observables": [
+    "player.position"
+   ]
+  },
+  {
+   "anchors": [
+    "6cdc2e7623861829fc861ad401dd5c66ab3dfe79621bee1d734c547d3ed1f9e7",
+    "ce467c1f59de8ae2f8a6bf6aeef221ef8fa2f889add52d4277e0e5fb33d172e2"
+   ],
+   "authoritative_state_owner": "FieldDialController._field_strength",
+   "control_id": "field.dial.step",
+   "effect_class": "field_parameter",
+   "help_tokens": [
+    ",",
+    "."
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_begin_held_step",
+   "label": ", . field strength step (hold)",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_COMMA",
+     "key:KEY_PERIOD"
+    ],
+    "script": "Transport/FieldDialController.gd"
+   },
+   "observables": [
+    "dial.strength"
+   ],
+   "scientific_effect": "changes the field strength of the live scene (a later acquisition records the new field content digest)"
+  },
+  {
+   "anchors": [
+    "1745a7e69b776a99f5522f72f2d91c93d8c5ec355fdabc919585dae7a874da70",
+    "e01b8c5a8e26ba4becceab5669f94723c9f15630642f93d8a54cd80d0fd4104b"
+   ],
+   "authoritative_state_owner": "FieldDialController._held_direction",
+   "control_id": "field.dial.step_release",
+   "effect_class": "field_parameter",
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": ", . release stops the held step",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_COMMA",
+     "key:KEY_PERIOD"
+    ],
+    "press": [
+     "release"
+    ],
+    "script": "Transport/FieldDialController.gd"
+   },
+   "notes": "Release events are not consumed.",
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "c2bdb1af2223d1257546a9317fef8c418afd0b533059a79d071f27d9ddae752c",
+    "d16178435206ca856e67a10532e11d6a6cb5b56aaeda7704af2a50116c2b7283"
+   ],
+   "authoritative_state_owner": "FieldDialController._field_strength",
+   "control_id": "field.dial.preset",
+   "effect_class": "field_parameter",
+   "help_tokens": [
+    "0",
+    "1"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_field_strength",
+   "label": "0 / 1 field strength",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_0",
+     "key:KEY_1"
+    ],
+    "script": "Transport/FieldDialController.gd"
+   },
+   "observables": [
+    "dial.strength"
+   ],
+   "scientific_effect": "sets the field strength to 0 or 1"
+  },
+  {
+   "anchors": [
+    "47da6a42c7a4ede35aad5f19620ceb1140ea9969621dc3ae811f6e4285609a43",
+    "cb1dda9cc71308ccd48ce1920398ab9598c7365309f49109f4585398ca2eb05b"
+   ],
+   "authoritative_state_owner": "Input.mouse_mode",
+   "control_id": "legacy_camera.mouse_toggle",
+   "effect_class": "camera",
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "ui_cancel legacy camera mouse toggle",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "action_event:ui_cancel"
+    ],
+    "script": "FreeFlyCamera.cs"
+   },
+   "notes": "Legacy Overspace PlayerCamera. Disabled at runtime by TransportChamberOrchestrator._ready (SetInputEnabled(false,false)); not consumed when enabled. Esc is consumed earlier by the Workbench _input handler in any case.",
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "35eb90423da9408aef0595b2c15d48aba36d19b4ac461afecd8924990b7dff5c"
+   ],
+   "authoritative_state_owner": "FreeFlyCamera rotation",
+   "control_id": "legacy_camera.look",
+   "effect_class": "camera",
+   "initiator": "pointer",
+   "invoked_setter": null,
+   "label": "legacy camera mouse look",
+   "match": {
+    "function": "_UnhandledInput",
+    "inputs": [
+     "mouse_motion:motion"
+    ],
+    "script": "FreeFlyCamera.cs"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "0521a5af08b6e6115403e1f48b50ae3033798565613f4cb62216d8ad4534b3b9",
+    "179220bc8fda6914fa3df56e3f3ad8d38f1dda9bb645bf3e6e8ac0179a1b8119",
+    "746cb9af1ef4a6a395d582719d2b3e555605d3cd750198462d3d3445ae41ee9a",
+    "7f178c9328256d4a67cbb4fea03ecc8bbda787910687e20674c7def82b3476eb"
+   ],
+   "authoritative_state_owner": "FreeFlyCamera position",
+   "control_id": "legacy_camera.move",
+   "effect_class": "camera",
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "legacy camera move",
+   "match": {
+    "function": "_PhysicsProcess",
+    "inputs": [
+     "action_poll:move_forward",
+     "action_poll:move_backward",
+     "action_poll:move_left",
+     "action_poll:move_right"
+    ],
+    "script": "FreeFlyCamera.cs"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "b6ce02376312563d6409e137d8fa7aaa73d9d8d81848413b84437a99e4c49d72",
+    "fee46afb08e039f4e4cd0cfc234155759624322463055091e94fb8d1c44aacce"
+   ],
+   "authoritative_state_owner": "FreeFlyCamera position",
+   "control_id": "legacy_camera.move_vertical",
+   "effect_class": "camera",
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "legacy camera up/down (unbound actions)",
+   "match": {
+    "function": "_PhysicsProcess",
+    "inputs": [
+     "action_poll:move_up",
+     "action_poll:move_down"
+    ],
+    "script": "FreeFlyCamera.cs"
+   },
+   "notes": "move_up / move_down are not defined in project.godot [input].",
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "2ad987ac8b1390ef886c307372b02434dc00f8a491abc936d11efa1421b125d2"
+   ],
+   "authoritative_state_owner": "FreeFlyCamera speed",
+   "control_id": "legacy_camera.sprint",
+   "effect_class": "camera",
+   "initiator": "action_poll",
+   "invoked_setter": null,
+   "label": "legacy camera sprint",
+   "match": {
+    "function": "_PhysicsProcess",
+    "inputs": [
+     "action_poll:move_sprint"
+    ],
+    "script": "FreeFlyCamera.cs"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "49408217ebb06e92b246e36eab8e6c3b38337708d8e54ec8e91ad33e7db5614d",
+    "7435b23926486df9d7b7cce087dc6e7820afc0f0bdfb1fbd1165edb08f026713"
+   ],
+   "authoritative_state_owner": "PixelLifeInspector._focus_row",
+   "control_id": "pixel_life.row.up_down",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "Up",
+    "Down"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_set_focus_row",
+   "label": "Up/Down compared pixel",
+   "match": {
+    "function": "_unhandled_key_input",
+    "inputs": [
+     "key:KEY_UP",
+     "key:KEY_DOWN"
+    ],
+    "script": "UI/PixelLifeInspector.gd"
+   },
+   "notes": "Echo (key repeat) accepted.",
+   "observables": [
+    "pixel_life.focus_row"
+   ]
+  },
+  {
+   "anchors": [
+    "18c74aedfdfa02ee177539c0f18224024f9db6855d082bae6f8423d6ba32251c",
+    "6bbd8734b630c150bd59fc2035c80df2f86b70957dbf013ccf7f698a5bb45ffc"
+   ],
+   "authoritative_state_owner": "PixelLifeInspector._selected_event",
+   "control_id": "pixel_life.event.left_right",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "Left",
+    "Right"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_step_event",
+   "label": "Left/Right event step (Shift: every event)",
+   "match": {
+    "function": "_unhandled_key_input",
+    "inputs": [
+     "key:KEY_LEFT",
+     "key:KEY_RIGHT"
+    ],
+    "script": "UI/PixelLifeInspector.gd"
+   },
+   "observables": [
+    "pixel_life.selected_event"
+   ]
+  },
+  {
+   "anchors": [
+    "3a1a74cf579de602cfddd04eea9cc50c0b4794b837155051c7789b19216db488",
+    "48b21de53fc08b6c9029db6c11533d047f1deb5f380a6982dabe366c7c1e4293",
+    "d44c56bc4ef49a6f6f8473f5f51e21d01e271b128b8f528bd990b961cec08e0d",
+    "fbdfe177c48b28de867e9f9731cc799694d55b1ad075bb9d0fd488423b1433ed"
+   ],
+   "authoritative_state_owner": "PixelLifeInspector._rows",
+   "control_id": "pixel_life.pixel.move",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "Ctrl+arrows"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_move_focused_pixel",
+   "label": "Ctrl+arrows move the compared pixel",
+   "match": {
+    "function": "_unhandled_key_input",
+    "inputs": [
+     "key:KEY_LEFT",
+     "key:KEY_RIGHT",
+     "key:KEY_UP",
+     "key:KEY_DOWN"
+    ],
+    "modifiers_required": [
+     "ctrl"
+    ],
+    "script": "UI/PixelLifeInspector.gd"
+   },
+   "observables": [
+    "pixel_life.rows"
+   ]
+  },
+  {
+   "anchors": [
+    "8f81aef51e154800432947410cda54acb9830c8ed3ae35b47e800a941a1b42a3"
+   ],
+   "authoritative_state_owner": "PixelLifeInspector._show_unavailable",
+   "control_id": "pixel_life.unavailable.u",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "U"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_render",
+   "label": "U unavailable detail",
+   "match": {
+    "function": "_unhandled_key_input",
+    "inputs": [
+     "key:KEY_U"
+    ],
+    "script": "UI/PixelLifeInspector.gd"
+   },
+   "notes": "Echo rejected and not consumed.",
+   "observables": [
+    "pixel_life.show_unavailable"
+   ]
+  },
+  {
+   "anchors": [
+    "8f42008c52d2134dd03966efbc5ada75ea495a212fbd7e1daeacf804f497a8fb"
+   ],
+   "authoritative_state_owner": "PixelLifeInspector._rows",
+   "control_id": "pixel_life.reset.home",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "Home"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "ResetToAcceptanceRows",
+   "label": "Home acceptance rows",
+   "match": {
+    "function": "_unhandled_key_input",
+    "inputs": [
+     "key:KEY_HOME"
+    ],
+    "script": "UI/PixelLifeInspector.gd"
+   },
+   "observables": [
+    "pixel_life.rows"
+   ]
+  },
+  {
+   "anchors": [
+    "08a187c51274412585a6151faa10373eeb4b881d7ea2d9ab02c697b2c72eaae9",
+    "0ae42d604818a66e8ee541a5a06cbed87aa3586dd79a967b001b09bd55d13b10",
+    "6c37236e69f35df66b8243ae5c57a228a300171a3a3eb65432bb87c461b6b903",
+    "c4ec8bc5241c6a1388b65914f61d26310811dd4f18704c6f70239b4d31a683a1"
+   ],
+   "authoritative_state_owner": "PixelLifeInspector._selected_event / _focus_row",
+   "control_id": "pixel_life.ledger.click",
+   "effect_class": "presentation",
+   "initiator": "pointer",
+   "invoked_setter": "_render",
+   "label": "Ledger click selects an event",
+   "match": {
+    "function": "_on_ledger_input",
+    "inputs": [
+     "mouse_button:MOUSE_BUTTON_LEFT"
+    ],
+    "script": "UI/PixelLifeInspector.gd"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "1b56ac96b84dd5bd11549be30e6e16e457ab4d86920f6808234e023bbf4a1d04"
+   ],
+   "authoritative_state_owner": "PixelLifeInspector._rows",
+   "control_id": "pixel_life.locator.click",
+   "effect_class": "presentation",
+   "initiator": "pointer",
+   "invoked_setter": "SelectPixel",
+   "label": "Locator click selects a pixel",
+   "match": {
+    "function": "_on_locator_input",
+    "inputs": [
+     "mouse_button:MOUSE_BUTTON_LEFT"
+    ],
+    "script": "UI/PixelLifeInspector.gd"
+   },
+   "operator_facing": false
+  },
+  {
+   "anchors": [
+    "6d4bb5d04aa56940db2eb0ac71d31779222719f7d2b5997f787a928c767148e2",
+    "baf41132ff0590043e7415b11abdec0bbb94670ae74e481795a95feed3fa3226"
+   ],
+   "authoritative_state_owner": "SceneTree current scene",
+   "control_id": "gallery.escape.workbench",
+   "effect_class": "navigation",
+   "help_tokens": [
+    "Esc"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "navigate",
+   "label": "Esc Workbench",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_ESCAPE"
+    ],
+    "script": "Experiences/SuspendedPortalGalleryController.gd"
+   },
+   "notes": "Consumed only when the Gallery is the current scene.",
+   "observables": [
+    "gallery.scene"
+   ]
+  },
+  {
+   "anchors": [
+    "ae6221fb8b5827ef8a48feb2b2a9650a0973d01e39208b7cdd7d3cffcd986101"
+   ],
+   "authoritative_state_owner": "SuspendedPortalGalleryController._rings_visible",
+   "control_id": "gallery.rings.r",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "R"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "R Rings",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_R"
+    ],
+    "script": "Experiences/SuspendedPortalGalleryController.gd"
+   },
+   "observables": [
+    "gallery.rings"
+   ]
+  },
+  {
+   "anchors": [
+    "a7eb2aa3f909a3024530dac9f766cb979fa2c627702cf18f12b1f394fb932e09"
+   ],
+   "authoritative_state_owner": "SuspendedPortalGalleryController._labels_visible",
+   "control_id": "gallery.labels.l",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "L"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": null,
+   "label": "L Labels",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_L"
+    ],
+    "script": "Experiences/SuspendedPortalGalleryController.gd"
+   },
+   "observables": [
+    "gallery.labels"
+   ]
+  },
+  {
+   "anchors": [
+    "a40257dac2f406cda79b21fd3728f6246271f4c952d3e6caaea6931a9725aa7d"
+   ],
+   "authoritative_state_owner": "SuspendedPortalGalleryController._full_hud",
+   "control_id": "gallery.presentation.h",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "H"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_apply_hud_layout",
+   "label": "H Explore/Instrument",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_H"
+    ],
+    "script": "Experiences/SuspendedPortalGalleryController.gd"
+   },
+   "observables": [
+    "gallery.full_hud"
+   ]
+  },
+  {
+   "anchors": [
+    "dbd8786220f64e713c15b5948da7370c3dee4097125c847e6c8db0c75e2e6806"
+   ],
+   "authoritative_state_owner": "SuspendedPortalGalleryController capture",
+   "control_id": "gallery.capture.f10",
+   "effect_class": "export",
+   "help_tokens": [
+    "F10"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_capture_current_viewport",
+   "label": "F10 capture (Shift: variant)",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_F10"
+    ],
+    "script": "Experiences/SuspendedPortalGalleryController.gd"
+   },
+   "notes": "Reached because GrinFilmCamera's disabled F10 macro does not consume the event. Not probed at runtime (writes files).",
+   "observables": [],
+   "scientific_effect": "writes a viewport capture file"
+  }
+ ],
+ "observable_vocabulary": [
+  "film.profile",
+  "film.field_structure",
+  "film.probe_view",
+  "film.macro_selected",
+  "film.sealed_generation",
+  "film.capture_generation",
+  "controller.mode",
+  "controller.disposition",
+  "controller.opacity",
+  "controller.shading",
+  "chamber.telemetry",
+  "chamber.optical_only",
+  "player.locomotion",
+  "player.position",
+  "player.rotation",
+  "renderer.debug_mode",
+  "renderer.hits_only",
+  "dial.strength",
+  "workbench.closed_level",
+  "workbench.open",
+  "workbench.pixel_life_open",
+  "gallery.full_hud",
+  "gallery.rings",
+  "gallery.labels",
+  "gallery.scene",
+  "pixel_life.focus_row",
+  "pixel_life.selected_event",
+  "pixel_life.show_unavailable",
+  "pixel_life.rows",
+  "input.mouse_mode"
+ ],
+ "routes": [
+  {
+   "anchors": [
+    "55def6b8a917e6ff31b617e695c84b2117a7f28a6fc20edcf39202c5257933c2"
+   ],
+   "authoritative_state_owner": "EvidenceCard log visibility",
+   "control_id": "gui.evidence.log_toggle",
+   "effect_class": "presentation",
+   "invoked_setter": "set_log_visible",
+   "label": "Evidence card log toggle",
+   "match": {
+    "script": "UI/EvidenceCard.gd",
+    "signal": "pressed",
+    "source": "_log_toggle"
+   }
+  },
+  {
+   "anchors": [
+    "0f4012c8ba7ee36ddcae6bfc595094a6e3842ac083933726c8c4e34fd1d72a5b"
+   ],
+   "authoritative_state_owner": "fixture runner controller",
+   "control_id": "gui.workbench.run",
+   "effect_class": "export",
+   "invoked_setter": "RunJson",
+   "label": "Workbench Run fixture",
+   "match": {
+    "script": "UI/ObservatoryWorkbenchPanel.gd",
+    "signal": "pressed",
+    "source": "_run_button"
+   },
+   "scientific_effect": "runs a fixture and writes a bundle"
+  },
+  {
+   "anchors": [
+    "8498d9f9ccbfdc89ddbcd1f07beac363c3a1fa819a4d391cb57e91ff6dd68d7f"
+   ],
+   "authoritative_state_owner": "fixture runner controller",
+   "control_id": "gui.workbench.stop",
+   "effect_class": "export",
+   "invoked_setter": "StopRun",
+   "label": "Workbench Stop",
+   "match": {
+    "script": "UI/ObservatoryWorkbenchPanel.gd",
+    "signal": "pressed",
+    "source": "_stop_button"
+   }
+  },
+  {
+   "anchors": [
+    "29cd2f39c4c667fe3c3b652db2423804370f35eeaa45ac7e56067c2544465516"
+   ],
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.workbench.open_bundle",
+   "effect_class": "external",
+   "invoked_setter": "OpenLatestFolder",
+   "label": "Open bundle folder",
+   "match": {
+    "script": "UI/ObservatoryWorkbenchPanel.gd",
+    "signal": "pressed",
+    "source": "_open_bundle_button"
+   }
+  },
+  {
+   "anchors": [
+    "f074b707c732067fd6e2f52f57619f00db4c4713a7b334debed46bcb663a6912"
+   ],
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.workbench.open_report",
+   "effect_class": "external",
+   "invoked_setter": "OpenReport",
+   "label": "Open report",
+   "match": {
+    "script": "UI/ObservatoryWorkbenchPanel.gd",
+    "signal": "pressed",
+    "source": "_open_report_button"
+   }
+  },
+  {
+   "anchors": [
+    "660b39674d4c5a284c83a320836063115cefc098db4c684720e0961524e41619"
+   ],
+   "authoritative_state_owner": "TransportChamberOrchestrator._optical_only_presentation",
+   "control_id": "gui.workbench.optical_only",
+   "effect_class": "presentation",
+   "invoked_setter": "SetOpticalOnlyPresentation",
+   "label": "Optical-only checkbox",
+   "match": {
+    "script": "UI/ObservatoryWorkbenchPanel.gd",
+    "signal": "toggled",
+    "source": "_optical_only_check"
+   },
+   "notes": "GUI route to the same owner as O."
+  },
+  {
+   "anchors": [
+    "fa148c085562675ec7d19c40fbf130feeadb0779189e96311111c20f8c964248"
+   ],
+   "authoritative_state_owner": "TransportChamberOrchestrator._demo_presentation_enabled",
+   "control_id": "gui.workbench.demo_mode",
+   "effect_class": "presentation",
+   "invoked_setter": "SetDemoPresentationMode",
+   "label": "Demo presentation checkbox",
+   "match": {
+    "script": "UI/ObservatoryWorkbenchPanel.gd",
+    "signal": "toggled",
+    "source": "_demo_mode_check"
+   }
+  },
+  {
+   "anchors": [
+    "e51657cdcca4d663ac1eab8cd4d613fd02ee97855d0106d5eab2307bdd1fd0ff"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile",
+   "control_id": "gui.workbench.profile_option",
+   "effect_class": "selected_future_policy",
+   "invoked_setter": "SetProbeProfileByIndex",
+   "label": "Profile dropdown",
+   "match": {
+    "script": "UI/ObservatoryWorkbenchPanel.gd",
+    "signal": "item_selected",
+    "source": "_probe_profile_option"
+   },
+   "notes": "Initiator is the Observatory panel GUI signal, not camera input (corrects v0.2).",
+   "scientific_effect": "same owner as P; SetProbeProfileByIndex refuses while a Formal acquisition owns the snapshot"
+  },
+  {
+   "anchors": [
+    "ae03cc14623f42d710411e58f74c5daeb22ad6d194484333219af2a4b6dd4b9a"
+   ],
+   "authoritative_state_owner": "ObservatoryWorkbenchPanel selection / EvidenceCard",
+   "control_id": "gui.workbench.fixture_select",
+   "effect_class": "presentation",
+   "invoked_setter": "populate",
+   "label": "Fixture buttons",
+   "match": {
+    "script": "UI/ObservatoryWorkbenchPanel.gd",
+    "signal": "pressed",
+    "source": "btn"
+   }
+  },
+  {
+   "anchors": [
+    "8324d0a0f9cbb1e5e4a286d81e876490d552d8e149a9822946177a50a69aa821"
+   ],
+   "authoritative_state_owner": "ProbePolicyInspector view",
+   "control_id": "gui.policy_inspector.show_all",
+   "effect_class": "presentation",
+   "invoked_setter": null,
+   "label": "Policy inspector show-all",
+   "match": {
+    "script": "UI/ProbePolicyInspector.gd",
+    "signal": "toggled",
+    "source": "_show_all"
+   }
+  },
+  {
+   "anchors": [
+    "134464e5e49a86c3da91e3c6256dd53ceef7db7d4b1c78a805209032b1fc845c"
+   ],
+   "authoritative_state_owner": "SceneTree current scene",
+   "control_id": "gui.scene_selector.workbench",
+   "effect_class": "navigation",
+   "invoked_setter": "navigate",
+   "label": "Scene selector: Workbench",
+   "match": {
+    "script": "UI/SceneSelectorPanel.gd",
+    "signal": "pressed",
+    "source": "_workbench_button"
+   }
+  },
+  {
+   "anchors": [
+    "30f3898c5692ccb06a12fdc9f75215ddf4fbe3a1a5d4e09d697c0b69db44333e"
+   ],
+   "authoritative_state_owner": "SceneTree current scene",
+   "control_id": "gui.scene_selector.gallery",
+   "effect_class": "navigation",
+   "invoked_setter": "navigate",
+   "label": "Scene selector: Gallery",
+   "match": {
+    "script": "UI/SceneSelectorPanel.gd",
+    "signal": "pressed",
+    "source": "_gallery_button"
+   }
+  },
+  {
+   "anchors": [
+    "480dcd6ae0ad24de7f8eb12ae4173c4f9736a373aca91cfcb9354b7bf82a70ba"
+   ],
+   "authoritative_state_owner": "TestBenchPanel options",
+   "control_id": "gui.testbench.recipe",
+   "effect_class": "presentation",
+   "invoked_setter": "_refresh_recipe_dependent_options",
+   "label": "Test bench recipe",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "item_selected",
+    "source": "_recipe_options"
+   }
+  },
+  {
+   "anchors": [
+    "2bb95fce858550a0de1630a21c497b2eeccb966051281155280d92fe8514fd95"
+   ],
+   "authoritative_state_owner": "TestBenchController",
+   "control_id": "gui.testbench.dry_run",
+   "effect_class": "export",
+   "invoked_setter": null,
+   "label": "Test bench dry run",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "pressed",
+    "source": "_dry_run_button"
+   }
+  },
+  {
+   "anchors": [
+    "550c3553c1a9f34908076edadb6896e00e9b4871f9f297ee164f44378b419b1b"
+   ],
+   "authoritative_state_owner": "TestBenchController",
+   "control_id": "gui.testbench.run",
+   "effect_class": "export",
+   "invoked_setter": null,
+   "label": "Test bench run",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "pressed",
+    "source": "_run_button"
+   }
+  },
+  {
+   "anchors": [
+    "d3c0da42ed3a363c2eea27a84501682160b59f97c560b262ab8c8420752638ab"
+   ],
+   "authoritative_state_owner": "TestBenchController",
+   "control_id": "gui.testbench.atomic_quick",
+   "effect_class": "export",
+   "invoked_setter": null,
+   "label": "Test bench atomic quick",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "pressed",
+    "source": "_atomic_quick_button"
+   }
+  },
+  {
+   "anchors": [
+    "2d2a83c8b6ed96767c4c360b3a9b3b7ce5d40de95e0eb82149cb35c7e8b0aaa2"
+   ],
+   "authoritative_state_owner": "TestBenchController",
+   "control_id": "gui.testbench.stop",
+   "effect_class": "export",
+   "invoked_setter": "StopRun",
+   "label": "Test bench stop",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "pressed",
+    "source": "_stop_button"
+   }
+  },
+  {
+   "anchors": [
+    "066003ae3fd0baa3734832b3c09c7cea395ac7a5fa471c135aaa1a8df199e43a"
+   ],
+   "authoritative_state_owner": "OS clipboard",
+   "control_id": "gui.testbench.copy",
+   "effect_class": "external",
+   "invoked_setter": "CopyExactCommand",
+   "label": "Test bench copy command",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "pressed",
+    "source": "_copy_button"
+   }
+  },
+  {
+   "anchors": [
+    "217bb48673c81f1c5d69b09c070af7c7912ab613923c9af9785e9c7df40fac79"
+   ],
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.testbench.open_folder",
+   "effect_class": "external",
+   "invoked_setter": "OpenLatestFolder",
+   "label": "Test bench open folder",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "pressed",
+    "source": "_open_folder_button"
+   }
+  },
+  {
+   "anchors": [
+    "89805581eea4bd159c1246323a247777c7a82d739f884c3448dcf833ed56730c"
+   ],
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.testbench.open_report",
+   "effect_class": "external",
+   "invoked_setter": "OpenReport",
+   "label": "Test bench open report",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "pressed",
+    "source": "_open_report_button"
+   }
+  },
+  {
+   "anchors": [
+    "bceb608d7d584f248a6c1ee656ffc4564130ed2ccfeb29afc9de5873be1eed66"
+   ],
+   "authoritative_state_owner": "OS shell",
+   "control_id": "gui.testbench.open_contact",
+   "effect_class": "external",
+   "invoked_setter": "OpenContactSheet",
+   "label": "Test bench open contact sheet",
+   "match": {
+    "script": "UI/TestBenchPanel.gd",
+    "signal": "pressed",
+    "source": "_open_contact_button"
+   }
+  }
+ ],
+ "schema": "xPRIMEray.HudRegistryAnnotations",
+ "state_atoms": {
+  "Experiences/SuspendedPortalGalleryController.gd::_capture_in_progress": {
+   "evidence": "F10 capture busy flag",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Experiences/SuspendedPortalGalleryController.gd::bool(result.get(\"ok\", false))": {
+   "evidence": "navigation outcome",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Experiences/SuspendedPortalGalleryController.gd::get_tree().current_scene == self": {
+   "evidence": "true when the Gallery is the research world; false only in capture fixtures that embed it",
+   "values": {
+    "*": true
+   }
+  },
+  "FreeFlyCamera.cs::Input.mouse_mode == Input.MOUSE_MODE_CAPTURED": {
+   "evidence": "global mouse mode",
+   "values": {
+    "*": "*"
+   }
+  },
+  "FreeFlyCamera.cs::InputEnabled": {
+   "evidence": "TransportChamberOrchestrator._ready calls legacy PlayerCamera.SetInputEnabled(false, false)",
+   "runtime_var": [
+    "FreeFlyCamera.cs",
+    "InputEnabled"
+   ],
+   "values": {
+    "*": false
+   }
+  },
+  "FreeFlyCamera.cs::direction != Vector3.Zero": {
+   "evidence": "movement vector; dynamic",
+   "values": {
+    "*": "*"
+   }
+  },
+  "GrinFilmCamera.cs::RuntimeMacroHotkeysEnabled": {
+   "evidence": "Transport/TransportChamberWorld.tscn sets RuntimeMacroHotkeysEnabled = false; Gallery controller sets it false",
+   "runtime_var": [
+    "GrinFilmCamera.cs",
+    "RuntimeMacroHotkeysEnabled"
+   ],
+   "values": {
+    "*": false
+   }
+  },
+  "GrinFilmCamera.cs::TryApplyRuntimeMacroMode(requestedMode, ev.keycode == KEY_F6 ? \"hotkey_cycle\" : \"hotkey_direct\")": {
+   "evidence": "macro switch outcome (only reachable when macros are enabled)",
+   "values": {
+    "*": "*"
+   }
+  },
+  "GrinFilmCamera.cs::controller != null": {
+   "evidence": "FilmController is a sibling of GrinFilmCamera in both scenes",
+   "values": {
+    "*": true
+   }
+  },
+  "GrinFilmCamera.cs::controller.HasMethod(\"HandleProbeViewInput\")": {
+   "evidence": "Transport/FilmController.gd defines HandleProbeViewInput",
+   "values": {
+    "*": true
+   }
+  },
+  "GrinFilmCamera.cs::controller.HasMethod(\"HandleProbeViewKeyInput\")": {
+   "evidence": "Transport/FilmController.gd defines HandleProbeViewKeyInput",
+   "values": {
+    "*": true
+   }
+  },
+  "RayBeamRenderer.cs::DebugHotkeysEnabled": {
+   "evidence": "export default true; Gallery controller sets DebugHotkeysEnabled false",
+   "runtime_var": [
+    "RayBeamRenderer.cs",
+    "DebugHotkeysEnabled"
+   ],
+   "values": {
+    "*": true,
+    "gallery.explore": false,
+    "gallery.instrument": false
+   }
+  },
+  "Transport/FieldDialController.gd::_held_direction < 0": {
+   "evidence": "held step state; dynamic",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Transport/FieldDialController.gd::_held_direction > 0": {
+   "evidence": "held step state; dynamic",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Transport/FieldDialController.gd::_input_enabled": {
+   "evidence": "TransportChamberOrchestrator.SetInputEnabled -> FieldDialController.SetInputEnabled",
+   "runtime_var": [
+    "Transport/FieldDialController.gd",
+    "_input_enabled"
+   ],
+   "values": {
+    "*": true,
+    "workbench.inspect": false,
+    "workbench.pixel_life": false,
+    "workbench.text_focus": false
+   }
+  },
+  "Transport/FilmController.gd::ToggleLiveFromInput()": {
+   "evidence": "return value of the G toggle; both outcomes consume",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Transport/FilmController.gd::_formal_acquisition_active()": {
+   "evidence": "active Formal acquisition; dynamic",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Transport/FilmController.gd::_input_enabled": {
+   "evidence": "Workbench _set_workbench_open/_set_pixel_life_open -> chamber.SetInputEnabled(not open) -> player -> FilmController.SetInputEnabled",
+   "runtime_var": [
+    "Transport/FilmController.gd",
+    "_input_enabled"
+   ],
+   "values": {
+    "*": true,
+    "workbench.inspect": false,
+    "workbench.pixel_life": false,
+    "workbench.text_focus": false
+   }
+  },
+  "Transport/FilmController.gd::_mode == FilmMode.LIVE": {
+   "evidence": "film mode; dynamic",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Transport/TransportChamberPlayer.gd::Input.mouse_mode == Input.MOUSE_MODE_CAPTURED": {
+   "environment_limited": "headless DisplayServer does not capture the mouse",
+   "evidence": "Workbench opens release the mouse (MOUSE_MODE_VISIBLE); Explore/Gallery capture it",
+   "values": {
+    "*": true,
+    "workbench.inspect": false,
+    "workbench.pixel_life": false,
+    "workbench.text_focus": false
+   }
+  },
+  "Transport/TransportChamberPlayer.gd::_input_enabled": {
+   "evidence": "chamber.SetInputEnabled -> TransportChamberPlayer.SetInputEnabled",
+   "runtime_var": [
+    "Transport/TransportChamberPlayer.gd",
+    "_input_enabled"
+   ],
+   "values": {
+    "*": true,
+    "workbench.inspect": false,
+    "workbench.pixel_life": false,
+    "workbench.text_focus": false
+   }
+  },
+  "Transport/TransportChamberPlayer.gd::_loco_mode == LocomotionMode.FLY": {
+   "evidence": "V toggles WALK/FLY; both branches poll the same actions",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Transport/TransportChamberPlayer.gd::_pose_held": {
+   "evidence": "SetPoseHeld during a held SNAPSHOT pose; dynamic",
+   "values": {
+    "*": "*"
+   }
+  },
+  "UI/ObservatoryWorkbench.gd::Input.mouse_mode != Input.MOUSE_MODE_CAPTURED": {
+   "evidence": "pointer recapture after the mouse was released; dynamic",
+   "values": {
+    "*": "*"
+   }
+  },
+  "UI/ObservatoryWorkbench.gd::_keyboard_focus_blocks_shortcuts()": {
+   "evidence": "ObservatoryWorkbench._keyboard_focus_blocks_shortcuts: LineEdit/TextEdit focus, SpinBox child, or exclusive Window",
+   "values": {
+    "*": false,
+    "workbench.text_focus": true
+   }
+  },
+  "UI/ObservatoryWorkbench.gd::_pixel_life_open": {
+   "evidence": "_set_pixel_life_open",
+   "runtime_var": [
+    "UI/ObservatoryWorkbench.gd",
+    "_pixel_life_open"
+   ],
+   "values": {
+    "*": false,
+    "workbench.pixel_life": true
+   }
+  },
+  "UI/ObservatoryWorkbench.gd::_workbench_open": {
+   "evidence": "_set_workbench_open",
+   "runtime_var": [
+    "UI/ObservatoryWorkbench.gd",
+    "_workbench_open"
+   ],
+   "values": {
+    "*": false,
+    "workbench.inspect": true,
+    "workbench.text_focus": true
+   }
+  },
+  "UI/PixelLifeInspector.gd::_open": {
+   "evidence": "SetOpen from _set_pixel_life_open",
+   "runtime_var": [
+    "UI/PixelLifeInspector.gd",
+    "_open"
+   ],
+   "values": {
+    "*": false,
+    "workbench.pixel_life": true
+   }
+  },
+  "UI/PixelLifeInspector.gd::best >= 0": {
+   "evidence": "click hit-test",
+   "values": {
+    "*": "*"
+   }
+  },
+  "UI/PixelLifeInspector.gd::row < _rows.size()": {
+   "evidence": "click hit-test",
+   "values": {
+    "*": "*"
+   }
+  },
+  "UI/PixelLifeInspector.gd::row >= 0": {
+   "evidence": "click hit-test",
+   "values": {
+    "*": "*"
+   }
+  }
+ },
+ "version": "1.0"
+}
