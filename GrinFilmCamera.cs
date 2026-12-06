@@ -19477,6 +19477,18 @@ private sealed class OverlayRollingWindow
 
 			void ForceAdvanceRowCursorOnStop(string reason, int desiredEndRow)
 			{
+				// REACH-R1a: a forced advance skips the band's unfinished pixels. During an active Formal snapshot
+				// that is never allowed to pass silently: the acquisition fails closed with a stable terminal
+				// reason instead of wrapping the pass (which could neither seal nor terminate).
+				if (snapshotAcquisition && _probeSnapshotLifecycleActive && _probeSnapshotLifecycleInitialized)
+				{
+					GD.PushWarning($"[CathedralProbe][Liveness] forced advance reason={reason} would skip Formal band y=[{yStart},{yEnd}); failing closed");
+					CompleteCathedralProbeSnapshotLifecycle(
+						ProbeSnapshotLifecycleState.Incomplete,
+						ProbeSnapshotLifecycleReason.UnprocessedPixelsRemaining,
+						contextMatched: true,
+						dimensionsMatched: true);
+				}
 				// DECISION: always advance on stop so "no hits" or budget exits can't stall the same band.
 				_ = reason;
 				int filmHLocal = _filmHeight;
@@ -19764,6 +19776,11 @@ private sealed class OverlayRollingWindow
 				if (effectiveMaxMs <= 0) return false;
 				// DECISION: continue when still under budget.
 				if (renderStepWatch.ElapsedMilliseconds <= effectiveMaxMs) return false;
+				// REACH-R1a: a Formal snapshot band is an atomic unit of work. A time-budget stop inside the
+				// band was resolved by a forced advance that discarded the band's unfinished pixels, so a band
+				// slower than RenderStepMaxMs was dropped on every pass and the snapshot never sealed. Formal
+				// yields only between bands; LIVE keeps the per-step time budget unchanged.
+				if (snapshotAcquisition) return false;
 				// DECISION: if UpdateEveryFrame, yield instead of abort.
 				if (cfg.UpdateEveryFrame)
 				{
@@ -20924,7 +20941,9 @@ private sealed class OverlayRollingWindow
 				pass1EndUsec = a1;
 
 				// DECISION: if we exceeded budget after pass1, defer pass2 to next frame.
-				if (cfg.UpdateEveryFrame && effectiveMaxMs > 0f && renderStepWatch.ElapsedMilliseconds > effectiveMaxMs)
+				// REACH-R1a: not during Formal snapshot acquisition, where the band (pass1 + pass2) is atomic;
+				// the deferred pass2 was not resumed and the band's pixels were left unprocessed.
+				if (!snapshotAcquisition && cfg.UpdateEveryFrame && effectiveMaxMs > 0f && renderStepWatch.ElapsedMilliseconds > effectiveMaxMs)
 				{
 					_pendingBandRowStart = yStart;
 					_pendingBandRowCount = bandH;
