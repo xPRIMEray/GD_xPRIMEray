@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Offline tests for lean_worktree.py (REPO-HYGIENE-P1).
+"""Offline tests for lean_worktree.py (REPO-HYGIENE-P1, corrected in P1A).
 
 Every test builds a tiny throwaway repository in a temporary directory. Nothing touches the
 xPRIMEray primary repository or its worktrees. Run:  python -I test_lean_worktree.py
+
+Free space is simulated by replacing lean_worktree.free_bytes (a module seam, not a CLI or environment input),
+so the tests never need to lower a safety limit.
 """
 from __future__ import annotations
 
@@ -13,11 +16,15 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lean_worktree as lw  # noqa: E402
+
+GIB = 2**30
+PLENTY = 10_000 * GIB
 
 FILES = {
     ".gitattributes": "* text=auto\n",
@@ -49,6 +56,7 @@ RUNTIME_EXPECT = {
     ".gitattributes", "project.godot", "GrinFilmCamera.cs", "GrinFilmCamera.cs.uid", "scripts/test_x.gd",
     "scripts/.gdignore", "src/Lib/Lib.cs", "Fixtures/f.tscn", "output/.gdignore", "output/README.md",
 }
+ENV_KEYS = (lw.ENV_MIN_FREE, lw.ENV_RESERVE, lw.ENV_MAX_ACTIVE)
 
 
 def sh(cwd, *args):
@@ -57,6 +65,8 @@ def sh(cwd, *args):
 
 
 class Base(unittest.TestCase):
+    free = PLENTY
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         t = Path(self.tmp.name)
@@ -75,18 +85,39 @@ class Base(unittest.TestCase):
         sh(self.repo, "add", "-A")
         sh(self.repo, "commit", "-q", "-m", "fixture")
         self.base = sh(self.repo, "rev-parse", "HEAD").strip()
+        # simulated disk; and an environment without any XPRIME_* limit from the developer's shell
+        self._free = mock.patch.object(lw, "free_bytes", lambda _p: self.free)
+        self._free.start()
+        self._env = mock.patch.dict(os.environ, {}, clear=False)
+        self._env.start()
+        for k in ENV_KEYS:
+            os.environ.pop(k, None)
 
     def tearDown(self):
+        self._env.stop()
+        self._free.stop()
         self.tmp.cleanup()
 
     def run_main(self, *extra, name="claude-test-r0-lean", owner="claude", profile="runtime", base=None):
         argv = ["--repo", str(self.repo), "--root", str(self.root), "--name", name, "--owner", owner,
-                "--purpose", "unit test", "--profile", profile, "--base", base or self.base,
-                "--min-free-gb", "0", "--build-reserve-gb", "0", *extra]
+                "--purpose", "unit test", "--profile", profile, "--base", base or self.base, *extra]
         buf = io.StringIO()
         with redirect_stdout(buf):
             rc = lw.main(argv)
         return rc, buf.getvalue()
+
+    def snapshot(self):
+        """Everything a refused run must leave untouched."""
+        common = self.repo / ".git"
+        return {
+            "root_tree": sorted(str(p.relative_to(self.root)) for p in self.root.rglob("*")),
+            "worktree_list": sh(self.repo, "worktree", "list", "--porcelain"),
+            "admin_entries": sorted(p.name for p in (common / "worktrees").iterdir())
+            if (common / "worktrees").is_dir() else [],
+            "refs": sh(self.repo, "for-each-ref", "--format=%(objectname) %(refname)"),
+            "primary_status": sh(self.repo, "status", "--porcelain=v1", "--untracked-files=all"),
+            "config": (common / "config").read_bytes(),
+        }
 
 
 class TestMatcher(unittest.TestCase):
@@ -106,11 +137,11 @@ class TestMatcher(unittest.TestCase):
 
 class TestPreflight(Base):
     def test_dry_run_writes_nothing(self):
+        before = self.snapshot()
         rc, out = self.run_main()
         self.assertEqual(rc, 0, out)
         self.assertIn("DRY RUN", out)
-        self.assertEqual(list(self.root.iterdir()), [])
-        self.assertEqual(sh(self.repo, "worktree", "list", "--porcelain").count("worktree "), 1)
+        self.assertEqual(self.snapshot(), before)
 
     def test_rejects_abbreviated_or_branch_base(self):
         self.assertEqual(self.run_main(base=self.base[:8])[0], 2)
@@ -125,12 +156,20 @@ class TestPreflight(Base):
         self.assertEqual(self.run_main(name="My_Worktree")[0], 2)
         self.assertEqual(self.run_main(name="codex-x-y", owner="claude")[0], 2)
 
-    def test_full_profile_needs_operator_flag(self):
+    def test_full_profile_needs_recorded_operator_reason(self):
         self.assertEqual(self.run_main(profile="full")[0], 2)
-        self.assertEqual(self.run_main("--operator-approved-full", profile="full")[0], 0)
+        self.assertEqual(self.run_main("--operator-approved-full", "  ", profile="full")[0], 2)
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):  # the bare P1 flag form is gone
+            self.run_main("--operator-approved-full", profile="full")
+        rc, out = self.run_main("--operator-approved-full", "operator brief X approves", "--execute", profile="full")
+        self.assertEqual(rc, 0, out)
+        rec = json.loads((self.root / "_registry" / "claude-test-r0-lean.json").read_text())
+        self.assertEqual(rec["operator_approved_full"], "operator brief X approves")
 
-    def test_disk_stop_threshold(self):
-        rc, out = self.run_main("--min-free-gb", "1000000")
+    def test_disk_stop_threshold_raised_by_operator(self):
+        self.free = 100 * GIB
+        self.assertEqual(self.run_main("--min-free-gb", "50")[0], 0)
+        rc, out = self.run_main("--min-free-gb", "4000")
         self.assertEqual(rc, 2)
         self.assertIn("disk:", out)
 
@@ -150,13 +189,201 @@ class TestPreflight(Base):
                                        "--execute", name="claude-a-two")[0], 0)
         rec = json.loads((self.root / "_registry" / "claude-a-two.json").read_text())
         self.assertEqual(rec["campaign_exception"], "unit campaign")
+        self.assertEqual(rec["limits"]["max_active"], 1)
 
     def test_existing_path_refused(self):
         (self.root / "claude-test-r0-lean").mkdir()
         self.assertEqual(self.run_main()[0], 2)
 
-    def test_default_floor_is_ten_gib(self):
+    def test_floors_are_the_documented_values(self):
+        self.assertEqual(lw.FLOOR_MIN_FREE_GIB, 10.0)
         self.assertEqual(lw.DEFAULT_MIN_FREE_GIB, 10.0)
+        self.assertEqual(lw.FLOOR_BUILD_RESERVE_GIB, 1.5)
+        self.assertEqual(lw.CEILING_MAX_ACTIVE, 6)
+
+
+class TestSafetyFloors(Base):
+    """P1A: user-supplied limits can only tighten. Each refused case must leave no trace."""
+
+    def assertRefusedClean(self, *extra, env=None, expect=None):
+        before = self.snapshot()
+        with mock.patch.dict(os.environ, env or {}):
+            rc, out = self.run_main(*extra, "--execute")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("REFUSED", out)
+        if expect:
+            self.assertIn(expect, out)
+        self.assertEqual(self.snapshot(), before)  # no registry, no worktree, no admin entry, no ref, no config
+        self.assertFalse((self.root / "_registry").exists())
+        return out
+
+    def test_codex_exact_bypass_refused_without_side_effects(self):
+        self.assertRefusedClean("--min-free-gb", "-1", "--build-reserve-gb", "-100", "--max-active", "999")
+
+    def test_codex_exact_bypass_refused_even_with_campaign_exception(self):
+        self.assertRefusedClean("--min-free-gb", "-1", "--build-reserve-gb", "-100", "--max-active", "999",
+                                "--campaign-exception", "operator approved campaign")
+
+    def test_negative_min_free_alone(self):
+        self.assertRefusedClean("--min-free-gb", "-1", expect="negative")
+
+    def test_negative_build_reserve_alone(self):
+        self.assertRefusedClean("--build-reserve-gb", "-100", expect="negative")
+
+    def test_raised_max_active_alone(self):
+        self.assertRefusedClean("--max-active", "999", expect="can only")
+
+    def test_non_negative_weakening_refused(self):
+        self.assertRefusedClean("--min-free-gb", "9.99", expect="lower the free-space floor")
+        self.assertRefusedClean("--min-free-gb", "0", expect="lower the free-space floor")
+        self.assertRefusedClean("--build-reserve-gb", "0", expect="lower the build-reserve floor")
+        self.assertRefusedClean("--build-reserve-gb", "1.49", expect="lower the build-reserve floor")
+        self.assertRefusedClean("--max-active", "7", expect="raise the active-worktree limit")
+
+    def test_malformed_and_nonfinite_values_refused(self):
+        for bad in ["nan", "NaN", "inf", "-inf", "+inf", "Infinity", "1e3", "1e-3", "abc", "", " 10", "10 ", "0x10",
+                    "10,5", "1_000", "+-1", "10.", ".5", "١٠", "9" * 13]:
+            with self.subTest(min_free=bad):
+                self.assertRefusedClean(f"--min-free-gb={bad}")
+            with self.subTest(reserve=bad):
+                self.assertRefusedClean(f"--build-reserve-gb={bad}")
+        for bad in ["6.0", "nan", "inf", "-6", "x", "", "1e1", "٣"]:
+            with self.subTest(max_active=bad):
+                self.assertRefusedClean(f"--max-active={bad}")
+
+    def test_out_of_range_tightening_refused(self):
+        self.assertRefusedClean("--min-free-gb", "4097", expect="out of range")
+        self.assertRefusedClean("--build-reserve-gb", "1025", expect="out of range")
+        self.assertRefusedClean("--max-active", "0", expect="out of range")
+
+    def test_argparse_level_rejection_also_has_no_side_effects(self):
+        before = self.snapshot()
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            self.run_main("--min-free-gb", "-inf", "--execute")  # argparse reads -inf as an option
+        self.assertEqual(cm.exception.code, 2)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_environment_cannot_lower_limits(self):
+        self.assertRefusedClean(env={lw.ENV_MIN_FREE: "-1"}, expect=lw.ENV_MIN_FREE)
+        self.assertRefusedClean(env={lw.ENV_RESERVE: "-100"}, expect=lw.ENV_RESERVE)
+        self.assertRefusedClean(env={lw.ENV_MAX_ACTIVE: "999"}, expect=lw.ENV_MAX_ACTIVE)
+        self.assertRefusedClean(env={lw.ENV_MIN_FREE: "-1", lw.ENV_RESERVE: "-100", lw.ENV_MAX_ACTIVE: "999"})
+        self.assertRefusedClean(env={lw.ENV_MIN_FREE: "nan"})
+        self.assertRefusedClean(env={lw.ENV_MAX_ACTIVE: "inf"})
+
+    def test_valid_cli_does_not_rescue_invalid_environment(self):
+        self.assertRefusedClean("--min-free-gb", "20", env={lw.ENV_MIN_FREE: "-1"})
+        self.assertRefusedClean("--max-active", "3", env={lw.ENV_MAX_ACTIVE: "999"})
+
+    def test_reserve_floor_applies_when_not_given(self):
+        # tiny checkout, 11.4 GiB free: 11.4 - 1.5 reserve < 10 floor -> refused although no limit was passed
+        self.free = int(11.4 * GIB)
+        out = self.assertRefusedClean(expect="disk:")
+        self.assertIn("1.5 GiB reserve", out)
+        self.free = int(11.6 * GIB)
+        self.assertEqual(self.run_main()[0], 0)
+
+    def test_disk_floor_not_lowered_by_bypass_at_the_boundary(self):
+        self.free = int(11.6 * GIB)  # passes with the floors ...
+        self.assertEqual(self.run_main()[0], 0)
+        self.free = int(5 * GIB)     # ... and 5 GiB free is refused, whatever is passed
+        self.assertRefusedClean("--min-free-gb", "-1", "--build-reserve-gb", "-100")
+
+    def test_tightening_is_accepted_and_strictest_source_wins(self):
+        r = lw.resolve_limits("20", "2", "3", env={lw.ENV_MIN_FREE: "15", lw.ENV_MAX_ACTIVE: "4"})
+        self.assertEqual((r["min_free_gib"], r["build_reserve_gib"], r["max_active"]), (20.0, 2.0, 3))
+        r = lw.resolve_limits("12", None, "5", env={lw.ENV_MIN_FREE: "15", lw.ENV_MAX_ACTIVE: "2"})
+        self.assertEqual((r["min_free_gib"], r["max_active"]), (15.0, 2))
+        self.assertEqual(r["sources"]["min_free_gib"], [f"env {lw.ENV_MIN_FREE}"])
+        r = lw.resolve_limits(None, None, None, env={})
+        self.assertEqual((r["min_free_gib"], r["build_reserve_gib"], r["max_active"]), (10.0, 1.5, 6))
+
+    def test_tightened_limits_are_recorded(self):
+        rc, out = self.run_main("--min-free-gb", "12.5", "--build-reserve-gb", "2", "--max-active", "4", "--execute")
+        self.assertEqual(rc, 0, out)
+        rec = json.loads((self.root / "_registry" / "claude-test-r0-lean.json").read_text())
+        self.assertEqual(rec["limits"]["min_free_gib"], 12.5)
+        self.assertEqual(rec["limits"]["build_reserve_gib"], 2.0)
+        self.assertEqual(rec["limits"]["max_active"], 4)
+        self.assertEqual(rec["limits"]["floors"], {"min_free_gib": 10.0, "build_reserve_gib": 1.5, "max_active": 6})
+
+    def test_limits_are_checked_before_any_git_command(self):
+        with mock.patch.object(lw, "git", side_effect=AssertionError("git called")), \
+             mock.patch.object(lw.subprocess, "run", side_effect=AssertionError("subprocess called")):
+            rc, out = self.run_main("--min-free-gb", "-1")
+        self.assertEqual(rc, 2, out)
+
+
+class TestPostClaimFailures(Base):
+    """P1A (Codex A-02): every failure after the registry claim is recorded; nothing is deleted."""
+
+    def record(self):
+        return json.loads((self.root / "_registry" / "claude-test-r0-lean.json").read_text())
+
+    def test_checkout_failure_after_worktree_add(self):
+        real = lw.git
+
+        def failing(repo, *args, check=True):
+            if args and args[0] == "read-tree":
+                raise lw.GitError("read-tree: injected")
+            return real(repo, *args, check=check)
+
+        with mock.patch.object(lw, "git", failing):
+            rc, out = self.run_main("--execute")
+        self.assertEqual(rc, 3, out)
+        rec = self.record()
+        self.assertEqual(rec["status"], "failed")
+        self.assertEqual(rec["failed_stage"], "checkout")
+        self.assertIn("injected", rec["error"])
+        self.assertTrue(rec["path_exists"])
+        self.assertIs(rec["admin_entry_exists"], True)
+        self.assertTrue((self.root / "claude-test-r0-lean").exists())  # not deleted
+        # and the name stays burned
+        self.assertEqual(self.run_main("--execute")[0], 2)
+
+    def test_sparse_pattern_write_failure(self):
+        with mock.patch.object(lw, "write_patterns", side_effect=OSError("disk full (injected)")):
+            rc, out = self.run_main("--execute")
+        self.assertEqual(rc, 5, out)
+        self.assertIn("FAILED (recorded)", out)
+        rec = self.record()
+        self.assertEqual((rec["status"], rec["failed_stage"], rec["error_type"]), ("failed", "sparse patterns", "OSError"))
+        self.assertIs(rec["admin_entry_exists"], True)
+
+    def test_config_failure(self):
+        real = lw.git
+
+        def failing(repo, *args, check=True):
+            if args[:2] == ("config", "--worktree"):
+                raise lw.GitError("config: injected")
+            return real(repo, *args, check=check)
+
+        with mock.patch.object(lw, "git", failing):
+            self.assertEqual(self.run_main("--execute")[0], 3)
+        self.assertEqual(self.record()["failed_stage"], "per-worktree config")
+
+    def test_worktree_add_failure(self):
+        real = lw.git
+
+        def failing(repo, *args, check=True):
+            if args[:2] == ("worktree", "add"):
+                raise lw.GitError("worktree add: injected")
+            return real(repo, *args, check=check)
+
+        with mock.patch.object(lw, "git", failing):
+            self.assertEqual(self.run_main("--execute")[0], 3)
+        rec = self.record()
+        self.assertEqual((rec["status"], rec["failed_stage"]), ("failed", "worktree add"))
+        self.assertFalse(rec["path_exists"])
+        self.assertIs(rec["admin_entry_exists"], False)
+
+    def test_verification_failure_is_not_active(self):
+        with mock.patch.object(lw, "estimate", return_value={"files": 999, "bytes": 1, "full_files": 999,
+                                                              "full_bytes": 1}):
+            self.assertEqual(self.run_main("--execute")[0], 4)
+        rec = self.record()
+        self.assertEqual(rec["status"], "verify_failed")
+        self.assertIsInstance(rec["verification"], list)
 
 
 class TestOwnership(Base):
@@ -222,8 +449,10 @@ class TestExecute(Base):
         # registry record outside the repository
         rec = json.loads((self.root / "_registry" / "claude-test-r0-lean.json").read_text())
         self.assertEqual(rec["base"], self.base)
+        self.assertEqual(rec["status"], "active")
         self.assertEqual(rec["verification"], "ok")
         self.assertEqual(rec["checked_out_files"], len(RUNTIME_EXPECT))
+        self.assertEqual(rec["limits"]["min_free_gib"], 10.0)
         # a run that writes into output/ stays ignored by Godot (marker present) and untracked by git
         (wt / "output" / "new_run").mkdir()
         (wt / "output" / "new_run" / "film.png").write_bytes(b"\x89PNG")

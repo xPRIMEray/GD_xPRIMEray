@@ -30,10 +30,16 @@ named paths or commits. If a brief and this file disagree, follow the stricter o
 1. **Create lean.** `python -I tools/worktree/lean_worktree.py --name <owner>-<milestone>-<slug> --base <40-hex SHA>
    --owner <claude|codex|operator> --purpose "<text>" [--profile runtime|docs|library]`.
    - The default is a dry run. Read it, then add `--execute`.
-   - The helper refuses reused names, roots inside another worktree, abbreviated bases, low disk and more than
-     `--max-active` (6) worktrees. Exceeding the limit needs `--campaign-exception "<reason>"` and an operator
-     approval named in the brief.
-   - A `full` checkout (about 1.4 GiB) needs operator approval (`--operator-approved-full`).
+   - The helper refuses reused names, roots inside another worktree, abbreviated bases, low disk and a seventh
+     active worktree. Exceeding the limit needs `--campaign-exception "<reason>"` and an operator approval named
+     in the brief; the reason is recorded.
+   - Its safety limits are fixed: at least 10 GiB left free, at least 1.5 GiB build reserve, at most 6 active
+     worktrees. Options and `XPRIME_*` environment values can only make them stricter; any value that would
+     loosen them, or is negative, non-finite or malformed, is refused before anything is written.
+   - A `full` checkout (about 1.4 GiB) needs operator approval: `--operator-approved-full "<reason>"`, which is
+     recorded.
+   - A failure after the helper claims the name is recorded in the registry (`failed`, with the stage). Nothing
+     is deleted; the operator retires it.
 2. **Owner-only writes.** Never edit, build in, run in, convert or clean another owner's worktree. The owner is the
    name prefix and the registry record.
 3. **Git settings.** Use `-c core.autocrlf=false -c core.eol=lf`. Worktrees made by the helper set this in their own

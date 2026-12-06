@@ -92,6 +92,39 @@ class T(unittest.TestCase):
         self.put("a.cs.uid"); self.put(".gitignore", b"*.uid\n"); self.commit()
         self.assertIn(("uid_ignored", "a.cs.uid"), self.rules())
 
+    # P1A (Codex A-03): the UID-ignore subcheck uses the inspected revision's own .gitignore files.
+    def rev(self):
+        return sh(self.r, "rev-parse", "HEAD").strip()
+
+    def uid_hits(self, **kw):
+        return [p for rule, p in self.rules(**kw) if rule == "uid_ignored"]
+
+    def test_uid_rule_follows_requested_revision_not_working_tree(self):
+        self.put("a.cs.uid"); self.put(".gitignore", b"*.uid\n"); self.commit()
+        old = self.rev()
+        self.put(".gitignore", b"*.log\n"); self.commit()
+        self.assertEqual(self.uid_hits(rev=old), ["a.cs.uid"])   # historical rule found although HEAD has none
+        self.assertEqual(self.uid_hits(rev="HEAD"), [])
+
+    def test_uncommitted_working_tree_rule_does_not_leak_into_rev(self):
+        self.put("a.cs.uid"); self.put(".gitignore", b"*.log\n"); self.commit()
+        self.put(".gitignore", b"*.uid\n")                         # edited, not committed
+        (self.r / ".git" / "info").mkdir(exist_ok=True)
+        (self.r / ".git" / "info" / "exclude").write_bytes(b"*.uid\n")  # personal exclude: not a repository rule
+        self.assertEqual(self.uid_hits(rev="HEAD"), [])
+
+    def test_nested_gitignore_and_negation_in_revision(self):
+        self.put("Scenes/a.tscn.uid"); self.put("Scenes/keep.tscn.uid")
+        self.put("Scenes/.gitignore", b"*.uid\n!keep.tscn.uid\n"); self.commit()
+        self.assertEqual(self.uid_hits(rev="HEAD"), ["Scenes/a.tscn.uid"])
+
+    def test_staged_mode_uses_staged_gitignore(self):
+        self.put("x.cs"); self.commit()
+        self.put("new.cs.uid"); self.put(".gitignore", b"*.uid\n")
+        sh(self.r, "add", "-f", "new.cs.uid", ".gitignore")
+        self.put(".gitignore", b"*.log\n")                         # unstaged edit must not matter
+        self.assertEqual(self.uid_hits(staged=True), ["new.cs.uid"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

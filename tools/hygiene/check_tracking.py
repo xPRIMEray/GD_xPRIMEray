@@ -11,8 +11,10 @@ Each violation names, in brackets, the migration slice that handles already-trac
 Rules:
   never_tracked   .venv*/, src/**/bin|obj/, *.pyc, site/, logs/, .godot/
   output_size     a file under output/ larger than --max-output-bytes, unless listed in output/TRACKED_EXCEPTIONS.txt
-  uid_ignored     a *.uid path matched by .gitignore (UID sidecars must never be ignored). This reads the
-                  .gitignore files of the working tree at --repo, not those of --rev.
+  uid_ignored     a *.uid path matched by the repository's .gitignore files (UID sidecars must never be
+                  ignored). The .gitignore files are read from the inspected source itself: the tree of --rev,
+                  or the index with --staged. Personal excludes (.git/info/exclude, core.excludesFile) are not
+                  repository rules and are not consulted.
 
 Deliberately not rules (open operator decisions): root thread-sample-*.csv measurements (D04) and UID
 adoption (D03). This tool neither flags nor ignores them.
@@ -23,6 +25,7 @@ import argparse
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 NEVER = [  # (pattern, why, slice that migrates files of this class that are already tracked)
@@ -84,11 +87,44 @@ def check(repo, rev="HEAD", staged=False, max_output=1 << 20):
                 v.append(("output_size", p, s, f"> {max_output} bytes; evidence record or exception list [P2]"))
     uids = [p for p, _ in entries if p.endswith(".uid")]
     if uids:
-        r = subprocess.run(["git", "-C", str(repo), "check-ignore", "--no-index", "--stdin"], input="\n".join(uids),
-                           capture_output=True, text=True)
-        for p in r.stdout.split():
+        for p in ignored_by_source(repo, rev, staged, uids):
             v.append(("uid_ignored", p, 0, "UID sidecar matched by .gitignore"))
     return entries, v
+
+
+def gitignore_blobs(repo, rev, staged):
+    """{path: blob} of every .gitignore in the inspected source (the tree of rev, or the index)."""
+    if staged:
+        out = git(repo, "ls-files", "-s", "-z", binary=True)
+        recs = [r.split(b"\t", 1) for r in out.split(b"\0") if r]
+        pairs = [(p.decode("utf-8", "replace"), m.split()[1].decode()) for m, p in recs]
+    else:
+        out = git(repo, "ls-tree", "-r", "-z", rev, binary=True)
+        recs = [r.split(b"\t", 1) for r in out.split(b"\0") if r]
+        pairs = [(p.decode("utf-8", "replace"), m.split()[2].decode()) for m, p in recs if m.split()[1] == b"blob"]
+    return {p: b for p, b in pairs if p == ".gitignore" or p.endswith("/.gitignore")}
+
+
+def ignored_by_source(repo, rev, staged, paths):
+    """Paths matched by the inspected source's own .gitignore files, evaluated in a scratch repository."""
+    blobs = gitignore_blobs(repo, rev, staged)
+    if not blobs:
+        return []
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        subprocess.run(["git", "init", "-q", str(t / "r")], check=True, capture_output=True)
+        for p, b in blobs.items():
+            f = t / "r" / p
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(git(repo, "cat-file", "blob", b, binary=True))
+        none = t / "no-excludes"
+        none.write_bytes(b"")
+        r = subprocess.run(["git", "-c", f"core.excludesFile={none.as_posix()}", "-C", str(t / "r"), "check-ignore",
+                            "--no-index", "-z", "--stdin"], input=("\0".join(paths) + "\0").encode("utf-8"),
+                           capture_output=True)
+        if r.returncode not in (0, 1):
+            raise subprocess.CalledProcessError(r.returncode, "git check-ignore", r.stdout, r.stderr)
+        return [x for x in r.stdout.decode("utf-8").split("\0") if x]
 
 
 def main(argv=None):
