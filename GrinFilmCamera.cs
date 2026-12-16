@@ -7375,6 +7375,14 @@ private sealed class OverlayRollingWindow
 			: 0.0;
 	}
 
+	// Visual R0: GDScript-accessible render performance readouts.
+	// LastFrameRenderMs: wall-clock ms for the most recent _Process render step (0 before first frame).
+	// LastSegsPerPixel: average segments tested per ray-traced pixel this frame (0 when no rays traced).
+	public double LastFrameRenderMs => _lastFrameRenderMs;
+	public double LastSegsPerPixel => _framePerf.RaysTraced > 0
+		? (double)_framePerf.SegmentsTested / Math.Max(1L, _framePerf.RaysTraced)
+		: 0.0;
+
 	public bool TryGetLatestRenderHealthForTesting(out bool trusted, out bool savedPctAvailable, out double savedPct, out string trustReason)
 	{
 		trusted = _testLastGeomTrusted;
