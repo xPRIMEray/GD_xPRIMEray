@@ -125,10 +125,12 @@ func _on_steps_changed(value: float) -> void:
 
 
 func _on_reset() -> void:
-	# Restores profile defaults including StepsPerRay. Scale is not reset by
-	# ApplySelectedProbeProfileForLive; reset it explicitly to the export default.
+	# Restores profile defaults including StepsPerRay; then resets FilmResolutionScale
+	# to the Baseline preset value because ApplySelectedProbeProfileForLive does not
+	# touch the scale.
 	if _film != null and _film.has_method("ApplySelectedProbeProfileForLive"):
 		_film.call("ApplySelectedProbeProfileForLive")
+		_film.set("FilmResolutionScale", PRESET_BASELINE["scale"])
 	_refresh()
 
 
