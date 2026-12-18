@@ -597,8 +597,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -678,8 +678,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -761,8 +761,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": []
     }
    ],
@@ -1016,8 +1016,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1052,8 +1052,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1144,8 +1144,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1181,8 +1181,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1272,8 +1272,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1308,8 +1308,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1399,8 +1399,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1435,8 +1435,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1526,8 +1526,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1562,8 +1562,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1825,8 +1825,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1906,8 +1906,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -2002,8 +2002,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "controller != null",
@@ -2038,8 +2038,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
@@ -2078,8 +2078,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
@@ -2114,8 +2114,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
@@ -2150,8 +2150,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "controller != null",
@@ -2186,8 +2186,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "controller != null",
@@ -2274,8 +2274,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": []
     }
    ],
@@ -2354,8 +2354,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-     "script_sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce",
+     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -2512,7 +2512,7 @@
       "code": "KEY_F10",
       "kind": "key"
      },
-     "line": 130,
+     "line": 128,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2524,8 +2524,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
+     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
      "state_conditions": []
     }
    ],
@@ -2593,7 +2593,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 113,
+     "line": 111,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2605,8 +2605,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
+     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2630,7 +2630,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 113,
+     "line": 111,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2642,8 +2642,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
+     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2719,7 +2719,7 @@
       "code": "KEY_L",
       "kind": "key"
      },
-     "line": 119,
+     "line": 117,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2731,8 +2731,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
+     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
      "state_conditions": []
     }
    ],
@@ -2801,7 +2801,7 @@
       "code": "KEY_H",
       "kind": "key"
      },
-     "line": 124,
+     "line": 122,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2813,8 +2813,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
+     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
      "state_conditions": []
     }
    ],
@@ -2881,7 +2881,7 @@
       "code": "KEY_R",
       "kind": "key"
      },
-     "line": 115,
+     "line": 113,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2893,8 +2893,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
+     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
      "state_conditions": []
     }
    ],
@@ -5722,9 +5722,9 @@
     "sha256": "1d42c7837ddf1bacef356a296be5136f4f83e5fffb44efefe5170a5b972ce87c"
    },
    "Experiences/SuspendedPortalGalleryController.gd": {
-    "bytes": 37513,
-    "git_blob_sha1": "5922f0354242f8e2562ea5122468a25df2d407df",
-    "sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d"
+    "bytes": 26839,
+    "git_blob_sha1": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
+    "sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218"
    },
    "FieldGrid3D.cs": {
     "bytes": 3239,
@@ -5747,9 +5747,9 @@
     "sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa"
    },
    "GrinFilmCamera.cs": {
-    "bytes": 1316751,
-    "git_blob_sha1": "0dd1bb55362faaa21fc942cc327a00048ef44db0",
-    "sha256": "1723da14de5be8e48965f12cbf5e7a04bd5583c18e81fd64b80b1a0cbf3c30ce"
+    "bytes": 1318140,
+    "git_blob_sha1": "9f8e4498f4374d584e65c05124edb85279ce5d35",
+    "sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50"
    },
    "HelloObservatoryWorld.tscn": {
     "bytes": 266,
@@ -6647,7 +6647,6 @@
  ],
  "scene_closure": {
   "gallery": [
-   "BoundaryLayerVolume.cs",
    "Experiences/SuspendedPortalGalleryController.gd",
    "FieldGrid3D.cs",
    "FieldSource3D.cs",
@@ -6662,8 +6661,7 @@
    "Transport/FilmController.gd",
    "Transport/TransportChamberPlayer.gd",
    "UI/InstrumentStatusCard.gd",
-   "UI/SceneNavigator.gd",
-   "Wormhole/WormholePortal.cs"
+   "UI/SceneNavigator.gd"
   ],
   "workbench": [
    "BoundaryLayerVolume.cs",
