@@ -48,6 +48,8 @@ var _rbr: Node
 var _dial: Node
 var _controller: Node
 var _profile_setup_done := false
+# Probe profile the scene authored, captured before this HUD can change anything. Baseline and Reset return to it.
+var _authored_profile := 0
 
 
 func _ready() -> void:
@@ -55,6 +57,8 @@ func _ready() -> void:
 	_rbr  = get_node_or_null(ray_beam_renderer_path)
 	_dial = get_node_or_null(field_dial_path)
 	_controller = get_node_or_null(film_controller_path)
+	if _film != null:
+		_authored_profile = int(_film.get("ProbeProfileIndex"))
 	_timer.wait_time = REFRESH_SECONDS
 	_timer.timeout.connect(_refresh)
 	visibility_changed.connect(_update_timer_state)
@@ -132,7 +136,8 @@ func _apply_preset(preset: Dictionary) -> void:
 	# Clear the override first so a profile change cannot re-apply a stale one, then select the profile
 	# (its live policy resets StepsPerRay), then apply this preset's budget.
 	_set_steps_override(0)
-	_film.call("SetProbeProfileByIndex", preset["profile"])
+	var profile: int = _authored_profile if preset == PRESET_BASELINE else int(preset["profile"])
+	_film.call("SetProbeProfileByIndex", profile)
 	_film.call("ApplySelectedProbeProfileForLive")
 	if preset["steps"] > 0:
 		_set_steps_override(int(preset["steps"]))
@@ -168,13 +173,9 @@ func _on_steps_changed(value: float) -> void:
 
 
 func _on_reset() -> void:
-	# Keeps the selected profile; clears the step override (profile policy restores the authored steps)
-	# and returns the LIVE preview scale to its default.
-	if _film != null and not _budget_locked() and _film.has_method("ApplySelectedProbeProfileForLive"):
-		_set_steps_override(0)
-		_film.call("ApplySelectedProbeProfileForLive")
-		_set_live_scale(PRESET_BASELINE["scale"])
-	_refresh()
+	# Full return to the authored baseline: authored profile, its live policy, no step override, default scale.
+	# _apply_preset is inert while a Formal acquisition is active, so sealed-snapshot authority is respected.
+	_apply_preset(PRESET_BASELINE)
 
 
 func _refresh() -> void:

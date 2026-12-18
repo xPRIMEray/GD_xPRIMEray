@@ -114,6 +114,21 @@ func _state() -> Dictionary:
 	}
 
 
+func _effective() -> Dictionary:
+	return {
+		"profile_index": int(film.get("ProbeProfileIndex")),
+		"macro_mode": str(film.get("RuntimeMacroSelectedMode")),
+		"steps_per_ray": int(rbr.get("StepsPerRay")),
+		"step_length": snappedf(float(rbr.get("StepLength")), 0.0001),
+		"steps_override": int(film.get("OperatorStepsPerRayOverride")),
+		"film_scale": snappedf(float(film.get("FilmResolutionScale")), 0.0001),
+		"live_scale": snappedf(float(ctrl.call("GetLivePreviewScale")), 0.0001),
+		"rows_cap": int(film.get("MaxRowsPerFrameCap")),
+		"rows_per_step": int(film.get("UpdateEveryFrameMaxRowsPerStep")),
+		"budget_ms": snappedf(float(film.get("UpdateEveryFrameBudgetMs")), 0.01),
+	}
+
+
 func _signals() -> void:
 	var prof := film.get_signal_connection_list("ProbeProfileChanged")
 	var to_hud := 0
@@ -232,6 +247,8 @@ func _press(btn_name: String) -> void:
 
 
 func _presets_and_reset() -> void:
+	var raw_authored_steps := int(rbr.get("StepsPerRay"))
+	var raw_authored_profile := int(film.get("ProbeProfileIndex"))
 	var log := []
 	for item in [["_preset_baseline", "baseline"], ["_preset_extended", "extended"], ["_preset_detail", "detail"], ["_preset_motion", "motion"], ["_preset_baseline", "baseline_again"], ["_preset_detail", "detail_2"]]:
 		_press(item[0])
@@ -275,14 +292,36 @@ func _presets_and_reset() -> void:
 	rec["obs"]["after_reset_from_detail"] = after_reset
 	_check("reset_restores_authored_steps", after_reset["steps_per_ray"] == 80, "steps=%d" % after_reset["steps_per_ray"])
 	_check("reset_restores_default_live_scale", is_equal_approx(after_reset["live_scale"], 0.5) and after_reset["steps_override"] == 0, "live_scale=%.3f override=%d" % [after_reset["live_scale"], after_reset["steps_override"]])
-	# Reset from Motion must return to the profile that is selected, and the HUD must follow
+	_press("_preset_baseline")
+	await _settle(2)
+	rec["obs"]["authored_baseline"] = _effective()
+	_check("baseline_matches_scene_authored_steps_and_profile", int(rec["obs"]["authored_baseline"]["steps_per_ray"]) == raw_authored_steps and int(rec["obs"]["authored_baseline"]["profile_index"]) == raw_authored_profile, "steps %d vs authored %d, profile %d vs %d" % [int(rec["obs"]["authored_baseline"]["steps_per_ray"]), raw_authored_steps, int(rec["obs"]["authored_baseline"]["profile_index"]), raw_authored_profile])
+	# Reset must return to the authored baseline from every non-baseline state, judged on the EFFECTIVE policy
+	# (profile, live-policy macro mode, steps, row/pass budgets, scale), not on the OptionButton index.
+	var authored: Dictionary = rec["obs"]["authored_baseline"]
+	for start in [["_preset_motion", "motion"], ["_preset_extended", "extended"], ["_preset_detail", "detail"]]:
+		_press(start[0])
+		await _settle(2)
+		var before := _effective()
+		if start[1] == "motion":
+			_check("reset_precondition_motion_differs", before["profile_index"] == 1 and before["macro_mode"] != authored["macro_mode"], "profile=%d macro=%s" % [before["profile_index"], before["macro_mode"]])
+		else:
+			_check("reset_precondition_%s_differs" % start[1], before["steps_per_ray"] != authored["steps_per_ray"], "steps=%d" % before["steps_per_ray"])
+		_press("_reset_btn")
+		await _settle(2)
+		var after := _effective()
+		rec["obs"]["after_reset_from_" + start[1]] = after
+		_check("reset_from_%s_effective_policy_is_authored" % start[1], after == authored, "after=%s authored=%s" % [str(after), str(authored)])
+		_check("reset_from_%s_hud_follows_film" % start[1], (hud.get("_profile_option") as OptionButton).selected == int(film.get("ProbeProfileIndex")) and int(_state()["steps_override"]) == 0)
+	# Reset with an operator override typed into the SpinBox on top of Motion
 	_press("_preset_motion")
 	await _settle(2)
+	(hud.get("_steps_spin") as SpinBox).value = 123
+	await _settle(1)
+	_check("reset_precondition_spin_override_applied", int(film.get("OperatorStepsPerRayOverride")) == 123)
 	_press("_reset_btn")
 	await _settle(2)
-	var after_motion_reset := _state()
-	rec["obs"]["after_reset_from_motion"] = after_motion_reset
-	_check("hud_profile_option_follows_film", (hud.get("_profile_option") as OptionButton).selected == int(film.get("ProbeProfileIndex")))
+	_check("reset_from_motion_plus_spin_is_authored", _effective() == authored, str(_effective()))
 	_press("_preset_baseline")
 	await _settle(2)
 	# G/Q transitions: does a preset survive the live-policy re-application that G performs?
