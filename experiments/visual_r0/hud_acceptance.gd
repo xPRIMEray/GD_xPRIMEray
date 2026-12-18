@@ -453,7 +453,18 @@ func _formal_and_q() -> void:
 	_press("_preset_baseline")
 	await _settle(2)
 	q["before"] = {"mode": str(ctrl.call("GetModeName")), "sealed": bool(film.get("ProbeViewAvailable"))}
-	ctrl.call("HandleProbeViewInput", false, false)
+	# Start Formal the way an operator does from the HUD: Inspect open (keyboard film input disabled), Q > button.
+	if not bool(wb.call("IsWorkbenchOpenForTesting")):
+		_key(KEY_ESCAPE)
+		await _settle(6)
+	_tabs().current_tab = hud.get_index()
+	await _settle(4)
+	q["inspect_input_enabled"] = bool(ctrl.call("IsInteractiveInputEnabled"))
+	_check("inspect_disables_keyboard_film_input", not bool(q["inspect_input_enabled"]))
+	_press("_q_next")
+	q["disposition_after_hud_q_in_inspect"] = str(ctrl.call("GetLastInputDisposition"))
+	_check("hud_q_button_works_while_inspect_disables_keys", q["disposition_after_hud_q_in_inspect"] != "interactive_input_disabled" and not str(q["disposition_after_hud_q_in_inspect"]).begins_with("formal_from_live"), "disposition=%s" % q["disposition_after_hud_q_in_inspect"])
+	_check("hud_q_button_restores_input_gate", not bool(ctrl.call("IsInteractiveInputEnabled")))
 	var guard_locked := false
 	for i in 1500:
 		await process_frame
@@ -471,6 +482,9 @@ func _formal_and_q() -> void:
 			q["during_formal_after_reset_press"] = {"before": reset_before, "after": _state()}
 		if bool(film.get("ProbeViewAvailable")):
 			break
+	if bool(wb.call("IsWorkbenchOpenForTesting")):
+		_key(KEY_ESCAPE)
+		await _settle(6)
 	q["sealed"] = bool(film.get("ProbeViewAvailable"))
 	q["formal_seen_active"] = guard_locked
 	if bool(q["sealed"]):

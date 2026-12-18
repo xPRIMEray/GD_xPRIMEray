@@ -119,10 +119,10 @@ func _on_profile_selected(index: int) -> void:
 	_refresh()
 
 
-# Same production path as the Q key (Shift+Q = previous): acquires when nothing is sealed, cycles views when sealed.
+# Same probe-view logic as the Q key (Shift+Q = previous), via the controller's GUI entry (Inspect disables key input): acquires when nothing is sealed, cycles views when sealed.
 func _on_q_step(reverse: bool) -> void:
-	if _controller != null and _controller.has_method("HandleProbeViewKeyInput"):
-		_controller.call("HandleProbeViewKeyInput", reverse, false)
+	if _controller != null and _controller.has_method("HandleProbeViewGuiInput"):
+		_controller.call("HandleProbeViewGuiInput", reverse)
 	_refresh()
 
 

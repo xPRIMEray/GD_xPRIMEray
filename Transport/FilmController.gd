@@ -178,6 +178,19 @@ func HandleProbeViewKeyInput(reverse: bool, replace_completed: bool) -> bool:
 	return accepted
 
 
+# Visual R0: explicit on-screen Q buttons. The Workbench disables keyboard film input while Inspect is open
+# (so WASD/Q cannot leak into the scene), which would make a button in the Inspect dock inert. A button press is a
+# deliberate GUI action, so it runs the same probe-view logic with keyboard input temporarily permitted. It does
+# not emit operator_observation_accepted (that signal drives the keyboard auto-reveal of a hidden film, which is
+# not wanted while Inspect owns the screen). LIVE is still refused by HandleProbeViewInput.
+func HandleProbeViewGuiInput(reverse: bool) -> bool:
+	var was_enabled := _input_enabled
+	_input_enabled = true
+	var accepted := HandleProbeViewInput(reverse, false)
+	_input_enabled = was_enabled
+	return accepted
+
+
 func GetOperatorObservationAcceptedCountForTesting() -> int:
 	return _operator_observation_accepted_count
 
