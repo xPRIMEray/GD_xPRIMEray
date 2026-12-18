@@ -224,7 +224,7 @@ func _test_boundary_failure() -> void:
 		await process_frame
 		if String(film.get("CathedralSnapshotLifecycleStateName")) == "capturing":
 			break
-	var boundary := world.get_node("SuspendedPortalBoundary")
+	var boundary := world.get_node("PortalBoundaries/SuspendedPortalBoundary")
 	var original_ior := float(boundary.get("IOR"))
 	boundary.set("IOR", original_ior + 0.125)
 	for _frame in range(FORMAL_TIMEOUT_FRAMES):

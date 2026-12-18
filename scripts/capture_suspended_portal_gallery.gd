@@ -315,8 +315,8 @@ func _sphere_mapping_scientific_state(sphere_body: StaticBody3D, sphere_collisio
 	var film_controller := world.get_node("FilmController")
 	var source_field := world.get_node("SuspendedPortalField") as Node3D
 	var arrival_field := world.get_node("ArrivalPortalField") as Node3D
-	var source_boundary := world.get_node("SuspendedPortalBoundary") as Node3D
-	var arrival_boundary := world.get_node("ArrivalPortalBoundary") as Node3D
+	var source_boundary := world.get_node("PortalBoundaries/SuspendedPortalBoundary") as Node3D
+	var arrival_boundary := world.get_node("PortalBoundaries/ArrivalPortalBoundary") as Node3D
 	return [
 		sphere_body.global_transform,
 		sphere_collision.global_transform,

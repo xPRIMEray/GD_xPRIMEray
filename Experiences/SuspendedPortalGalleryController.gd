@@ -5,20 +5,16 @@ signal screenshot_captured(path: String, clean: bool, state_restored: bool)
 
 const SEMANTIC_SCENE_ID := "suspended-portal-gallery-v0"
 const PLAYER_SCENE := preload("res://Transport/TransportChamberPlayer.tscn")
-const PORTAL_SCRIPT := preload("res://Wormhole/WormholePortal.cs")
 const FIELD_SCRIPT := preload("res://FieldSource3D.cs")
-const BOUNDARY_SCRIPT := preload("res://BoundaryLayerVolume.cs")
 const RBR_SCRIPT := preload("res://RayBeamRenderer.cs")
 const FILM_SCRIPT := preload("res://GrinFilmCamera.cs")
 const FILM_CONTROLLER_SCRIPT := preload("res://Transport/FilmController.gd")
 const SCENE_NAVIGATOR := preload("res://UI/SceneNavigator.gd")
 const INSTRUMENT_STATUS_CARD_SCENE := preload("res://UI/InstrumentStatusCard.tscn")
-const CHECKER_SHADER := preload("res://Experiences/checkerboard_3d.gdshader")
 
+const AUTHORING_ROOT := "res://Experiences/Authoring/"
 const PORTAL_CENTER := Vector3(0.0, 2.5, -1.0)
 const ARRIVAL_CENTER := Vector3(0.0, 2.5, -60.0)
-const PORTAL_RADIUS := 1.1
-const EXIT_CLEARANCE := 0.4
 const FIELD_RADIUS := 3.0
 const SCREENSHOT_OUTPUT_ROOT := "res://output/suspended_portal_gallery_v0/captures"
 
@@ -63,11 +59,13 @@ func _ready() -> void:
 	set_meta("semantic_scene_id", SEMANTIC_SCENE_ID)
 	var world := Node3D.new()
 	world.name = "SuspendedPortalGalleryWorld"
-	_build_lighting(world)
-	_build_main_chamber(world)
-	_build_destination_chamber(world)
-	_build_diagnostic_zoo(world)
-	_build_suspended_support(world)
+	_add_authored_scene(world, "GalleryLighting", &"Lighting")
+	_add_authored_scene(world, "DiagnosticChamber", &"DiagnosticChamber")
+	_add_authored_scene(world, "DestinationChamber", &"DestinationChamber")
+	var zoo := _add_authored_scene(world, "DiagnosticGeometryZoo", &"DiagnosticGeometryZoo")
+	for label in zoo.find_children("*", "Label3D", true, false):
+		_diagnostic_labels.append(label as Label3D)
+	_add_authored_scene(world, "SuspendedPortalSupport", &"SuspendedPortalSupport")
 	_build_portals_fields_and_boundaries(world)
 	_build_player_and_instrument(world)
 	_build_hud(world)
@@ -401,153 +399,76 @@ func _prime_portal_deltas() -> void:
 	_last_arrival_delta = float(_arrival_portal.call("SignedRadiusDelta", _camera.global_position))
 
 
-func _build_lighting(world: Node3D) -> void:
-	var environment := WorldEnvironment.new()
-	environment.name = "WorldEnvironment"
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("101526")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("b8cae8")
-	env.ambient_light_energy = 0.48
-	environment.environment = env
-	world.add_child(environment)
-
-	var key := DirectionalLight3D.new()
-	key.name = "KeyLight"
-	key.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-	key.light_color = Color("fff0d2")
-	key.light_energy = 1.15
-	key.shadow_enabled = true
-	world.add_child(key)
-
-	_add_omni(world, "PortalFill", Vector3(0.0, 4.8, 1.0), Color("48d8ff"), 8.0, 2.2)
-	_add_omni(world, "ZooFill", Vector3(0.0, 4.8, -5.0), Color("ff5ac8"), 11.0, 1.4)
-
-
-func _build_main_chamber(world: Node3D) -> void:
-	var room := Node3D.new()
-	room.name = "DiagnosticChamber"
-	world.add_child(room)
-	_add_box_surface(room, "Floor", Vector3(20.0, 0.25, 20.0), Vector3(0.0, -0.125, 0.0), _checker(Color("11131a"), Color("e8edf2"), 1.0), true)
-	_add_box_surface(room, "Ceiling", Vector3(20.0, 0.25, 20.0), Vector3(0.0, 7.125, 0.0), _solid(Color("303548"), 0.85), true)
-	_add_box_surface(room, "BackWall", Vector3(20.0, 7.0, 0.3), Vector3(0.0, 3.5, -10.0), _checker(Color("152a67"), Color("70d7ef"), 0.55), true)
-	_add_box_surface(room, "FrontWall", Vector3(20.0, 7.0, 0.3), Vector3(0.0, 3.5, 10.0), _checker(Color("172d62"), Color("56bddd"), 0.55), true)
-	_add_box_surface(room, "LeftWall", Vector3(0.3, 7.0, 20.0), Vector3(-10.0, 3.5, 0.0), _checker(Color("12376a"), Color("4ce0db"), 0.8), true)
-	_add_box_surface(room, "RightWall", Vector3(0.3, 7.0, 20.0), Vector3(10.0, 3.5, 0.0), _checker(Color("12376a"), Color("4ce0db"), 0.8), true)
-	_add_calibration_strips(room)
-
-
-func _build_destination_chamber(world: Node3D) -> void:
-	var room := Node3D.new()
-	room.name = "DestinationChamber"
-	world.add_child(room)
-	var center := Vector3(0.0, 0.0, -60.0)
-	var neutral := _solid(Color("263047"), 0.82)
-	_add_box_surface(room, "Floor", Vector3(16.0, 0.25, 16.0), center + Vector3(0.0, -0.125, 0.0), _checker(Color("101722"), Color("9fc7d9"), 0.8), true)
-	_add_box_surface(room, "Ceiling", Vector3(16.0, 0.25, 16.0), center + Vector3(0.0, 7.125, 0.0), neutral, true)
-	_add_box_surface(room, "BackWall", Vector3(16.0, 7.0, 0.3), center + Vector3(0.0, 3.5, -8.0), neutral, true)
-	_add_box_surface(room, "FrontWall", Vector3(16.0, 7.0, 0.3), center + Vector3(0.0, 3.5, 8.0), neutral, true)
-	_add_box_surface(room, "LeftWall", Vector3(0.3, 7.0, 16.0), center + Vector3(-8.0, 3.5, 0.0), neutral, true)
-	_add_box_surface(room, "RightWall", Vector3(0.3, 7.0, 16.0), center + Vector3(8.0, 3.5, 0.0), neutral, true)
-
-
-func _build_diagnostic_zoo(world: Node3D) -> void:
-	var zoo := Node3D.new()
-	zoo.name = "DiagnosticGeometryZoo"
-	world.add_child(zoo)
-
-	var sphere_body := StaticBody3D.new()
-	sphere_body.name = "ReferenceSphere"
-	sphere_body.position = Vector3(-5.2, 1.4, -5.2)
-	sphere_body.add_to_group("fixture_geometry")
-	sphere_body.add_to_group("raytrace_geometry")
-	var sphere_mesh := MeshInstance3D.new()
-	sphere_mesh.name = "PresentationMesh"
-	var sphere := SphereMesh.new()
-	sphere.radius = 1.35
-	sphere.height = 2.7
-	sphere.radial_segments = 48
-	sphere.rings = 24
-	sphere.material = _checker(Color("edfaff"), Color("168bd1"), 1.4)
-	sphere_mesh.mesh = sphere
-	sphere_body.add_child(sphere_mesh)
-	var sphere_collision := CollisionShape3D.new()
-	var sphere_shape := SphereShape3D.new()
-	sphere_shape.radius = 1.35
-	sphere_collision.shape = sphere_shape
-	sphere_body.add_child(sphere_collision)
-	zoo.add_child(sphere_body)
-	_add_object_label(zoo, "SPHERE / LIVE NORMALS", Vector3(-5.2, 3.05, -5.2), Color("65d8ff"))
-
-	_add_box_surface(zoo, "ReferenceCube", Vector3(2.5, 2.5, 2.5), Vector3(5.0, 1.25, -5.0), _checker(Color("e83d39"), Color("ffd536"), 1.25), true)
-	_add_object_label(zoo, "CUBE / KERNEL BOX", Vector3(5.0, 2.95, -5.0), Color("ffd536"))
-
-	var pyramid_body := StaticBody3D.new()
-	pyramid_body.name = "ReferencePyramid"
-	pyramid_body.position = Vector3(-5.0, 0.0, 4.3)
-	pyramid_body.add_to_group("fixture_geometry")
-	pyramid_body.add_to_group("raytrace_geometry")
-	var pyramid_mesh := MeshInstance3D.new()
-	pyramid_mesh.name = "PresentationMesh"
-	var pyramid := CylinderMesh.new()
-	pyramid.top_radius = 0.0
-	pyramid.bottom_radius = 1.45
-	pyramid.height = 2.8
-	pyramid.radial_segments = 4
-	pyramid.rings = 1
-	pyramid.material = _checker(Color("e932a2"), Color("79f2ff"), 1.2)
-	pyramid_mesh.position.y = 1.4
-	pyramid_mesh.rotation.y = PI / 4.0
-	pyramid_mesh.mesh = pyramid
-	pyramid_body.add_child(pyramid_mesh)
-	_add_pyramid_face_collision(pyramid_body, Vector3(0.0, 1.15, -0.62), Vector3(-0.68, 0.0, 0.0))
-	_add_pyramid_face_collision(pyramid_body, Vector3(0.0, 1.15, 0.62), Vector3(0.68, 0.0, 0.0))
-	_add_pyramid_face_collision(pyramid_body, Vector3(-0.62, 1.15, 0.0), Vector3(0.0, 0.0, 0.68))
-	_add_pyramid_face_collision(pyramid_body, Vector3(0.62, 1.15, 0.0), Vector3(0.0, 0.0, -0.68))
-	zoo.add_child(pyramid_body)
-	_add_object_label(zoo, "PYRAMID / 4 KERNEL PLANES", Vector3(-5.0, 3.25, 4.3), Color("ff6bc5"))
-
-
-func _build_suspended_support(world: Node3D) -> void:
-	var support := Node3D.new()
-	support.name = "SuspendedPortalSupport"
-	world.add_child(support)
-	var stone := _solid(Color("787f8f"), 0.88)
-	var bronze := _solid(Color("b77a2d"), 0.28, 0.68)
-	_add_box_surface(support, "OffsetStonePlinth", Vector3(1.6, 1.5, 1.8), Vector3(3.3, 0.75, -1.0), stone, true)
-	var points := [
-		Vector3(3.3, 1.5, -1.0),
-		Vector3(3.3, 2.8, -1.0),
-		Vector3(2.9, 4.0, -1.0),
-		Vector3(2.0, 4.75, -1.0),
-		Vector3(0.9, 5.05, -1.0),
-		Vector3(0.0, 4.55, -1.0),
-		Vector3(0.0, 3.75, -1.0),
-	]
-	for index in points.size() - 1:
-		_add_support_segment(support, "BronzeArch%02d" % index, points[index], points[index + 1], 0.16, bronze)
-
-
 func _build_portals_fields_and_boundaries(world: Node3D) -> void:
-	var holder := Node3D.new()
-	holder.name = "PortalSystem"
-	var source := _make_portal("SuspendedPortal", PORTAL_CENTER, NodePath("../ArrivalPortal"), "suspended_gallery", "diagnostic_arrival")
-	var arrival := _make_portal("ArrivalPortal", ARRIVAL_CENTER, NodePath("../SuspendedPortal"), "diagnostic_arrival", "suspended_gallery")
-	holder.add_child(source)
-	holder.add_child(arrival)
-	world.add_child(holder)
+	# Portal surfaces, boundaries and rings are authored scenes
+	# (Experiences/Authoring/). Order is the historical construction order:
+	# portals, fields, boundaries, decorative rings.
+	_add_authored_scene(world, "PortalSystem", &"PortalSystem")
 
+	# Fields stay procedural. FieldSource3D._ValidateProperty clears the STORAGE
+	# bit (== NO_EDITOR) of every property it marks visible, including transform,
+	# ROuter and Amp, so a PackedScene or an editor save cannot hold them.
 	_source_field = _make_field("SuspendedPortalField", PORTAL_CENTER)
 	_arrival_field = _make_field("ArrivalPortalField", ARRIVAL_CENTER)
 	world.add_child(_source_field)
 	world.add_child(_arrival_field)
 
-	var source_boundary := _make_boundary("SuspendedPortalBoundary", PORTAL_CENTER, NodePath("../ArrivalPortalBoundary"))
-	var arrival_boundary := _make_boundary("ArrivalPortalBoundary", ARRIVAL_CENTER, NodePath("../SuspendedPortalBoundary"))
-	world.add_child(source_boundary)
-	world.add_child(arrival_boundary)
-	_add_radial_field_rings(world)
+	_add_authored_scene(world, "PortalBoundaries", &"PortalBoundaries")
+	_add_authored_scene(world, "DecorativeFieldRings", &"DecorativeFieldRings")
+
+
+## Loads one editor-authored scene from Experiences/Authoring/ at the same call
+## site the procedural builder used. Fails closed: a missing or mis-rooted scene
+## is a configuration error, not something to paper over.
+func _add_authored_scene(world: Node3D, scene_name: String, root_name: StringName) -> Node3D:
+	var path := AUTHORING_ROOT + scene_name + ".tscn"
+	var resource := ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_REUSE)
+	var root := resource.instantiate() as Node3D if resource is PackedScene else null
+	var refusal_reason := ""
+	if root == null:
+		refusal_reason = "resource_not_packed_node3d"
+	elif root.name != root_name:
+		refusal_reason = "root_name_mismatch"
+	elif scene_name == "DecorativeFieldRings":
+		refusal_reason = _presentation_only_refusal(root)
+	if not refusal_reason.is_empty():
+		push_error("Authored scene %s refused: %s" % [path, refusal_reason])
+		if root != null:
+			root.free()
+		get_tree().quit(1)
+		return null
+	world.add_child(root)
+	return root
+
+
+## DecorativeFieldRings is presentation only. Refuse scripts, collision, queries,
+## navigation and every scientific group so an edit cannot grant it authority
+## (AUTHOR-R1 contract, retained unchanged).
+func _presentation_only_refusal(rings: Node3D) -> String:
+	if not rings.is_in_group(&"presentation_only"):
+		return "presentation_group_missing"
+	if rings.get_child_count() != 3:
+		return "child_count_mismatch"
+	var expected_names := [&"FieldRing00", &"FieldRing01", &"FieldRing02"]
+	for index in expected_names.size():
+		var child := rings.get_child(index)
+		if not child is MeshInstance3D or child.name != expected_names[index]:
+			return "child_contract_mismatch"
+	var pending: Array[Node] = [rings]
+	while not pending.is_empty():
+		var candidate: Node = pending.pop_back()
+		if candidate.get_script() != null:
+			return "script_forbidden"
+		if candidate is CollisionObject3D or candidate is CollisionShape3D \
+			or candidate is RayCast3D or candidate is ShapeCast3D \
+			or candidate is NavigationRegion3D:
+			return "scientific_or_collision_node_forbidden"
+		for group_name in [&"field_sources", &"raytrace_geometry", &"fixture_geometry", &"boundary_layer_volumes"]:
+			if candidate.is_in_group(group_name):
+				return "scientific_group_forbidden"
+		for child in candidate.get_children():
+			pending.append(child)
+	return ""
 
 
 func _build_player_and_instrument(world: Node3D) -> void:
@@ -688,49 +609,6 @@ func _build_hud(world: Node3D) -> void:
 	world.add_child(controller)
 
 
-func _make_portal(name_value: String, position_value: Vector3, linked_path: NodePath, source_id: String, target_id: String) -> Node3D:
-	var portal := Node3D.new()
-	portal.name = name_value
-	portal.position = position_value
-	portal.set_script(PORTAL_SCRIPT)
-	portal.set("LinkedPortalPath", linked_path)
-	portal.set("WormholeId", source_id)
-	portal.set("LinkedWormholeId", target_id)
-	portal.set("ParentRegionId", source_id)
-	portal.set("ChildRegionId", target_id)
-	portal.set("GeometryLayerNumber", 1)
-	portal.set("PortalLayerNumber", 2)
-	portal.set("ThroatRadius", PORTAL_RADIUS)
-	portal.set("Radius", PORTAL_RADIUS)
-	portal.set("ExitOffset", EXIT_CLEARANCE)
-	portal.set("EnablePhaseLockedRemap", false)
-	portal.set("PortalSurfacePath", NodePath("PortalSurface"))
-	portal.set("PortalViewportPath", NodePath("PortalViewport"))
-	portal.set("PortalCameraPath", NodePath("PortalViewport/PortalCamera"))
-	portal.set("PortalTextureSize", 384)
-
-	var surface := MeshInstance3D.new()
-	surface.name = "PortalSurface"
-	surface.layers = 2
-	var sphere := SphereMesh.new()
-	sphere.radius = PORTAL_RADIUS
-	sphere.height = PORTAL_RADIUS * 2.0
-	sphere.radial_segments = 48
-	sphere.rings = 24
-	surface.mesh = sphere
-	portal.add_child(surface)
-	var viewport := SubViewport.new()
-	viewport.name = "PortalViewport"
-	viewport.size = Vector2i(384, 384)
-	var portal_camera := Camera3D.new()
-	portal_camera.name = "PortalCamera"
-	portal_camera.near = 0.01
-	portal_camera.far = 400.0
-	viewport.add_child(portal_camera)
-	portal.add_child(viewport)
-	return portal
-
-
 func _make_field(name_value: String, position_value: Vector3) -> Node3D:
 	var field := Node3D.new()
 	field.name = name_value
@@ -740,160 +618,3 @@ func _make_field(name_value: String, position_value: Vector3) -> Node3D:
 	field.set("Amp", 1.0)
 	field.set("DebugVizInGame", false)
 	return field
-
-
-func _make_boundary(name_value: String, position_value: Vector3, linked_path: NodePath) -> Node3D:
-	var boundary := Node3D.new()
-	boundary.name = name_value
-	boundary.position = position_value
-	boundary.set_script(BOUNDARY_SCRIPT)
-	boundary.set("Radius", PORTAL_RADIUS)
-	boundary.set("ExecutionMode", 1)
-	boundary.set("Behavior", 1)
-	boundary.set("LinkedBoundaryPath", linked_path)
-	boundary.set("SceneTransformExitOffset", EXIT_CLEARANCE)
-	return boundary
-
-
-func _add_box_surface(parent: Node3D, name_value: String, size_value: Vector3, position_value: Vector3, material: Material, authoritative: bool) -> StaticBody3D:
-	var body := StaticBody3D.new()
-	body.name = name_value
-	body.position = position_value
-	if authoritative:
-		body.add_to_group("fixture_geometry")
-	body.add_to_group("raytrace_geometry")
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.name = "PresentationMesh"
-	var mesh := BoxMesh.new()
-	mesh.size = size_value
-	mesh.material = material
-	mesh_instance.mesh = mesh
-	body.add_child(mesh_instance)
-	var collision := CollisionShape3D.new()
-	collision.name = "CollisionShape3D"
-	var shape := BoxShape3D.new()
-	shape.size = size_value
-	collision.shape = shape
-	body.add_child(collision)
-	parent.add_child(body)
-	return body
-
-
-func _add_support_segment(parent: Node3D, name_value: String, start: Vector3, finish: Vector3, radius: float, material: Material) -> void:
-	var delta := finish - start
-	var midpoint := (start + finish) * 0.5
-	var rotation_basis := Basis(Quaternion(Vector3.UP, delta.normalized()))
-	var body := StaticBody3D.new()
-	body.name = name_value
-	body.transform = Transform3D(rotation_basis, midpoint)
-	body.add_to_group("fixture_geometry")
-	body.add_to_group("raytrace_geometry")
-	var visual := MeshInstance3D.new()
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = radius
-	cylinder.bottom_radius = radius
-	cylinder.height = delta.length()
-	cylinder.radial_segments = 20
-	cylinder.material = material
-	visual.mesh = cylinder
-	body.add_child(visual)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(radius * 2.0, delta.length(), radius * 2.0)
-	collision.shape = shape
-	body.add_child(collision)
-	parent.add_child(body)
-
-
-func _add_pyramid_face_collision(body: StaticBody3D, position_value: Vector3, rotation_value: Vector3) -> void:
-	var collision := CollisionShape3D.new()
-	collision.position = position_value
-	collision.rotation = rotation_value
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(2.05, 0.10, 1.85)
-	collision.shape = shape
-	body.add_child(collision)
-
-
-func _add_radial_field_rings(world: Node3D) -> void:
-	var rings := Node3D.new()
-	rings.name = "DecorativeFieldRings"
-	rings.position = PORTAL_CENTER
-	rings.add_to_group("presentation_only")
-	var material := _emissive(Color("35d8ff"), 2.5)
-	for index in 3:
-		var mesh_instance := MeshInstance3D.new()
-		mesh_instance.name = "FieldRing%02d" % index
-		var torus := TorusMesh.new()
-		torus.inner_radius = 1.30 + index * 0.25
-		torus.outer_radius = 1.34 + index * 0.25
-		torus.rings = 64
-		torus.ring_segments = 10
-		torus.material = material
-		mesh_instance.mesh = torus
-		mesh_instance.rotation = Vector3(PI / 2.0, index * 0.35, index * 0.18)
-		rings.add_child(mesh_instance)
-	world.add_child(rings)
-
-
-func _add_calibration_strips(room: Node3D) -> void:
-	var colors := [Color("f13b4f"), Color("45d8ff"), Color("ffe348"), Color("ea4fc3")]
-	for index in colors.size():
-		var mesh_instance := MeshInstance3D.new()
-		mesh_instance.name = "CalibrationStrip%02d" % index
-		mesh_instance.position = Vector3(-7.5 + index * 1.0, 0.08, -9.75)
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.85, 0.12, 0.35)
-		mesh.material = _emissive(colors[index], 0.8)
-		mesh_instance.mesh = mesh
-		room.add_child(mesh_instance)
-
-
-func _add_object_label(parent: Node3D, text_value: String, position_value: Vector3, color_value: Color) -> void:
-	var label := Label3D.new()
-	label.name = text_value.get_slice(" / ", 0).to_pascal_case() + "Label"
-	label.text = text_value
-	label.position = position_value
-	label.font_size = 28
-	label.modulate = color_value
-	label.outline_size = 8
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	parent.add_child(label)
-	_diagnostic_labels.append(label)
-
-
-func _add_omni(parent: Node3D, name_value: String, position_value: Vector3, color_value: Color, range_value: float, energy_value: float) -> void:
-	var light := OmniLight3D.new()
-	light.name = name_value
-	light.position = position_value
-	light.light_color = color_value
-	light.omni_range = range_value
-	light.light_energy = energy_value
-	parent.add_child(light)
-
-
-func _checker(first: Color, second: Color, scale_value: float) -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = CHECKER_SHADER
-	material.set_shader_parameter("color_a", Vector3(first.r, first.g, first.b))
-	material.set_shader_parameter("color_b", Vector3(second.r, second.g, second.b))
-	material.set_shader_parameter("checker_scale", scale_value)
-	return material
-
-
-func _solid(color_value: Color, roughness_value: float, metallic_value := 0.0) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color_value
-	material.roughness = roughness_value
-	material.metallic = metallic_value
-	return material
-
-
-func _emissive(color_value: Color, energy_value: float) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color_value
-	material.emission_enabled = true
-	material.emission = color_value
-	material.emission_energy_multiplier = energy_value
-	material.roughness = 0.35
-	return material

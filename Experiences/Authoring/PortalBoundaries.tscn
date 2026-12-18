@@ -1,0 +1,23 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://BoundaryLayerVolume.cs" id="1_w3g2g"]
+
+[node name="PortalBoundaries" type="Node3D"]
+
+[node name="SuspendedPortalBoundary" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -1)
+script = ExtResource("1_w3g2g")
+Radius = 1.1
+ExecutionMode = 1
+Behavior = 1
+LinkedBoundaryPath = NodePath("../ArrivalPortalBoundary")
+SceneTransformExitOffset = 0.4
+
+[node name="ArrivalPortalBoundary" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -60)
+script = ExtResource("1_w3g2g")
+Radius = 1.1
+ExecutionMode = 1
+Behavior = 1
+LinkedBoundaryPath = NodePath("../SuspendedPortalBoundary")
+SceneTransformExitOffset = 0.4
