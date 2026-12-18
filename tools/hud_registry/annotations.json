@@ -1772,36 +1772,36 @@
   },
   {
    "anchors": [
-    "135939828a0df5d26fb3a4c085468ac89339f44ecd63631cc50e91a7ece1950d"
+    "606d749c60580261993857ed42d141ea2e807e522aad4df7e4fd8e840a59a5b6"
    ],
    "authoritative_state_owner": "FilmController / GrinFilmCamera sealed probe view",
    "control_id": "gui.optics.q.prev",
    "effect_class": "acquisition",
-   "invoked_setter": "HandleProbeViewKeyInput",
+   "invoked_setter": "HandleProbeViewGuiInput",
    "label": "Optics Q previous",
    "match": {
     "script": "UI/OpticalWorkbenchHud.gd",
     "signal": "pressed",
     "source": "_q_prev"
    },
-   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Same production path as Shift+Q.",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Same probe-view logic as Shift+Q via FilmController.HandleProbeViewGuiInput (the Workbench disables keyboard film input in Inspect; the GUI entry reopens the gate for one call; no operator_observation_accepted emission).",
    "scientific_effect": "cycles the sealed probe view backwards; enabled only when a sealed view exists; no acquisition is started by previous"
   },
   {
    "anchors": [
-    "8d0510b53b41f74ea313ec03efe641c01dfd9c1471aa464ddf14b6eb16ca3a92"
+    "afe47bfd73f466e5a5f7d42af8057c20ff67379f9eb83299f0213b5e54684669"
    ],
    "authoritative_state_owner": "FilmController / GrinFilmCamera sealed probe view",
    "control_id": "gui.optics.q.next",
    "effect_class": "acquisition",
-   "invoked_setter": "HandleProbeViewKeyInput",
+   "invoked_setter": "HandleProbeViewGuiInput",
    "label": "Optics Q next",
    "match": {
     "script": "UI/OpticalWorkbenchHud.gd",
     "signal": "pressed",
     "source": "_q_next"
    },
-   "notes": "Disabled while a Formal acquisition lifecycle is active. Reachable only in workbench.inspect. Same production path as Q (FilmController.HandleProbeViewKeyInput); refused in LIVE by the controller (formal_from_live_refused_press_g_then_q).",
+   "notes": "Disabled while a Formal acquisition lifecycle is active. Reachable only in workbench.inspect. Same probe-view logic as Q via FilmController.HandleProbeViewGuiInput (keyboard film input is disabled in Inspect); refused in LIVE by the controller (formal_from_live_refused_press_g_then_q).",
    "scientific_effect": "with nothing sealed starts a Formal acquisition (like Q); when sealed cycles the probe view forward"
   },
   {

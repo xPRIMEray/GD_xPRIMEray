@@ -848,8 +848,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "fc1972499284976dd6c4f6f5d8d1ba790d880541",
-     "script_sha256": "dd2559648fd4b3e7efd3c30d46ac88b9d5a7f9560e96876b052c1c6f15225e4a",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -884,8 +884,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "fc1972499284976dd6c4f6f5d8d1ba790d880541",
-     "script_sha256": "dd2559648fd4b3e7efd3c30d46ac88b9d5a7f9560e96876b052c1c6f15225e4a",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -921,8 +921,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "fc1972499284976dd6c4f6f5d8d1ba790d880541",
-     "script_sha256": "dd2559648fd4b3e7efd3c30d46ac88b9d5a7f9560e96876b052c1c6f15225e4a",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1653,8 +1653,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "fc1972499284976dd6c4f6f5d8d1ba790d880541",
-     "script_sha256": "dd2559648fd4b3e7efd3c30d46ac88b9d5a7f9560e96876b052c1c6f15225e4a",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1740,8 +1740,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "fc1972499284976dd6c4f6f5d8d1ba790d880541",
-     "script_sha256": "dd2559648fd4b3e7efd3c30d46ac88b9d5a7f9560e96876b052c1c6f15225e4a",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -2437,8 +2437,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "fc1972499284976dd6c4f6f5d8d1ba790d880541",
-     "script_sha256": "dd2559648fd4b3e7efd3c30d46ac88b9d5a7f9560e96876b052c1c6f15225e4a",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -5708,7 +5708,7 @@
   }
  ],
  "generated_from": {
-  "annotations_sha256": "ca2b3231778fef614f2e8c8dfd4bdd5ae6a090ee9e13661184d7059447df6847",
+  "annotations_sha256": "6228d8a35104dc1206267ff99a6d15fbfa32a76ab6785481046aedc6278b349b",
   "extractor": "xPRIMEray.HudHandlerFacts/1.0",
   "sources": {
    "BoundaryLayerVolume.cs": {
@@ -5802,9 +5802,9 @@
     "sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10"
    },
    "Transport/FilmController.gd": {
-    "bytes": 20392,
-    "git_blob_sha1": "fc1972499284976dd6c4f6f5d8d1ba790d880541",
-    "sha256": "dd2559648fd4b3e7efd3c30d46ac88b9d5a7f9560e96876b052c1c6f15225e4a"
+    "bytes": 21147,
+    "git_blob_sha1": "d52385165896053eeeae3305d8ac18c2354403bd",
+    "sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289"
    },
    "Transport/HermeticRoomDisplay.tscn": {
     "bytes": 3784,
@@ -5867,9 +5867,9 @@
     "sha256": "bdd71ad938f8104c02e732e3c48470dfb447ae7ddc73b0a8d698974d30c7c9b6"
    },
    "UI/OpticalWorkbenchHud.gd": {
-    "bytes": 9827,
-    "git_blob_sha1": "4964cc73f0f858e18d25b4991bdddf13a176412e",
-    "sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c"
+    "bytes": 9882,
+    "git_blob_sha1": "03e3d248cf41fa19bf6324a5c0332929aa865723",
+    "sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2"
    },
    "UI/OpticalWorkbenchHud.tscn": {
     "bytes": 4406,
@@ -6019,7 +6019,7 @@
      ],
      "line": 65,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "pressed",
      "source": "_preset_baseline"
     }
@@ -6047,7 +6047,7 @@
      ],
      "line": 67,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "pressed",
      "source": "_preset_detail"
     }
@@ -6075,7 +6075,7 @@
      ],
      "line": 66,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "pressed",
      "source": "_preset_extended"
     }
@@ -6103,7 +6103,7 @@
      ],
      "line": 68,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "pressed",
      "source": "_preset_motion"
     }
@@ -6133,7 +6133,7 @@
      ],
      "line": 73,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "item_selected",
      "source": "_profile_option"
     }
@@ -6149,20 +6149,20 @@
    "control_id": "gui.optics.q.next",
    "effect_class": "acquisition",
    "initiator": "gui_signal",
-   "invoked_setter": "HandleProbeViewKeyInput",
+   "invoked_setter": "HandleProbeViewGuiInput",
    "label": "Optics Q next",
-   "notes": "Disabled while a Formal acquisition lifecycle is active. Reachable only in workbench.inspect. Same production path as Q (FilmController.HandleProbeViewKeyInput); refused in LIVE by the controller (formal_from_live_refused_press_g_then_q).",
+   "notes": "Disabled while a Formal acquisition lifecycle is active. Reachable only in workbench.inspect. Same probe-view logic as Q via FilmController.HandleProbeViewGuiInput (keyboard film input is disabled in Inspect); refused in LIVE by the controller (formal_from_live_refused_press_g_then_q).",
    "routes": [
     {
-     "anchor_sha256": "8d0510b53b41f74ea313ec03efe641c01dfd9c1471aa464ddf14b6eb16ca3a92",
+     "anchor_sha256": "afe47bfd73f466e5a5f7d42af8057c20ff67379f9eb83299f0213b5e54684669",
      "callback": "_on_q_step",
      "calls": [
       "_refresh",
-      "dyn:HandleProbeViewKeyInput"
+      "dyn:HandleProbeViewGuiInput"
      ],
      "line": 71,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "pressed",
      "source": "_q_next"
     }
@@ -6178,20 +6178,20 @@
    "control_id": "gui.optics.q.prev",
    "effect_class": "acquisition",
    "initiator": "gui_signal",
-   "invoked_setter": "HandleProbeViewKeyInput",
+   "invoked_setter": "HandleProbeViewGuiInput",
    "label": "Optics Q previous",
-   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Same production path as Shift+Q.",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Same probe-view logic as Shift+Q via FilmController.HandleProbeViewGuiInput (the Workbench disables keyboard film input in Inspect; the GUI entry reopens the gate for one call; no operator_observation_accepted emission).",
    "routes": [
     {
-     "anchor_sha256": "135939828a0df5d26fb3a4c085468ac89339f44ecd63631cc50e91a7ece1950d",
+     "anchor_sha256": "606d749c60580261993857ed42d141ea2e807e522aad4df7e4fd8e840a59a5b6",
      "callback": "_on_q_step",
      "calls": [
       "_refresh",
-      "dyn:HandleProbeViewKeyInput"
+      "dyn:HandleProbeViewGuiInput"
      ],
      "line": 70,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "pressed",
      "source": "_q_prev"
     }
@@ -6219,7 +6219,7 @@
      ],
      "line": 69,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "pressed",
      "source": "_reset_btn"
     }
@@ -6248,7 +6248,7 @@
      ],
      "line": 72,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "4a44abdd56a04719a18e794875ba0f82d97ddcefde117e9b77df5d7c41b3879c",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
      "signal": "value_changed",
      "source": "_steps_spin"
     }
