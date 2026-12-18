@@ -518,7 +518,8 @@ func _test_layouts() -> void:
 
 
 func _test_navigation_contract() -> void:
-	_assert(tabs.get_tab_count() == 4, "scene navigation tab count changed")
+	_assert(tabs.get_tab_count() == 5, "scene navigation tab count changed")
+	_assert(tabs.get_child(4).name == "Optics", "Optics tab index changed")
 	_assert(tabs.get_child(2).name == "Inspector", "Inspector tab index changed")
 	_assert(tabs.get_child(3).name == "Scenes", "Scenes tab index changed")
 

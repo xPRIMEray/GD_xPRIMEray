@@ -83,12 +83,9 @@ layout_mode = 2
 [node name="Scenes" parent="UILayer/UIRoot/SideDock/Tabs" instance=ExtResource("7_scene_selector")]
 layout_mode = 2
 
-[node name="OpticalWorkbenchHud" parent="UILayer/UIRoot" instance=ExtResource("8_hud")]
-offset_left = 12.0
-offset_top = 88.0
-offset_right = 312.0
-offset_bottom = 500.0
-film_camera_path = NodePath("../../../PlayableWorld/TransportChamberWorld/GrinFilmCamera")
-ray_beam_renderer_path = NodePath("../../../PlayableWorld/TransportChamberWorld/RayBeamRenderer")
-field_dial_path = NodePath("../../../PlayableWorld/TransportChamberWorld/FieldDialController")
-film_controller_path = NodePath("../../../PlayableWorld/TransportChamberWorld/FilmController")
+[node name="Optics" parent="UILayer/UIRoot/SideDock/Tabs" instance=ExtResource("8_hud")]
+layout_mode = 2
+film_camera_path = NodePath("../../../../../PlayableWorld/TransportChamberWorld/GrinFilmCamera")
+ray_beam_renderer_path = NodePath("../../../../../PlayableWorld/TransportChamberWorld/RayBeamRenderer")
+field_dial_path = NodePath("../../../../../PlayableWorld/TransportChamberWorld/FieldDialController")
+film_controller_path = NodePath("../../../../../PlayableWorld/TransportChamberWorld/FilmController")

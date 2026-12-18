@@ -28,6 +28,14 @@ layout_mode = 2
 text = "OPTICAL WORKBENCH"
 theme_override_font_sizes/font_size = 11
 
+[node name="LockLabel" type="Label" parent="Margin/Vbox"]
+visible = false
+layout_mode = 2
+text = "Formal acquisition active: budget controls locked"
+theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
 [node name="ProfileRow" type="HBoxContainer" parent="Margin/Vbox"]
 layout_mode = 2
 theme_override_constants/separation = 6
@@ -90,9 +98,34 @@ step = 1.0
 value = 80.0
 theme_override_font_sizes/font_size = 11
 
+[node name="QRow" type="HBoxContainer" parent="Margin/Vbox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="QPrevBtn" type="Button" parent="Margin/Vbox/QRow"]
+layout_mode = 2
+tooltip_text = "Previous probe view (Shift+Q). Needs a sealed Formal acquisition."
+text = "< Q"
+theme_override_font_sizes/font_size = 10
+
+[node name="QLabel" type="Label" parent="Margin/Vbox/QRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Q: no sealed view"
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="QNextBtn" type="Button" parent="Margin/Vbox/QRow"]
+layout_mode = 2
+tooltip_text = "Q: acquire a Formal snapshot when none is sealed, otherwise next probe view. Refused while G is LIVE."
+text = "Q >"
+theme_override_font_sizes/font_size = 10
+
 [node name="MetricsLabel" type="Label" parent="Margin/Vbox"]
 layout_mode = 2
-text = "Frame: — ms  ·  — seg/px"
+text = "Configured: —
+Measured: step — ms · — seg/px"
+autowrap_mode = 3
 theme_override_font_sizes/font_size = 11
 
 [node name="CoverageBar" type="ProgressBar" parent="Margin/Vbox"]

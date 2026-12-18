@@ -14,12 +14,13 @@ extends PanelContainer
 
 const REFRESH_SECONDS := 0.25
 
-# Reach budget presets. Steps and scale are applied after profile selection.
-# A steps value of 0 means "no step override; use profile default."
-const PRESET_BASELINE := {"label": "Baseline", "steps": 80,  "scale": 0.25, "profile": 0}
+# Reach budget presets (configured limits, not measured reach). "steps" 0 clears the operator override, so the
+# authored/profile value applies. "scale" is the LIVE preview resolution scale owned by FilmController; 0.5 is
+# its historical default, so Baseline reproduces the behaviour the scene had before this HUD existed.
+const PRESET_BASELINE := {"label": "Baseline", "steps": 0,   "scale": 0.5,  "profile": 0}
 const PRESET_EXTENDED := {"label": "Extended", "steps": 160, "scale": 0.5,  "profile": 0}
 const PRESET_DETAIL   := {"label": "Detail",   "steps": 350, "scale": 1.0,  "profile": 0}
-const PRESET_MOTION   := {"label": "Motion",   "steps": 0,   "scale": 0.0,  "profile": 1}
+const PRESET_MOTION   := {"label": "Motion",   "steps": 0,   "scale": 0.25, "profile": 1}
 
 @export var film_camera_path: NodePath
 @export var ray_beam_renderer_path: NodePath
@@ -36,6 +37,10 @@ const PRESET_MOTION   := {"label": "Motion",   "steps": 0,   "scale": 0.0,  "pro
 @onready var _coverage_bar: ProgressBar      = $Margin/Vbox/CoverageBar
 @onready var _grin_label: Label              = $Margin/Vbox/GrinLabel
 @onready var _reset_btn: Button              = $Margin/Vbox/ResetBtn
+@onready var _lock_label: Label              = $Margin/Vbox/LockLabel
+@onready var _q_prev: Button                 = $Margin/Vbox/QRow/QPrevBtn
+@onready var _q_label: Label                 = $Margin/Vbox/QRow/QLabel
+@onready var _q_next: Button                 = $Margin/Vbox/QRow/QNextBtn
 @onready var _timer: Timer                   = $RefreshTimer
 
 var _film: Node
@@ -58,6 +63,8 @@ func _ready() -> void:
 	_preset_detail.pressed.connect(func(): _apply_preset(PRESET_DETAIL))
 	_preset_motion.pressed.connect(func(): _apply_preset(PRESET_MOTION))
 	_reset_btn.pressed.connect(_on_reset)
+	_q_prev.pressed.connect(_on_q_step.bind(true))
+	_q_next.pressed.connect(_on_q_step.bind(false))
 	_steps_spin.value_changed.connect(_on_steps_changed)
 	_profile_option.item_selected.connect(_on_profile_selected)
 	if _film != null and _film.has_signal("ProbeProfileChanged"):
@@ -97,9 +104,22 @@ func _sync_profile_option() -> void:
 	_profile_option.select(int(_film.get("ProbeProfileIndex")))
 
 
+# Budget controls change live-acquisition policy; never mutate it while a Formal acquisition is in flight.
+func _budget_locked() -> bool:
+	return _film != null and bool(_film.get("CathedralSnapshotLifecycleActive"))
+
+
 func _on_profile_selected(index: int) -> void:
-	if _film != null:
+	if _film != null and not _budget_locked():
 		_film.call("SetProbeProfileByIndex", index)
+	_refresh()
+
+
+# Same production path as the Q key (Shift+Q = previous): acquires when nothing is sealed, cycles views when sealed.
+func _on_q_step(reverse: bool) -> void:
+	if _controller != null and _controller.has_method("HandleProbeViewKeyInput"):
+		_controller.call("HandleProbeViewKeyInput", reverse, false)
+	_refresh()
 
 
 func _on_probe_profile_changed(_stable_id, _display_name, _index) -> void:
@@ -107,30 +127,53 @@ func _on_probe_profile_changed(_stable_id, _display_name, _index) -> void:
 
 
 func _apply_preset(preset: Dictionary) -> void:
-	if _film == null:
+	if _film == null or _budget_locked():
 		return
-	# Select profile first (resets StepsPerRay to scene baseline via RestoreTestRunDefaults).
+	# Clear the override first so a profile change cannot re-apply a stale one, then select the profile
+	# (its live policy resets StepsPerRay), then apply this preset's budget.
+	_set_steps_override(0)
 	_film.call("SetProbeProfileByIndex", preset["profile"])
-	# Apply step and scale overrides AFTER profile call so they take effect.
-	if preset["steps"] > 0 and _rbr != null:
-		_rbr.set("StepsPerRay", preset["steps"])
-	if preset["scale"] > 0.0:
-		_film.set("FilmResolutionScale", preset["scale"])
+	_film.call("ApplySelectedProbeProfileForLive")
+	if preset["steps"] > 0:
+		_set_steps_override(int(preset["steps"]))
+	_set_live_scale(float(preset["scale"]))
 	_refresh()
 
 
+# The override lives in GrinFilmCamera so it survives the live-policy re-application G performs on LIVE entry.
+func _set_steps_override(steps: int) -> void:
+	if _film != null and _film.has_method("SetOperatorStepsPerRayOverride"):
+		_film.call("SetOperatorStepsPerRayOverride", steps)
+	elif _rbr != null and steps > 0:
+		_rbr.set("StepsPerRay", steps)
+
+
+# The scale lives in FilmController, which reapplies it whenever LIVE preview quality is applied.
+func _set_live_scale(value: float) -> void:
+	if _controller != null and _controller.has_method("SetLivePreviewScale"):
+		_controller.call("SetLivePreviewScale", value)
+	elif _film != null:
+		_film.set("FilmResolutionScale", value)
+
+
+func _live_scale() -> float:
+	if _controller != null and _controller.has_method("GetLivePreviewScale"):
+		return float(_controller.call("GetLivePreviewScale"))
+	return float(_film.get("FilmResolutionScale")) if _film != null else 0.0
+
+
 func _on_steps_changed(value: float) -> void:
-	if _rbr != null:
-		_rbr.set("StepsPerRay", int(value))
+	if not _budget_locked():
+		_set_steps_override(int(value))
 
 
 func _on_reset() -> void:
-	# Restores profile defaults including StepsPerRay; then resets FilmResolutionScale
-	# to the Baseline preset value because ApplySelectedProbeProfileForLive does not
-	# touch the scale.
-	if _film != null and _film.has_method("ApplySelectedProbeProfileForLive"):
+	# Keeps the selected profile; clears the step override (profile policy restores the authored steps)
+	# and returns the LIVE preview scale to its default.
+	if _film != null and not _budget_locked() and _film.has_method("ApplySelectedProbeProfileForLive"):
+		_set_steps_override(0)
 		_film.call("ApplySelectedProbeProfileForLive")
-		_film.set("FilmResolutionScale", PRESET_BASELINE["scale"])
+		_set_live_scale(PRESET_BASELINE["scale"])
 	_refresh()
 
 
@@ -139,7 +182,23 @@ func _refresh() -> void:
 	# Step budget SpinBox — sync from RBR without triggering value_changed.
 	if _rbr != null:
 		_steps_spin.set_value_no_signal(int(_rbr.get("StepsPerRay")))
-	_steps_spin.editable = _rbr != null
+	var locked := _budget_locked()
+	_lock_label.visible = locked
+	_steps_spin.editable = _rbr != null and not locked
+	_profile_option.disabled = _film == null or locked
+	for b in [_preset_baseline, _preset_extended, _preset_detail, _preset_motion, _reset_btn]:
+		b.disabled = _film == null or locked
+	var sealed := _film != null and bool(_film.get("ProbeViewAvailable"))
+	_q_prev.disabled = _controller == null or not sealed
+	_q_next.disabled = _controller == null or locked
+	if _film == null:
+		_q_label.text = "Q: unavailable"
+	elif locked:
+		_q_label.text = "Q: Formal acquiring"
+	elif sealed:
+		_q_label.text = "Q: %s" % str(_film.get("CurrentProbeViewDisplayName"))
+	else:
+		_q_label.text = "Q: no sealed view"
 	# Frame time and segs/pixel — from new GrinFilmCamera properties.
 	var frame_ms_text := "— ms"
 	var segs_px_text  := "— seg/px"
@@ -147,10 +206,17 @@ func _refresh() -> void:
 		var ms := float(_film.get("LastFrameRenderMs"))
 		if ms > 0.0:
 			frame_ms_text = "%.1f ms" % ms
-		var sp := float(_film.get("LastSegsPerPixel"))
-		if sp > 0.0:
-			segs_px_text = "%.1f seg/px" % sp
-	_metrics_label.text = "Frame: %s  ·  %s" % [frame_ms_text, segs_px_text]
+		if not bool(_film.get("EnableFramePerf")):
+			segs_px_text = "seg/px: counters off"
+		else:
+			var sp := float(_film.get("LastSegsPerPixel"))
+			if sp > 0.0:
+				segs_px_text = "%.1f seg/px" % sp
+	var configured_text := "—"
+	if _film != null:
+		var steps_now := int(_rbr.get("StepsPerRay")) if _rbr != null else 0
+		configured_text = "%d steps/ray · live scale %.2f" % [steps_now, _live_scale()]
+	_metrics_label.text = "Configured: %s\nMeasured: step %s · %s" % [configured_text, frame_ms_text, segs_px_text]
 	# Film coverage bar (snapshot-active only).
 	var pct := 0.0
 	if _film != null and bool(_film.get("CathedralSnapshotLifecycleActive")):

@@ -95,7 +95,8 @@ func _test_registry_and_validation() -> void:
 
 func _test_scenes_tab(workbench: Node) -> void:
 	var tabs := workbench.get_node("UILayer/UIRoot/SideDock/Tabs") as TabContainer
-	_assert(tabs.get_tab_count() == 4, "Workbench must expose exactly four primary tabs")
+	_assert(tabs.get_tab_count() == 5, "Workbench must expose exactly five primary tabs (four navigation tabs plus Optics)")
+	_assert(tabs.get_tab_title(4) == "Optics" and tabs.get_child(4).name == "Optics", "Optics tab is not at index 4")
 	_assert(tabs.get_tab_title(0) == "Observatory", "Observatory tab moved from index 0")
 	_assert(tabs.get_child(1).name == "TestBenchScroll", "TestBench tab moved from index 1")
 	_assert(tabs.get_tab_title(2) == "Inspector", "Inspector tab moved from index 2")

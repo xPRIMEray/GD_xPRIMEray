@@ -5543,6 +5543,22 @@ private sealed class OverlayRollingWindow
 		ApplySelectedProbeProfileLivePolicy(resetPass: true, emitSignal: false);
 	}
 
+	// Visual R0: operator ray-step budget that survives the live-policy re-application G performs on LIVE entry.
+	// 0 = no override (profile/authored value). Never applied immediately while a snapshot owns acquisition;
+	// Formal always restarts from its canonical policy.
+	private int _operatorStepsPerRayOverride = 0;
+	public int OperatorStepsPerRayOverride => _operatorStepsPerRayOverride;
+
+	public void SetOperatorStepsPerRayOverride(int steps)
+	{
+		_operatorStepsPerRayOverride = Math.Max(0, steps);
+		if (_operatorStepsPerRayOverride <= 0 || _observationAcquisition.Owner == ObservationAcquisitionOwner.Snapshot)
+			return;
+		ResolveRayBeamRendererReference();
+		if (_rbr != null)
+			_rbr.StepsPerRay = _operatorStepsPerRayOverride;
+	}
+
 	private void ReapplyControllerLivePresentationOverrides()
 	{
 		Node controller = GetParent()?.GetNodeOrNull<Node>("FilmController");
@@ -7041,6 +7057,8 @@ private sealed class OverlayRollingWindow
 		{
 			RuntimeMacroSelectedMode = RuntimeMacroMode.Accurate;
 		}
+		if (_operatorStepsPerRayOverride > 0 && _rbr != null)
+			_rbr.StepsPerRay = _operatorStepsPerRayOverride;
 		UpdateEveryFrame = computeWasEnabled;
 		_runtimeMacroModeActive = true;
 		_runtimeMacroLastAppliedSummary = BuildRuntimeMacroAppliedSummary(RuntimeMacroSelectedMode);
