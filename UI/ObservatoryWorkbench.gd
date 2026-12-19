@@ -13,6 +13,14 @@ const PRESENTATION_INSPECT := 2
 const PIXEL_LIFE_SCENE_PATH := "res://UI/PixelLifeInspector.tscn"
 var _pixel_life: Control = null
 
+# The shared Optics HUD is composed here, at the end of the scene's own construction, and not as a scene
+# resource of ObservatoryWorkbench.tscn. An ext_resource is loaded, and its nodes instantiated, before any
+# _ready runs, so it would allocate ahead of the protected scientific nodes and shift their instance IDs and
+# the field epoch (K3). _ready of this node runs after PlayableWorld and every other child has finished
+# theirs, so composing the HUD here is deterministic and needs no frame delay. The NodePaths are the ones the
+# scene authored before, relative to UILayer/UIRoot/SideDock/Tabs/Optics.
+const OPTICS_HUD_SCENE_PATH := "res://UI/OpticalWorkbenchHud.tscn"
+
 var _workbench_open := false
 var _pixel_life_open := false
 var _input_camera: Node
@@ -24,12 +32,28 @@ func _ready() -> void:
 	_tabs.current_tab = 0
 	_tabs.set_tab_title(0, "Observatory")
 	_tabs.set_tab_title(1, "TestBench")
+	_compose_optics_hud()
 	_input_camera = _find_input_camera(self)
 	if _input_camera != null and _input_camera.has_signal("operator_observation_accepted"):
 		_input_camera.connect("operator_observation_accepted", Callable(self, "_on_operator_observation_accepted"))
 	get_viewport().size_changed.connect(_apply_workbench_layout)
 	_apply_workbench_layout()
 	_set_workbench_open(false)
+
+
+func _compose_optics_hud() -> void:
+	var scene := load(OPTICS_HUD_SCENE_PATH) as PackedScene
+	if scene == null:
+		push_error("ObservatoryWorkbench: cannot load %s" % OPTICS_HUD_SCENE_PATH)
+		return
+	var hud := scene.instantiate() as Control
+	hud.name = "Optics"
+	var world := "../../../../../PlayableWorld/TransportChamberWorld/"
+	hud.set("film_camera_path", NodePath(world + "GrinFilmCamera"))
+	hud.set("ray_beam_renderer_path", NodePath(world + "RayBeamRenderer"))
+	hud.set("field_dial_path", NodePath(world + "FieldDialController"))
+	hud.set("film_controller_path", NodePath(world + "FilmController"))
+	_tabs.add_child(hud)
 
 
 func _input(event: InputEvent) -> void:

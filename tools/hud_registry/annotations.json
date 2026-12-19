@@ -1684,6 +1684,159 @@
     "signal": "pressed",
     "source": "_open_contact_button"
    }
+  },
+  {
+   "anchors": [
+    "d9eaed864333d7a68bd51693966c916bb4075b96c703eafccda2d2a9161c57ed"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.preset.baseline",
+   "effect_class": "live_policy",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics preset Baseline",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "pressed",
+    "source": "_preset_baseline"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Preset order: clear override, select profile, re-apply live policy, then apply steps and scale.",
+   "scientific_effect": "sets LIVE reach/resolution budget (authored profile, no step override, live scale 0.5); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
+  },
+  {
+   "anchors": [
+    "f16dcddf033b857364741432a72beba5db0811d22049e243a259ff3b8a9cffc8"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.preset.extended",
+   "effect_class": "live_policy",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics preset Extended",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "pressed",
+    "source": "_preset_extended"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Preset order: clear override, select profile, re-apply live policy, then apply steps and scale.",
+   "scientific_effect": "sets LIVE reach/resolution budget (authored profile, 160 steps/ray, live scale 0.5); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
+  },
+  {
+   "anchors": [
+    "13a030321aa5d4fef7519555e5d4a7407cd7617084649e0a316c2f027a3fcbdc"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.preset.detail",
+   "effect_class": "live_policy",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics preset Detail",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "pressed",
+    "source": "_preset_detail"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Preset order: clear override, select profile, re-apply live policy, then apply steps and scale.",
+   "scientific_effect": "sets LIVE reach/resolution budget (authored profile, 350 steps/ray, live scale 1.0); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
+  },
+  {
+   "anchors": [
+    "0f0974a317b7f7ccf2dc48f344dfe02bec593b6cad64c8149c60fd68f1423437"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.preset.motion",
+   "effect_class": "live_policy",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics preset Motion",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "pressed",
+    "source": "_preset_motion"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Preset order: clear override, select profile, re-apply live policy, then apply steps and scale.",
+   "scientific_effect": "sets LIVE reach/resolution budget (Motion profile, no step override, live scale 0.25); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
+  },
+  {
+   "anchors": [
+    "9428f1395b1d92425edbeda7354cb4a2559b6f16dfcc2ffda075c644088342ca"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.reset",
+   "effect_class": "live_policy",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics Reset",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "pressed",
+    "source": "_reset_btn"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Reset is the Baseline preset (profile captured in _ready).",
+   "scientific_effect": "returns LIVE budget to the scene-authored baseline (authored profile and its live policy, no step override, live scale 0.5)"
+  },
+  {
+   "anchors": [
+    "606d749c60580261993857ed42d141ea2e807e522aad4df7e4fd8e840a59a5b6"
+   ],
+   "authoritative_state_owner": "FilmController / GrinFilmCamera sealed probe view",
+   "control_id": "gui.optics.q.prev",
+   "effect_class": "acquisition",
+   "invoked_setter": "HandleProbeViewGuiInput",
+   "label": "Optics Q previous",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "pressed",
+    "source": "_q_prev"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Same probe-view logic as Shift+Q via FilmController.HandleProbeViewGuiInput (the Workbench disables keyboard film input in Inspect; the GUI entry reopens the gate for one call; no operator_observation_accepted emission).",
+   "scientific_effect": "cycles the sealed probe view backwards; enabled only when a sealed view exists; no acquisition is started by previous"
+  },
+  {
+   "anchors": [
+    "afe47bfd73f466e5a5f7d42af8057c20ff67379f9eb83299f0213b5e54684669"
+   ],
+   "authoritative_state_owner": "FilmController / GrinFilmCamera sealed probe view",
+   "control_id": "gui.optics.q.next",
+   "effect_class": "acquisition",
+   "invoked_setter": "HandleProbeViewGuiInput",
+   "label": "Optics Q next",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "pressed",
+    "source": "_q_next"
+   },
+   "notes": "Disabled while a Formal acquisition lifecycle is active. Reachable only in workbench.inspect. Same probe-view logic as Q via FilmController.HandleProbeViewGuiInput (keyboard film input is disabled in Inspect); refused in LIVE by the controller (formal_from_live_refused_press_g_then_q).",
+   "scientific_effect": "with nothing sealed starts a Formal acquisition (like Q); when sealed cycles the probe view forward"
+  },
+  {
+   "anchors": [
+    "3e1f99f82a79a43667850b0e137e78cac422f65e16229a317dd60e93108f7934"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.OperatorStepsPerRayOverride",
+   "control_id": "gui.optics.steps",
+   "effect_class": "live_policy",
+   "invoked_setter": "_set_steps_override",
+   "label": "Optics steps per ray SpinBox",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "value_changed",
+    "source": "_steps_spin"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). In workbench.text_focus (SpinBox LineEdit focused) the same GUI control stays operable by mouse, but workbench Esc/I/H shortcuts are ignored until focus is released. ",
+   "scientific_effect": "sets the LIVE steps-per-ray operator override (configured limit, not measured reach); re-applied by the live policy on LIVE entry"
+  },
+  {
+   "anchors": [
+    "974363fe13312c82631140ceeb816164101a9a33c5f2f7aff74f723cc3b0af82"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile",
+   "control_id": "gui.optics.profile",
+   "effect_class": "selected_future_policy",
+   "invoked_setter": "SetProbeProfileByIndex",
+   "label": "Optics probe profile selector",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "item_selected",
+    "source": "_profile_option"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). ",
+   "scientific_effect": "selects the probe profile and its LIVE policy; an active acquisition keeps its frozen request; sealed evidence unchanged"
   }
  ],
  "schema": "xPRIMEray.HudRegistryAnnotations",

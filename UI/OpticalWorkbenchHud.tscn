@@ -1,0 +1,146 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://UI/OpticalWorkbenchHud.gd" id="1_script"]
+[ext_resource type="Theme" path="res://UI/ObservatoryHudTheme.tres" id="2_theme"]
+
+[node name="OpticalWorkbenchHud" type="PanelContainer"]
+custom_minimum_size = Vector2(300, 0)
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="RefreshTimer" type="Timer" parent="."]
+wait_time = 0.25
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="Vbox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="Margin/Vbox"]
+layout_mode = 2
+text = "OPTICAL WORKBENCH"
+theme_override_font_sizes/font_size = 11
+
+[node name="LockLabel" type="Label" parent="Margin/Vbox"]
+visible = false
+layout_mode = 2
+text = "Formal acquisition active: budget controls locked"
+theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
+[node name="ProfileRow" type="HBoxContainer" parent="Margin/Vbox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ProfileLabel" type="Label" parent="Margin/Vbox/ProfileRow"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "P"
+theme_override_font_sizes/font_size = 11
+
+[node name="ProfileOption" type="OptionButton" parent="Margin/Vbox/ProfileRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="PresetRow" type="HBoxContainer" parent="Margin/Vbox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BaselineBtn" type="Button" parent="Margin/Vbox/PresetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Baseline"
+theme_override_font_sizes/font_size = 10
+
+[node name="ExtendedBtn" type="Button" parent="Margin/Vbox/PresetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Extended"
+theme_override_font_sizes/font_size = 10
+
+[node name="DetailBtn" type="Button" parent="Margin/Vbox/PresetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Detail"
+theme_override_font_sizes/font_size = 10
+
+[node name="MotionBtn" type="Button" parent="Margin/Vbox/PresetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Motion"
+theme_override_font_sizes/font_size = 10
+
+[node name="StepsRow" type="HBoxContainer" parent="Margin/Vbox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StepsLabel" type="Label" parent="Margin/Vbox/StepsRow"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Steps/ray"
+theme_override_font_sizes/font_size = 11
+
+[node name="StepsSpin" type="SpinBox" parent="Margin/Vbox/StepsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 2000.0
+step = 1.0
+value = 80.0
+theme_override_font_sizes/font_size = 11
+
+[node name="QRow" type="HBoxContainer" parent="Margin/Vbox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="QPrevBtn" type="Button" parent="Margin/Vbox/QRow"]
+layout_mode = 2
+tooltip_text = "Previous probe view (Shift+Q). Needs a sealed Formal acquisition."
+text = "< Q"
+theme_override_font_sizes/font_size = 10
+
+[node name="QLabel" type="Label" parent="Margin/Vbox/QRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Q: no sealed view"
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="QNextBtn" type="Button" parent="Margin/Vbox/QRow"]
+layout_mode = 2
+tooltip_text = "Q: acquire a Formal snapshot when none is sealed, otherwise next probe view. Refused while G is LIVE."
+text = "Q >"
+theme_override_font_sizes/font_size = 10
+
+[node name="MetricsLabel" type="Label" parent="Margin/Vbox"]
+layout_mode = 2
+text = "Configured: —
+Measured: step — ms · — seg/px"
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="CoverageBar" type="ProgressBar" parent="Margin/Vbox"]
+layout_mode = 2
+max_value = 100.0
+value = 0.0
+show_percentage = true
+theme_override_font_sizes/font_size = 10
+
+[node name="GrinLabel" type="Label" parent="Margin/Vbox"]
+layout_mode = 2
+text = "G  —"
+theme_override_font_sizes/font_size = 11
+
+[node name="ResetBtn" type="Button" parent="Margin/Vbox"]
+layout_mode = 2
+text = "Reset to baseline"
+theme_override_font_sizes/font_size = 10

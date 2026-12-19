@@ -597,8 +597,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -678,8 +678,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -761,8 +761,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": []
     }
    ],
@@ -848,8 +848,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
-     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -884,8 +884,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
-     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -921,8 +921,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
-     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1016,8 +1016,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1052,8 +1052,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1144,8 +1144,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1181,8 +1181,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1272,8 +1272,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1308,8 +1308,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1399,8 +1399,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1435,8 +1435,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1526,8 +1526,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1562,8 +1562,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1653,8 +1653,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
-     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1740,8 +1740,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
-     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1825,8 +1825,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -1906,8 +1906,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -2002,8 +2002,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "controller != null",
@@ -2038,8 +2038,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
@@ -2078,8 +2078,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
@@ -2114,8 +2114,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "controller.HasMethod(\"HandleProbeViewKeyInput\")",
@@ -2150,8 +2150,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "controller != null",
@@ -2186,8 +2186,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "controller != null",
@@ -2274,8 +2274,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": []
     }
    ],
@@ -2354,8 +2354,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "GrinFilmCamera.cs",
-     "script_git_blob": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-     "script_sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50",
+     "script_git_blob": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+     "script_sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc",
      "state_conditions": [
       {
        "atom": "RuntimeMacroHotkeysEnabled",
@@ -2437,8 +2437,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
-     "script_sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b",
+     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
+     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -5223,7 +5223,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 45,
+     "line": 69,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5235,8 +5235,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_keyboard_focus_blocks_shortcuts()",
@@ -5315,7 +5315,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 42,
+     "line": 66,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5327,8 +5327,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_keyboard_focus_blocks_shortcuts()",
@@ -5407,7 +5407,7 @@
       "code": "KEY_I",
       "kind": "key"
      },
-     "line": 39,
+     "line": 63,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5419,8 +5419,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_keyboard_focus_blocks_shortcuts()",
@@ -5494,7 +5494,7 @@
       "code": "MOUSE_BUTTON_LEFT",
       "kind": "mouse_button"
      },
-     "line": 59,
+     "line": 83,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5506,8 +5506,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_pixel_life_open",
@@ -5530,7 +5530,7 @@
       "code": "MOUSE_BUTTON_LEFT",
       "kind": "mouse_button"
      },
-     "line": 62,
+     "line": 86,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5542,8 +5542,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_pixel_life_open",
@@ -5628,7 +5628,7 @@
       "code": "KEY_H",
       "kind": "key"
      },
-     "line": 48,
+     "line": 72,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5640,8 +5640,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_keyboard_focus_blocks_shortcuts()",
@@ -5708,7 +5708,7 @@
   }
  ],
  "generated_from": {
-  "annotations_sha256": "33f73d150fe25cde78a425f49d38e17aff59c5e75754a4d98bc7104765eeb01f",
+  "annotations_sha256": "6228d8a35104dc1206267ff99a6d15fbfa32a76ab6785481046aedc6278b349b",
   "extractor": "xPRIMEray.HudHandlerFacts/1.0",
   "sources": {
    "BoundaryLayerVolume.cs": {
@@ -5747,9 +5747,9 @@
     "sha256": "e65a6961215a1e016df8b036d54e5afbb6698f66b3e15e6d14b6bb5eb54fd9aa"
    },
    "GrinFilmCamera.cs": {
-    "bytes": 1318140,
-    "git_blob_sha1": "9f8e4498f4374d584e65c05124edb85279ce5d35",
-    "sha256": "9512faeaa4514fe5c89ea8ccd4979ef2acf3df9f4c0ee629f9df2ba2794a2a50"
+    "bytes": 1319462,
+    "git_blob_sha1": "02d041986fa558bfab3f97d6c843859bc5a5e3dc",
+    "sha256": "578deec970add011d19761d3664a42ebfd80b74996a5a23ef4735c8b0acd88bc"
    },
    "HelloObservatoryWorld.tscn": {
     "bytes": 266,
@@ -5802,9 +5802,9 @@
     "sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10"
    },
    "Transport/FilmController.gd": {
-    "bytes": 19603,
-    "git_blob_sha1": "3fcb7e6aed5794db8fd30cc4ce9e02d5192f0409",
-    "sha256": "e1fe07bc18b1bdb885b76b2432cfb3f2a4ee02ce0b621a00e1de94c9e5e42d5b"
+    "bytes": 21147,
+    "git_blob_sha1": "d52385165896053eeeae3305d8ac18c2354403bd",
+    "sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289"
    },
    "Transport/HermeticRoomDisplay.tscn": {
     "bytes": 3784,
@@ -5852,9 +5852,9 @@
     "sha256": "8b4b31acb0dd77bf733c8c4b95a01780928fe19c46d05bfbcaf0ee0631a56adb"
    },
    "UI/ObservatoryWorkbench.gd": {
-    "bytes": 8067,
-    "git_blob_sha1": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-    "sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0"
+    "bytes": 9396,
+    "git_blob_sha1": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+    "sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd"
    },
    "UI/ObservatoryWorkbenchPanel.gd": {
     "bytes": 16680,
@@ -5865,6 +5865,16 @@
     "bytes": 6285,
     "git_blob_sha1": "1b6266931b35e011a2e92e02bb95aada456c329f",
     "sha256": "bdd71ad938f8104c02e732e3c48470dfb447ae7ddc73b0a8d698974d30c7c9b6"
+   },
+   "UI/OpticalWorkbenchHud.gd": {
+    "bytes": 9882,
+    "git_blob_sha1": "03e3d248cf41fa19bf6324a5c0332929aa865723",
+    "sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2"
+   },
+   "UI/OpticalWorkbenchHud.tscn": {
+    "bytes": 4406,
+    "git_blob_sha1": "feec07daa860ea9321efa2c41331641edb808430",
+    "sha256": "351b1d2f10b2509f8978decd8dc9513a76152de5ed1b908ae59f92479ad83852"
    },
    "UI/PixelLifeInspector.gd": {
     "bytes": 27216,
@@ -5991,6 +6001,263 @@
     "workbench": "eager"
    },
    "scientific_effect": "none"
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.preset.baseline",
+   "effect_class": "live_policy",
+   "initiator": "gui_signal",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics preset Baseline",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Preset order: clear override, select profile, re-apply live policy, then apply steps and scale.",
+   "routes": [
+    {
+     "anchor_sha256": "d9eaed864333d7a68bd51693966c916bb4075b96c703eafccda2d2a9161c57ed",
+     "callback": "<lambda>",
+     "calls": [
+      "_apply_preset"
+     ],
+     "line": 65,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "pressed",
+     "source": "_preset_baseline"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "sets LIVE reach/resolution budget (authored profile, no step override, live scale 0.5); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.preset.detail",
+   "effect_class": "live_policy",
+   "initiator": "gui_signal",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics preset Detail",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Preset order: clear override, select profile, re-apply live policy, then apply steps and scale.",
+   "routes": [
+    {
+     "anchor_sha256": "13a030321aa5d4fef7519555e5d4a7407cd7617084649e0a316c2f027a3fcbdc",
+     "callback": "<lambda>",
+     "calls": [
+      "_apply_preset"
+     ],
+     "line": 67,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "pressed",
+     "source": "_preset_detail"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "sets LIVE reach/resolution budget (authored profile, 350 steps/ray, live scale 1.0); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.preset.extended",
+   "effect_class": "live_policy",
+   "initiator": "gui_signal",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics preset Extended",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Preset order: clear override, select profile, re-apply live policy, then apply steps and scale.",
+   "routes": [
+    {
+     "anchor_sha256": "f16dcddf033b857364741432a72beba5db0811d22049e243a259ff3b8a9cffc8",
+     "callback": "<lambda>",
+     "calls": [
+      "_apply_preset"
+     ],
+     "line": 66,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "pressed",
+     "source": "_preset_extended"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "sets LIVE reach/resolution budget (authored profile, 160 steps/ray, live scale 0.5); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.preset.motion",
+   "effect_class": "live_policy",
+   "initiator": "gui_signal",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics preset Motion",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Preset order: clear override, select profile, re-apply live policy, then apply steps and scale.",
+   "routes": [
+    {
+     "anchor_sha256": "0f0974a317b7f7ccf2dc48f344dfe02bec593b6cad64c8149c60fd68f1423437",
+     "callback": "<lambda>",
+     "calls": [
+      "_apply_preset"
+     ],
+     "line": 68,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "pressed",
+     "source": "_preset_motion"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "sets LIVE reach/resolution budget (Motion profile, no step override, live scale 0.25); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile",
+   "control_id": "gui.optics.profile",
+   "effect_class": "selected_future_policy",
+   "initiator": "gui_signal",
+   "invoked_setter": "SetProbeProfileByIndex",
+   "label": "Optics probe profile selector",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). ",
+   "routes": [
+    {
+     "anchor_sha256": "974363fe13312c82631140ceeb816164101a9a33c5f2f7aff74f723cc3b0af82",
+     "callback": "_on_profile_selected",
+     "calls": [
+      "_budget_locked",
+      "_refresh",
+      "dyn:SetProbeProfileByIndex"
+     ],
+     "line": 73,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "item_selected",
+     "source": "_profile_option"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "selects the probe profile and its LIVE policy; an active acquisition keeps its frozen request; sealed evidence unchanged"
+  },
+  {
+   "authoritative_state_owner": "FilmController / GrinFilmCamera sealed probe view",
+   "control_id": "gui.optics.q.next",
+   "effect_class": "acquisition",
+   "initiator": "gui_signal",
+   "invoked_setter": "HandleProbeViewGuiInput",
+   "label": "Optics Q next",
+   "notes": "Disabled while a Formal acquisition lifecycle is active. Reachable only in workbench.inspect. Same probe-view logic as Q via FilmController.HandleProbeViewGuiInput (keyboard film input is disabled in Inspect); refused in LIVE by the controller (formal_from_live_refused_press_g_then_q).",
+   "routes": [
+    {
+     "anchor_sha256": "afe47bfd73f466e5a5f7d42af8057c20ff67379f9eb83299f0213b5e54684669",
+     "callback": "_on_q_step",
+     "calls": [
+      "_refresh",
+      "dyn:HandleProbeViewGuiInput"
+     ],
+     "line": 71,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "pressed",
+     "source": "_q_next"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "with nothing sealed starts a Formal acquisition (like Q); when sealed cycles the probe view forward"
+  },
+  {
+   "authoritative_state_owner": "FilmController / GrinFilmCamera sealed probe view",
+   "control_id": "gui.optics.q.prev",
+   "effect_class": "acquisition",
+   "initiator": "gui_signal",
+   "invoked_setter": "HandleProbeViewGuiInput",
+   "label": "Optics Q previous",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Same probe-view logic as Shift+Q via FilmController.HandleProbeViewGuiInput (the Workbench disables keyboard film input in Inspect; the GUI entry reopens the gate for one call; no operator_observation_accepted emission).",
+   "routes": [
+    {
+     "anchor_sha256": "606d749c60580261993857ed42d141ea2e807e522aad4df7e4fd8e840a59a5b6",
+     "callback": "_on_q_step",
+     "calls": [
+      "_refresh",
+      "dyn:HandleProbeViewGuiInput"
+     ],
+     "line": 70,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "pressed",
+     "source": "_q_prev"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "cycles the sealed probe view backwards; enabled only when a sealed view exists; no acquisition is started by previous"
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.SelectedProbeProfile / OperatorStepsPerRayOverride; FilmController live preview scale",
+   "control_id": "gui.optics.reset",
+   "effect_class": "live_policy",
+   "initiator": "gui_signal",
+   "invoked_setter": "_apply_preset",
+   "label": "Optics Reset",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). Reset is the Baseline preset (profile captured in _ready).",
+   "routes": [
+    {
+     "anchor_sha256": "9428f1395b1d92425edbeda7354cb4a2559b6f16dfcc2ffda075c644088342ca",
+     "callback": "_on_reset",
+     "calls": [
+      "_apply_preset"
+     ],
+     "line": 69,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "pressed",
+     "source": "_reset_btn"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "returns LIVE budget to the scene-authored baseline (authored profile and its live policy, no step override, live scale 0.5)"
+  },
+  {
+   "authoritative_state_owner": "GrinFilmCamera.OperatorStepsPerRayOverride",
+   "control_id": "gui.optics.steps",
+   "effect_class": "live_policy",
+   "initiator": "gui_signal",
+   "invoked_setter": "_set_steps_override",
+   "label": "Optics steps per ray SpinBox",
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). In workbench.text_focus (SpinBox LineEdit focused) the same GUI control stays operable by mouse, but workbench Esc/I/H shortcuts are ignored until focus is released. ",
+   "routes": [
+    {
+     "anchor_sha256": "3e1f99f82a79a43667850b0e137e78cac422f65e16229a317dd60e93108f7934",
+     "callback": "_on_steps_changed",
+     "calls": [
+      "_budget_locked",
+      "_set_steps_override"
+     ],
+     "line": 72,
+     "script": "UI/OpticalWorkbenchHud.gd",
+     "script_sha256": "5764d82a629fc3317d6e33a7241de8963ccc977cff0f0d5d07eb90e1b353fdc2",
+     "signal": "value_changed",
+     "source": "_steps_spin"
+    }
+   ],
+   "scene_applicability": {
+    "gallery": "absent",
+    "workbench": "lazy"
+   },
+   "scientific_effect": "sets the LIVE steps-per-ray operator override (configured limit, not measured reach); re-applied by the live policy on LIVE entry"
   },
   {
    "authoritative_state_owner": "ProbePolicyInspector view",
@@ -6685,6 +6952,7 @@
    "UI/InstrumentStatusCard.gd",
    "UI/ObservatoryWorkbench.gd",
    "UI/ObservatoryWorkbenchPanel.gd",
+   "UI/OpticalWorkbenchHud.gd",
    "UI/PixelLifeInspector.gd",
    "UI/ProbePolicyInspector.gd",
    "UI/SceneSelectorPanel.gd",
@@ -6705,7 +6973,7 @@
   "controls": 50,
   "facts": 116,
   "facts_registered": 87,
-  "gui_routes": 21
+  "gui_routes": 30
  },
  "unbound_actions": [
   "move_down",

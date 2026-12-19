@@ -178,6 +178,19 @@ func HandleProbeViewKeyInput(reverse: bool, replace_completed: bool) -> bool:
 	return accepted
 
 
+# Visual R0: explicit on-screen Q buttons. The Workbench disables keyboard film input while Inspect is open
+# (so WASD/Q cannot leak into the scene), which would make a button in the Inspect dock inert. A button press is a
+# deliberate GUI action, so it runs the same probe-view logic with keyboard input temporarily permitted. It does
+# not emit operator_observation_accepted (that signal drives the keyboard auto-reveal of a hidden film, which is
+# not wanted while Inspect owns the screen). LIVE is still refused by HandleProbeViewInput.
+func HandleProbeViewGuiInput(reverse: bool) -> bool:
+	var was_enabled := _input_enabled
+	_input_enabled = true
+	var accepted := HandleProbeViewInput(reverse, false)
+	_input_enabled = was_enabled
+	return accepted
+
+
 func GetOperatorObservationAcceptedCountForTesting() -> int:
 	return _operator_observation_accepted_count
 
@@ -428,14 +441,33 @@ func _release_snapshot_pose_after_invalidation() -> void:
 		_player.call("SetPoseHeld", false)
 
 
+const LIVE_PREVIEW_SCALE_DEFAULT := 0.5
+
+# Visual R0: operator-selectable LIVE preview resolution scale (the HUD budget presets). The default
+# reproduces the previously hard-coded 0.5, so scenes that never call SetLivePreviewScale are unchanged.
+var _live_preview_scale := LIVE_PREVIEW_SCALE_DEFAULT
+
+
+func GetLivePreviewScale() -> float:
+	return _live_preview_scale
+
+
+func SetLivePreviewScale(value: float) -> void:
+	_live_preview_scale = clampf(value, 0.05, 1.0)
+	ReapplyLivePresentationOverridesIfActive()
+
+
 func _apply_quality_preview() -> void:
-	_quality_name = "Preview 80x45"
+	if is_equal_approx(_live_preview_scale, LIVE_PREVIEW_SCALE_DEFAULT):
+		_quality_name = "Preview 80x45"
+	elif _film_camera != null:
+		_quality_name = "Preview %dx%d" % [roundi(int(_film_camera.get("Width")) * _live_preview_scale), roundi(int(_film_camera.get("Height")) * _live_preview_scale)]
 	# Restore the scene-authored LIVE row quantum. SNAPSHOT temporarily owns
 	# these fields, so leaving them untouched would leak the Formal rows cap
 	# into the next LIVE session.
 	if _film_camera == null:
 		return
-	_film_camera.set("FilmResolutionScale", 0.5)
+	_film_camera.set("FilmResolutionScale", _live_preview_scale)
 	_film_camera.set("MaxRowsPerFrameCap", max(1, _live_preview_rows_cap))
 	_film_camera.set("UpdateEveryFrameMaxRowsPerStep", max(1, _live_preview_rows_per_step))
 	_film_camera.set("UpdateEveryFrameBudgetMs", 80.0)
