@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://HelloObservatoryWorld.tscn" id="1_world"]
 [ext_resource type="PackedScene" path="res://UI/ObservatoryWorkbenchPanel.tscn" id="2_oi"]
@@ -7,7 +7,6 @@
 [ext_resource type="Theme" path="res://UI/ObservatoryHudTheme.tres" id="5_hud_theme"]
 [ext_resource type="PackedScene" path="res://UI/ProbePolicyInspector.tscn" id="6_policy_inspector"]
 [ext_resource type="PackedScene" path="res://UI/SceneSelectorPanel.tscn" id="7_scene_selector"]
-[ext_resource type="PackedScene" path="res://UI/OpticalWorkbenchHud.tscn" id="8_hud"]
 
 [node name="ObservatoryWorkbench" type="Node"]
 script = ExtResource("4_workbench")
@@ -82,10 +81,3 @@ layout_mode = 2
 
 [node name="Scenes" parent="UILayer/UIRoot/SideDock/Tabs" instance=ExtResource("7_scene_selector")]
 layout_mode = 2
-
-[node name="Optics" parent="UILayer/UIRoot/SideDock/Tabs" instance=ExtResource("8_hud")]
-layout_mode = 2
-film_camera_path = NodePath("../../../../../PlayableWorld/TransportChamberWorld/GrinFilmCamera")
-ray_beam_renderer_path = NodePath("../../../../../PlayableWorld/TransportChamberWorld/RayBeamRenderer")
-field_dial_path = NodePath("../../../../../PlayableWorld/TransportChamberWorld/FieldDialController")
-film_controller_path = NodePath("../../../../../PlayableWorld/TransportChamberWorld/FilmController")

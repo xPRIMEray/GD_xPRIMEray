@@ -5223,7 +5223,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 45,
+     "line": 69,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5235,8 +5235,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_keyboard_focus_blocks_shortcuts()",
@@ -5315,7 +5315,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 42,
+     "line": 66,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5327,8 +5327,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_keyboard_focus_blocks_shortcuts()",
@@ -5407,7 +5407,7 @@
       "code": "KEY_I",
       "kind": "key"
      },
-     "line": 39,
+     "line": 63,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5419,8 +5419,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_keyboard_focus_blocks_shortcuts()",
@@ -5494,7 +5494,7 @@
       "code": "MOUSE_BUTTON_LEFT",
       "kind": "mouse_button"
      },
-     "line": 59,
+     "line": 83,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5506,8 +5506,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_pixel_life_open",
@@ -5530,7 +5530,7 @@
       "code": "MOUSE_BUTTON_LEFT",
       "kind": "mouse_button"
      },
-     "line": 62,
+     "line": 86,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5542,8 +5542,8 @@
      "press": "press",
      "propagation": "not_consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_pixel_life_open",
@@ -5628,7 +5628,7 @@
       "code": "KEY_H",
       "kind": "key"
      },
-     "line": 48,
+     "line": 72,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -5640,8 +5640,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "UI/ObservatoryWorkbench.gd",
-     "script_git_blob": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-     "script_sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0",
+     "script_git_blob": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+     "script_sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd",
      "state_conditions": [
       {
        "atom": "_keyboard_focus_blocks_shortcuts()",
@@ -5757,9 +5757,9 @@
     "sha256": "857adda62e105fee664f5fa2d442cd43bd650e6efcea5fc854286408c1472d0f"
    },
    "ObservatoryWorkbench.tscn": {
-    "bytes": 3414,
-    "git_blob_sha1": "1e97c5484300d8fcc8eca6b42d9226f932567058",
-    "sha256": "e6fee860acd1e6055f54b61f7293f5ce802c74a8c8a24d312b01eb0e387144d3"
+    "bytes": 2819,
+    "git_blob_sha1": "618880f653a146064b8358a7350fdb9d5a2c6d13",
+    "sha256": "43f4e94e96dda9319a504ee8ebab895a7aa409a5e578f58d41fd20dbc424ea50"
    },
    "PerfScope.cs": {
     "bytes": 6614,
@@ -5852,9 +5852,9 @@
     "sha256": "8b4b31acb0dd77bf733c8c4b95a01780928fe19c46d05bfbcaf0ee0631a56adb"
    },
    "UI/ObservatoryWorkbench.gd": {
-    "bytes": 8067,
-    "git_blob_sha1": "08d9e0d1886dbf83371512e2edd3f3b4e787c374",
-    "sha256": "12c0b28c288c995a07f3f0e94b9362f8fe252a4e0dc1cf0b45b57d268253b0f0"
+    "bytes": 9396,
+    "git_blob_sha1": "c1e796740417b2c5ed4f750146c68deef9c8e4ed",
+    "sha256": "6399d9da369ba13ed5f9dd588415e21ebcacdfcbb522d9d74edc3d1ea58c79dd"
    },
    "UI/ObservatoryWorkbenchPanel.gd": {
     "bytes": 16680,
@@ -6026,7 +6026,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "sets LIVE reach/resolution budget (authored profile, no step override, live scale 0.5); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
   },
@@ -6054,7 +6054,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "sets LIVE reach/resolution budget (authored profile, 350 steps/ray, live scale 1.0); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
   },
@@ -6082,7 +6082,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "sets LIVE reach/resolution budget (authored profile, 160 steps/ray, live scale 0.5); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
   },
@@ -6110,7 +6110,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "sets LIVE reach/resolution budget (Motion profile, no step override, live scale 0.25); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
   },
@@ -6140,7 +6140,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "selects the probe profile and its LIVE policy; an active acquisition keeps its frozen request; sealed evidence unchanged"
   },
@@ -6169,7 +6169,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "with nothing sealed starts a Formal acquisition (like Q); when sealed cycles the probe view forward"
   },
@@ -6198,7 +6198,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "cycles the sealed probe view backwards; enabled only when a sealed view exists; no acquisition is started by previous"
   },
@@ -6226,7 +6226,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "returns LIVE budget to the scene-authored baseline (authored profile and its live policy, no step override, live scale 0.5)"
   },
@@ -6255,7 +6255,7 @@
    ],
    "scene_applicability": {
     "gallery": "absent",
-    "workbench": "eager"
+    "workbench": "lazy"
    },
    "scientific_effect": "sets the LIVE steps-per-ray operator override (configured limit, not measured reach); re-applied by the live policy on LIVE entry"
   },
