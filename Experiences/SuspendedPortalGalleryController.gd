@@ -56,6 +56,9 @@ var _diagnostic_labels: Array[Label3D] = []
 var _rings_visible := true
 var _labels_visible := true
 var _full_hud := false
+var _optics_hud: Control
+var _optics_cursor_open := false
+var _mouse_mode_before_optics: Input.MouseMode = Input.MOUSE_MODE_CAPTURED
 var _hud_visible := true
 var _capture_in_progress := false
 var _capture_thread: Thread
@@ -106,7 +109,74 @@ func _ready() -> void:
 	_decorative_rings = world.get_node("DecorativeFieldRings") as Node3D
 	_camera.current = true
 	_prime_portal_deltas()
+	_compose_optics_hud()
 	call_deferred("_configure_presentation_hud")
+
+
+## The shared Optics HUD (Visual R0) is composed here, after every protected node exists, exactly as the Workbench does.
+## It binds by NodePath to the one GrinFilmCamera, RayBeamRenderer and FilmController already in this world, so the
+## Gallery owns no second acquisition surface. The Gallery has no FieldDialController; the HUD treats it as optional.
+const OPTICS_HUD_SCENE_PATH := "res://UI/OpticalWorkbenchHud.tscn"
+
+
+func _compose_optics_hud() -> void:
+	var scene := load(OPTICS_HUD_SCENE_PATH) as PackedScene
+	if scene == null:
+		push_error("SuspendedPortalGallery: cannot load %s" % OPTICS_HUD_SCENE_PATH)
+		return
+	_optics_hud = scene.instantiate() as Control
+	_optics_hud.name = "OpticalWorkbenchHud"
+	# Relative to CanvasLayer/HUDRoot/OpticalWorkbenchHud.
+	_optics_hud.set("film_camera_path", NodePath("../../../GrinFilmCamera"))
+	_optics_hud.set("ray_beam_renderer_path", NodePath("../../../RayBeamRenderer"))
+	_optics_hud.set("film_controller_path", NodePath("../../../FilmController"))
+	_optics_hud.visible = _full_hud
+	_scene_hud_canvas.get_node("HUDRoot").add_child(_optics_hud)
+	# Bottom-right, growing up and left, so the HUD's own minimum height decides its size.
+	_optics_hud.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_optics_hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_optics_hud.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_optics_hud.offset_left = -318.0
+	_optics_hud.offset_right = -18.0
+	_optics_hud.offset_bottom = -18.0
+	_optics_hud.offset_top = -18.0
+
+
+func is_optics_cursor_open() -> bool:
+	return _optics_cursor_open
+
+
+## Explicit cursor release for the Optics HUD. The player keeps the mouse captured for look control, which would make
+## the HUD's buttons unreachable. Opening records the current mouse mode and shows the cursor (player look is already
+## inert unless the mode is CAPTURED); closing restores the recorded mode, but only if nothing else changed it meanwhile.
+## Opening is refused unless the instrument HUD is shown. No acquisition state is touched here.
+func set_optics_cursor_open(open: bool) -> bool:
+	if open == _optics_cursor_open:
+		return true
+	if open:
+		if _optics_hud == null or not _full_hud or _capture_in_progress:
+			return false
+		_mouse_mode_before_optics = Input.mouse_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_optics_cursor_open = true
+		return true
+	_optics_cursor_open = false
+	var owner_control := get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	if owner_control != null and _optics_hud != null and _optics_hud.is_ancestor_of(owner_control):
+		owner_control.release_focus()
+	if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = _mouse_mode_before_optics
+	return true
+
+
+func _focus_owns_text_input() -> bool:
+	var focus_owner := get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	return focus_owner is LineEdit or focus_owner is TextEdit or focus_owner is SpinBox
+
+
+func _exit_tree() -> void:
+	if _optics_cursor_open:
+		set_optics_cursor_open(false)
 
 
 func _process(delta: float) -> void:
@@ -146,6 +216,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_full_hud = not _full_hud
 		_apply_hud_layout()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
+		# A focused text field owns the keyboard; _unhandled_input only sees what the GUI did not consume.
+		if not _focus_owns_text_input():
+			set_optics_cursor_open(not _optics_cursor_open)
+			get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
 		_capture_current_viewport(bool(event.shift_pressed))
 		get_viewport().set_input_as_handled()
@@ -250,6 +325,10 @@ func _apply_hud_layout() -> void:
 		_instrument_card.reset_size()
 	if _film_presentation != null:
 		_film_presentation.visible = _full_hud
+	if _optics_hud != null:
+		_optics_hud.visible = _full_hud
+	if not _full_hud and _optics_cursor_open:
+		set_optics_cursor_open(false)
 	if _legacy_probe_hud_canvas != null:
 		_legacy_probe_hud_canvas.visible = false
 
@@ -262,7 +341,7 @@ func _update_presentation_hud() -> void:
 	var row_cursor := int(_film_camera.get("FilmRowCursor"))
 	var live_row_status := "LIVE row %d" % row_cursor if film_mode == "LIVE" else "row inactive"
 	if _full_hud:
-		_truth_label.text = "THE OPTICAL FUNHOUSE / INSTRUMENT\nP Profile | G Film | Q Formal/View | N LIVE Shading | F Field\nWASD Move | Mouse Look | Shift Sprint | V Walk/Fly\n[ / ] Opacity | Shift+Q Previous | Ctrl+Q Reacquire\nH Explore | R Rings | L Labels | Esc Workbench\nF10 Capture | Shift+F10 Beauty\nDisabled: O Optical-only | E reserved\nF1/F2 renderer debug | F6-F9 legacy macros\n\nField: %s\nRings: %s · Labels: %s\nG cadence: %s · Portal remaps: %d\n\nGodot presentation != transport evidence\nGeometry + contacts + normals authoritative\nRaster materials: presentation only\nN Material (CPU): authored colour at LIVE hit" % [
+		_truth_label.text = "THE OPTICAL FUNHOUSE / INSTRUMENT\nP Profile | G Film | Q Formal/View | N LIVE Shading | F Field\nWASD Move | Look | Sprint | V Walk/Fly | T Cursor\n[ / ] Opacity | Shift+Q Previous | Ctrl+Q Reacquire\nH Explore | R Rings | L Labels | Esc Workbench\nF10 Capture | Shift+F10 Beauty\nDisabled: O Optical-only | E reserved\nF1/F2 renderer debug | F6-F9 legacy macros\n\nField: %s\nRings: %s · Labels: %s\nG cadence: %s · Portal remaps: %d\n\nGodot presentation != transport evidence\nGeometry + contacts + normals authoritative\nRaster materials: presentation only\nN Material (CPU): authored colour at LIVE hit" % [
 			_field_structure_truth_text(field_mode),
 			"ON" if _rings_visible else "OFF",
 			"ON" if _labels_visible else "OFF",
