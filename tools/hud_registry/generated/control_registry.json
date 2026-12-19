@@ -2785,6 +2785,94 @@
    }
   },
   {
+   "authoritative_state_owner": "SuspendedPortalGalleryController._optics_cursor_open",
+   "control_id": "gallery.optics_cursor.t",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "f437f10d513c88e86ef9b35cf571d41d89df41f0b9850fe6499dc5b1a0f9f392",
+     "calls": [
+      "set_optics_cursor_open",
+      "_focus_owns_text_input"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_T",
+      "kind": "key"
+     },
+     "line": 221,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Experiences/SuspendedPortalGalleryController.gd",
+     "script_git_blob": "3f196c0804225f55579bc1763df153f7cd516de7",
+     "script_sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f",
+     "state_conditions": [
+      {
+       "atom": "_focus_owns_text_input()",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "T"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "set_optics_cursor_open",
+   "label": "T Optics cursor",
+   "notes": "",
+   "observables": [
+    "input.mouse_mode"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "absent"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
    "authoritative_state_owner": "SuspendedPortalGalleryController._full_hud",
    "control_id": "gallery.presentation.h",
    "effect_class": "presentation",
@@ -5708,7 +5796,7 @@
   }
  ],
  "generated_from": {
-  "annotations_sha256": "3f2472f1aa4bbad2fb614c2ee8e972d3c24f87740e5bf96cced37ca5b683abcd",
+  "annotations_sha256": "8bef64f42b52323ea3ed5212a9f3508af1248b6a0953768ab87036108fbf186f",
   "extractor": "xPRIMEray.HudHandlerFacts/1.0",
   "sources": {
    "BoundaryLayerVolume.cs": {
@@ -6973,9 +7061,9 @@
  "schema": "xPRIMEray.HudControlRegistry",
  "summary": {
   "acknowledged_unregistered": 0,
-  "controls": 50,
+  "controls": 51,
   "facts": 120,
-  "facts_registered": 87,
+  "facts_registered": 88,
   "gui_routes": 30
  },
  "unbound_actions": [

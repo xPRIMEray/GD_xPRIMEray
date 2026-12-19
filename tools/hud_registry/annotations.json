@@ -1331,6 +1331,30 @@
    "notes": "Reached because GrinFilmCamera's disabled F10 macro does not consume the event. Not probed at runtime (writes files).",
    "observables": [],
    "scientific_effect": "writes a viewport capture file"
+  },
+  {
+   "anchors": [
+    "f437f10d513c88e86ef9b35cf571d41d89df41f0b9850fe6499dc5b1a0f9f392"
+   ],
+   "authoritative_state_owner": "SuspendedPortalGalleryController._optics_cursor_open",
+   "control_id": "gallery.optics_cursor.t",
+   "effect_class": "presentation",
+   "help_tokens": [
+    "T"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "set_optics_cursor_open",
+   "label": "T Optics cursor",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_T"
+    ],
+    "script": "Experiences/SuspendedPortalGalleryController.gd"
+   },
+   "observables": [
+    "input.mouse_mode"
+   ]
   }
  ],
  "observable_vocabulary": [
@@ -1843,6 +1867,12 @@
  "state_atoms": {
   "Experiences/SuspendedPortalGalleryController.gd::_capture_in_progress": {
    "evidence": "F10 capture busy flag",
+   "values": {
+    "*": "*"
+   }
+  },
+  "Experiences/SuspendedPortalGalleryController.gd::_focus_owns_text_input()": {
+   "evidence": "gui focus owner is a LineEdit/TextEdit/SpinBox; dynamic",
    "values": {
     "*": "*"
    }
