@@ -67,6 +67,7 @@ policy_args() {
     reference) echo "--steps=350 --step-length=0.05 --min-step=0.05 --max-step=0.2" ;;
     intermediate) echo "--steps=525 --step-length=0.05 --min-step=0.05 --max-step=0.2" ;;
     extended) echo "--steps=700 --step-length=0.05 --min-step=0.05 --max-step=0.2" ;;
+    smoke) echo "--steps=2 --step-length=0.05 --min-step=0.05 --max-step=0.2 --smoke-film-scale=0.05 --budget-frames=1000" ;;
     *) echo "STOP: unsupported rung $1" >&2; return 2 ;;
   esac
 }
