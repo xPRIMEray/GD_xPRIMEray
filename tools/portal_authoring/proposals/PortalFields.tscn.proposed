@@ -1,0 +1,61 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://FieldSource3D.cs" id="1_hrge0"]
+
+[node name="PortalFields" type="Node3D"]
+
+[node name="SuspendedPortalField" type="Node3D" parent="." groups=["field_sources"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -1)
+script = ExtResource("1_hrge0")
+ROuter = 3.0
+DebugVizInGame = false
+AcademicReference = "Canonical baseline (read only)
+r = |p-c| (or softened)
+u = clamp((r-rInner)/(rOuter-rInner),0,1)
+Power: f(u) = (1-u)^gamma (gamma=1)
+a = dir * beta_eff * Amp * f(u) * edgeRamp(u)
+Amp = source strength, beta_eff/coupling = response gain
+CoreSoftening = core stability, EdgeFeather = boundary fade
+Units: scene units"
+EffectiveEquationCore = "source=canonical
+r=|p-c|
+u=clamp((r-rInner)/max(eps,rOuter-rInner),0,1)
+f(u)=(1-u)^1
+edge_ramp=1 (disabled)"
+EffectiveEquationIntegrated = "dir=-normalize(p-c) (ModeFlagInvertSign=0)
+absorb_if_r_lt_rInner=0
+beta_eff=(|beta_g|>eps ? beta_g*1 : 1)
+mag=beta_eff*amp*f(u)*edge_ramp
+gamma=1
+a=dir*mag"
+DebugDrawAlwaysOnTop = true
+DebugRingSegments = 64
+DebugLineWidth = 2.0
+
+[node name="ArrivalPortalField" type="Node3D" parent="." groups=["field_sources"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -60)
+script = ExtResource("1_hrge0")
+ROuter = 3.0
+DebugVizInGame = false
+AcademicReference = "Canonical baseline (read only)
+r = |p-c| (or softened)
+u = clamp((r-rInner)/(rOuter-rInner),0,1)
+Power: f(u) = (1-u)^gamma (gamma=1)
+a = dir * beta_eff * Amp * f(u) * edgeRamp(u)
+Amp = source strength, beta_eff/coupling = response gain
+CoreSoftening = core stability, EdgeFeather = boundary fade
+Units: scene units"
+EffectiveEquationCore = "source=canonical
+r=|p-c|
+u=clamp((r-rInner)/max(eps,rOuter-rInner),0,1)
+f(u)=(1-u)^1
+edge_ramp=1 (disabled)"
+EffectiveEquationIntegrated = "dir=-normalize(p-c) (ModeFlagInvertSign=0)
+absorb_if_r_lt_rInner=0
+beta_eff=(|beta_g|>eps ? beta_g*1 : 1)
+mag=beta_eff*amp*f(u)*edge_ramp
+gamma=1
+a=dir*mag"
+DebugDrawAlwaysOnTop = true
+DebugRingSegments = 64
+DebugLineWidth = 2.0
