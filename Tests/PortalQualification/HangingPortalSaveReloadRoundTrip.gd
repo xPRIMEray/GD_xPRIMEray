@@ -16,8 +16,8 @@ extends SceneTree
 const LIB := preload("res://Tests/PortalQualification/GallerySignatureLib.gd")
 const AUTHORING_ROOT := "res://Experiences/Authoring/"
 const SCENES := [
-	"GalleryLighting", "DiagnosticChamber", "DestinationChamber", "DiagnosticGeometryZoo",
-	"SuspendedPortalSupport", "PortalSystem", "PortalBoundaries", "DecorativeFieldRings",
+	"GalleryLighting", "DiagnosticChamber", "DestinationChamber",
+	"PortalSystem", "PortalBoundaries", "DecorativeFieldRings",
 ]
 const OPTIONAL := ["PortalFields"]
 

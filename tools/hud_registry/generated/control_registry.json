@@ -2512,7 +2512,7 @@
       "code": "KEY_F10",
       "kind": "key"
      },
-     "line": 128,
+     "line": 149,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2524,8 +2524,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
-     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
+     "script_git_blob": "98c40fda017f28afdbd8002c3327f07ead1cc72c",
+     "script_sha256": "39bb07a041541a9241538cc674630064cae6c1a5c9a53fa40392e61d5cfab0e3",
      "state_conditions": []
     }
    ],
@@ -2593,7 +2593,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 111,
+     "line": 132,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2605,8 +2605,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
-     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
+     "script_git_blob": "98c40fda017f28afdbd8002c3327f07ead1cc72c",
+     "script_sha256": "39bb07a041541a9241538cc674630064cae6c1a5c9a53fa40392e61d5cfab0e3",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2630,7 +2630,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 111,
+     "line": 132,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2642,8 +2642,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
-     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
+     "script_git_blob": "98c40fda017f28afdbd8002c3327f07ead1cc72c",
+     "script_sha256": "39bb07a041541a9241538cc674630064cae6c1a5c9a53fa40392e61d5cfab0e3",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2719,7 +2719,7 @@
       "code": "KEY_L",
       "kind": "key"
      },
-     "line": 117,
+     "line": 138,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2731,8 +2731,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
-     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
+     "script_git_blob": "98c40fda017f28afdbd8002c3327f07ead1cc72c",
+     "script_sha256": "39bb07a041541a9241538cc674630064cae6c1a5c9a53fa40392e61d5cfab0e3",
      "state_conditions": []
     }
    ],
@@ -2801,7 +2801,7 @@
       "code": "KEY_H",
       "kind": "key"
      },
-     "line": 122,
+     "line": 143,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2813,8 +2813,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
-     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
+     "script_git_blob": "98c40fda017f28afdbd8002c3327f07ead1cc72c",
+     "script_sha256": "39bb07a041541a9241538cc674630064cae6c1a5c9a53fa40392e61d5cfab0e3",
      "state_conditions": []
     }
    ],
@@ -2881,7 +2881,7 @@
       "code": "KEY_R",
       "kind": "key"
      },
-     "line": 113,
+     "line": 134,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2893,8 +2893,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
-     "script_sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218",
+     "script_git_blob": "98c40fda017f28afdbd8002c3327f07ead1cc72c",
+     "script_sha256": "39bb07a041541a9241538cc674630064cae6c1a5c9a53fa40392e61d5cfab0e3",
      "state_conditions": []
     }
    ],
@@ -5722,9 +5722,9 @@
     "sha256": "1d42c7837ddf1bacef356a296be5136f4f83e5fffb44efefe5170a5b972ce87c"
    },
    "Experiences/SuspendedPortalGalleryController.gd": {
-    "bytes": 26839,
-    "git_blob_sha1": "dee029fd60fdb25d613bcb8ed6e9bf397175138d",
-    "sha256": "505bd9406c8a395a0c960b5c2a9b9215c99e75d627932624a33d89a4fb190218"
+    "bytes": 41740,
+    "git_blob_sha1": "98c40fda017f28afdbd8002c3327f07ead1cc72c",
+    "sha256": "39bb07a041541a9241538cc674630064cae6c1a5c9a53fa40392e61d5cfab0e3"
    },
    "FieldGrid3D.cs": {
     "bytes": 3239,
@@ -6914,6 +6914,7 @@
  ],
  "scene_closure": {
   "gallery": [
+   "BoundaryLayerVolume.cs",
    "Experiences/SuspendedPortalGalleryController.gd",
    "FieldGrid3D.cs",
    "FieldSource3D.cs",
@@ -6928,7 +6929,8 @@
    "Transport/FilmController.gd",
    "Transport/TransportChamberPlayer.gd",
    "UI/InstrumentStatusCard.gd",
-   "UI/SceneNavigator.gd"
+   "UI/SceneNavigator.gd",
+   "Wormhole/WormholePortal.cs"
   ],
   "workbench": [
    "BoundaryLayerVolume.cs",

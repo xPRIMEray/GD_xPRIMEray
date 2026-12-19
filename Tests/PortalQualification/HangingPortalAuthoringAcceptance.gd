@@ -16,18 +16,20 @@ const AUTHORED := {
 	"GalleryLighting": "Lighting",
 	"DiagnosticChamber": "DiagnosticChamber",
 	"DestinationChamber": "DestinationChamber",
-	"DiagnosticGeometryZoo": "DiagnosticGeometryZoo",
-	"SuspendedPortalSupport": "SuspendedPortalSupport",
 	"PortalSystem": "PortalSystem",
-	"PortalBoundaries": "PortalBoundaries",
-	"DecorativeFieldRings": "DecorativeFieldRings",
 }
+## Authored in both modes: loaded after every protected node, so it cannot move an instance id.
+const ALWAYS_AUTHORED := {"DecorativeFieldRings": "DecorativeFieldRings"}
+const RESOURCE_SCENES := ["GalleryLighting", "DiagnosticChamber", "DestinationChamber", "PortalSystem", "PortalBoundaries", "DecorativeFieldRings"]
+## Default mode (authored_world=false) is the identity-qualified path; --authored runs the editable authored world.
+var authored_mode := false
+## Scenes whose collision geometry stays procedural (protected canonical primitive IDs).
+const PROCEDURAL_GEOMETRY := ["DiagnosticGeometryZoo", "SuspendedPortalSupport"]
+const HOISTED_BOUNDARIES := ["SuspendedPortalBoundary", "ArrivalPortalBoundary"]
 ## Counts of authoritative bodies authored per scene (fixture_geometry and raytrace_geometry).
 const EXPECTED_BODIES := {
 	"DiagnosticChamber": 6,
 	"DestinationChamber": 6,
-	"DiagnosticGeometryZoo": 3,
-	"SuspendedPortalSupport": 7,
 }
 const REQUIRED_STAGES := ["resources", "loading", "groups", "binding", "authority"]
 
@@ -37,9 +39,11 @@ var stages_done: Array[String] = []
 
 
 func _initialize() -> void:
+	authored_mode = OS.get_cmdline_user_args().has("--authored")
 	_check_resource_paths()
 	stages_done.append("resources")
 	var gallery := (load(GALLERY_SCENE) as PackedScene).instantiate()
+	gallery.set("authored_world", authored_mode)
 	get_root().add_child(gallery)
 	for _i in 8:
 		await process_frame
@@ -68,7 +72,7 @@ func _assert(condition: bool, message: String) -> void:
 
 
 func _check_resource_paths() -> void:
-	for scene_name in AUTHORED:
+	for scene_name in RESOURCE_SCENES:
 		var path: String = AUTHORING_ROOT + scene_name + ".tscn"
 		_assert(ResourceLoader.exists(path, "PackedScene"), "authored scene missing: " + path)
 		var text := FileAccess.get_file_as_string(path)
@@ -84,14 +88,34 @@ func _check_resource_paths() -> void:
 
 func _check_loading(gallery: Node, world: Node) -> void:
 	_assert(str(gallery.call("get_semantic_scene_id")) == "suspended-portal-gallery-v0", "semantic scene id")
-	for scene_name in AUTHORED:
-		var root_name: String = AUTHORED[scene_name]
+	var expected := ALWAYS_AUTHORED.duplicate()
+	if authored_mode:
+		expected.merge(AUTHORED)
+	for scene_name in expected:
+		var root_name: String = expected[scene_name]
 		var root := world.get_node_or_null(root_name)
 		_assert(root != null, "authored root not instantiated: " + root_name)
 		if root != null:
 			_assert(root.get_parent() == world, "authored root not a direct child of the world: " + root_name)
 			_assert(root.scene_file_path == AUTHORING_ROOT + scene_name + ".tscn", "%s is not instanced from its authored scene (%s)" % [root_name, root.scene_file_path])
+	if not authored_mode:
+		for scene_name in AUTHORED:
+			var proc_root := world.get_node_or_null(String(AUTHORED[scene_name]))
+			if proc_root != null:
+				_assert(proc_root.scene_file_path.is_empty(), "%s must be procedural in the default (identity) mode" % AUTHORED[scene_name])
+		_assert(world.get_node_or_null("WorldEnvironment") != null and world.get_node_or_null("KeyLight") != null, "procedural lighting present")
 	_assert(gallery.get_node_or_null("SuspendedPortalGalleryWorld/PortalSystem/SuspendedPortal/PortalViewport/PortalCamera") != null, "portal camera present")
+	# Protected geometry is procedural: no authored scene instance, historical node paths.
+	for root_name in PROCEDURAL_GEOMETRY:
+		var proc := world.get_node_or_null(root_name)
+		_assert(proc != null, "procedural root missing: " + root_name)
+		if proc != null:
+			_assert(proc.scene_file_path.is_empty(), "%s must be procedural, not an authored scene" % root_name)
+		_assert(not ResourceLoader.exists(AUTHORING_ROOT + root_name + ".tscn"), "%s must not exist as an authored scene" % root_name)
+	# Boundary volumes sit at their historical K2 paths; the authoring holder is gone.
+	_assert(world.get_node_or_null("PortalBoundaries") == null, "authoring holder PortalBoundaries must not survive in the tree")
+	for boundary_name in HOISTED_BOUNDARIES:
+		_assert(world.get_node_or_null(boundary_name) != null, "boundary not at the world level: " + boundary_name)
 
 
 func _check_groups(world: Node) -> void:
@@ -112,7 +136,7 @@ func _check_groups(world: Node) -> void:
 		_assert(node.get_script() == null, "script on ring node " + str(node.name))
 		for group_name in ["field_sources", "raytrace_geometry", "fixture_geometry", "boundary_layer_volumes"]:
 			_assert(not node.is_in_group(group_name), "%s in scientific group %s" % [node.name, group_name])
-	# Counted authoritative surfaces across the whole tree: authored 22 bodies in four scenes.
+	# Counted authoritative surfaces across the whole tree: 22 bodies: 12 in authored chambers, 10 procedural.
 	_assert(get_nodes_in_group("fixture_geometry").size() == 22, "fixture_geometry total %d != 22" % get_nodes_in_group("fixture_geometry").size())
 	_assert(get_nodes_in_group("field_sources").size() == 2, "field_sources total != 2")
 	_assert(get_nodes_in_group("boundary_layer_volumes").size() == 2, "boundary_layer_volumes total != 2")
@@ -129,9 +153,8 @@ func _check_binding(world: Node) -> void:
 		_assert(portal.get_node_or_null(portal.get("PortalSurfacePath")) is MeshInstance3D, "%s surface path" % portal.name)
 		_assert(portal.get_node_or_null(portal.get("PortalViewportPath")) is SubViewport, "%s viewport path" % portal.name)
 		_assert(portal.get_node_or_null(portal.get("PortalCameraPath")) is Camera3D, "%s camera path" % portal.name)
-	var boundaries := world.get_node("PortalBoundaries")
-	var source_boundary := boundaries.get_node("SuspendedPortalBoundary")
-	var arrival_boundary := boundaries.get_node("ArrivalPortalBoundary")
+	var source_boundary := world.get_node("SuspendedPortalBoundary")
+	var arrival_boundary := world.get_node("ArrivalPortalBoundary")
 	_assert(source_boundary.get_node_or_null(source_boundary.get("LinkedBoundaryPath")) == arrival_boundary, "source boundary links arrival boundary")
 	_assert(arrival_boundary.get_node_or_null(arrival_boundary.get("LinkedBoundaryPath")) == source_boundary, "arrival boundary links source boundary")
 	_assert(source_boundary.position.is_equal_approx(source.position) and arrival_boundary.position.is_equal_approx(arrival.position), "boundaries coincide with portals")

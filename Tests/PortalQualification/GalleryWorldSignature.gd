@@ -24,6 +24,8 @@ func _initialize() -> void:
 			out_path = arg.substr(6)
 	var packed := load(GALLERY_SCENE) as PackedScene
 	var gallery := packed.instantiate()
+	# --authored selects the editable authored world; the default is the identity-qualified path.
+	gallery.set("authored_world", OS.get_cmdline_user_args().has("--authored"))
 	get_root().add_child(gallery)
 	for _i in 12:
 		await process_frame
