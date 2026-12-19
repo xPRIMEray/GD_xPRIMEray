@@ -6,6 +6,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 W="${XPRIME_WORKTREE:-$(cd "$SCRIPT_DIR/../.." && pwd -P)}"
 G="${XPRIME_GODOT:-${GODOT4_MONO:-}}"
+if [[ -n "${XPRIME_PYTHON:-}" ]]; then PYTHON="$XPRIME_PYTHON"
+elif command -v python.exe >/dev/null 2>&1; then PYTHON=python.exe
+else PYTHON=python3
+fi
 ROOT="${1:?usage: run_pilot.sh <output-relative-to-worktree> <run-id> [rungs]}"
 RID="${2:?missing run-id}"
 RUNG_CSV="${3:-reference,extended}"
@@ -98,7 +102,8 @@ for P in "${RUNGS[@]}"; do
   for required in cap/meta.json cap/film.png cap/film_hit_target.bin cap/film_hit_position_f32x3.bin; do
     [[ -s "$STAGE/$required" ]] || { echo "STOP: $P missing $required; retained $STAGE"; exit 7; }
   done
-  python -I "$SCRIPT_DIR/verify_capture.py" "$STAGE/cap" --expected-commit "$COMMIT" --expected-label "$P" \
+  "$PYTHON" -I "$(native_path "$SCRIPT_DIR/verify_capture.py")" "$(native_path "$STAGE/cap")" \
+    --expected-commit "$COMMIT" --expected-label "$P" \
     --expected-source-fingerprint "$SOURCE_FINGERPRINT"
   printf '{"authority":"diagnostic-only","label":"%s","commit":"%s","source_state":"%s","source_fingerprint_sha256":"%s"}\n' \
     "$P" "$COMMIT" "$SOURCE_STATE" "$SOURCE_FINGERPRINT" > "$STAGE/COMPLETE.json"
