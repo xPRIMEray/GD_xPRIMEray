@@ -42,3 +42,11 @@ fields round trip with 0 differences over 88 exported properties each, groups an
 ## Approval requested
 1. Apply the patch to `FieldSource3D.cs` (option A or B), as its own commit with a K1/K2/K3 campaign.
 2. Or keep the fields procedural and accept that the fields stay uneditable in the scene dock.
+
+## Operator decision (2026-12-19) and the keep-visible variant
+
+Decision: keep this a separate proposal; preserve the currently visible Inspector controls; do not modify protected
+C# and do not add `PortalFields.tscn` in M3. `fieldsource3d_storage_flag_keep_visible.patch` is that variant (option B:
+`SetPropertyVisibility` stops touching usage entirely, so the legacy controls stay visible and every property stays stored).
+Checked with `git apply --check` only; unlike the first patch it has not been built or round-tripped. Neither patch is
+applied in M3, and the Gallery fields remain procedural.

@@ -1,0 +1,26 @@
+--- a/FieldSource3D.cs
++++ b/FieldSource3D.cs
+@@ -632,19 +632,10 @@
+ 
+ 	private static void SetPropertyVisibility(Godot.Collections.Dictionary property, bool visible)
+ 	{
+-		long usageRaw = ReadUsageValue(property["usage"]);
+-		PropertyUsageFlags usage = (PropertyUsageFlags)usageRaw;
+-
+-		if (visible)
+-		{
+-			usage &= ~PropertyUsageFlags.NoEditor;
+-		}
+-		else
+-		{
+-			usage |= PropertyUsageFlags.NoEditor;
+-		}
+-
+-		property["usage"] = (long)usage;
++		// PropertyUsageFlags.NoEditor is the same bit as Storage (2). Clearing it to "show" a property removed
++		// it from scene/resource serialization, and setting it to "hide" one hid nothing. Every property keeps
++		// the usage the engine assigned: visible controls stay visible and everything stays stored.
++		// (Option B: no property is hidden; the legacy controls stay in the Inspector.)
+ 	}
+ 
+ 	private static long ReadUsageValue(Variant value)
