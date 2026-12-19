@@ -31,7 +31,7 @@ const EXPECTED_BODIES := {
 	"DiagnosticChamber": 6,
 	"DestinationChamber": 6,
 }
-const REQUIRED_STAGES := ["resources", "loading", "groups", "binding", "authority"]
+const REQUIRED_STAGES := ["resources", "loading", "groups", "binding", "authority", "cursor"]
 
 var failures: Array[String] = []
 var checks := 0
@@ -56,6 +56,8 @@ func _initialize() -> void:
 	stages_done.append("binding")
 	_check_single_authority(gallery, world)
 	stages_done.append("authority")
+	await _check_optics_cursor(gallery, world)
+	stages_done.append("cursor")
 	for stage in REQUIRED_STAGES:
 		_assert(stages_done.has(stage), "stage did not run: " + stage)
 	var passed := failures.is_empty()
@@ -186,6 +188,83 @@ func _check_single_authority(gallery: Node, world: Node) -> void:
 	_assert(String(controller.call("GetModeName")) == "OFF", "a fresh Gallery starts in OFF, not LIVE or SNAPSHOT")
 	_assert(not bool(film.get("CathedralSnapshotLifecycleActive")), "no Formal lifecycle at start")
 	_assert(not bool(film.get("ProbeViewAvailable")), "no seal at start")
-	# The shared Optics HUD is bound to the Observatory controller only after Visual R0
-	# is promoted; until then the Gallery must not host a second acquisition surface.
-	_assert(gallery.find_children("OpticalWorkbenchHud", "", true, false).is_empty(), "no shared optics HUD instance yet (deferred binding)")
+	# One shared Optics HUD (Visual R0), composed by the Gallery after protected construction and bound by NodePath
+	# to the existing camera, renderer and FilmController. It must not own a second acquisition surface.
+	var huds := gallery.find_children("OpticalWorkbenchHud", "", true, false)
+	_assert(huds.size() == 1, "exactly one shared optics HUD instance")
+	if huds.size() == 1:
+		var hud: Control = huds[0]
+		var hud_script := hud.get_script() as Script
+		_assert(hud_script != null and hud_script.resource_path == "res://UI/OpticalWorkbenchHud.gd", "HUD uses the shared script")
+		_assert(hud.get("_film") == film, "HUD binds the Gallery GrinFilmCamera")
+		_assert(hud.get("_controller") == controller, "HUD binds the Gallery FilmController")
+		_assert(hud.get("_rbr") == world.get_node("RayBeamRenderer"), "HUD binds the Gallery RayBeamRenderer")
+		_assert(not hud.visible, "HUD hidden at the explore presentation level")
+
+
+func _key(keycode: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.physical_keycode = keycode
+	event.pressed = true
+	event.echo = false
+	Input.parse_input_event(event)
+	await process_frame
+	await process_frame
+	event.pressed = false
+	Input.parse_input_event(event)
+	await process_frame
+
+
+## Cursor release for the Optics HUD: explicit, reversible, never touches acquisition, yields to text focus.
+func _check_optics_cursor(gallery: Node, world: Node) -> void:
+	var controller := world.get_node("FilmController")
+	var film := world.get_node("GrinFilmCamera")
+	var hud := gallery.find_children("OpticalWorkbenchHud", "", true, false)[0] as Control
+	var captured_before := Input.mouse_mode
+	# The headless display server does not keep a mouse mode; real capture is asserted only in a windowed run.
+	var real_mouse := DisplayServer.get_name() != "headless"
+	_assert(not real_mouse or captured_before == Input.MOUSE_MODE_CAPTURED, "the player holds the mouse captured at start")
+	await _key(KEY_T)
+	_assert(not bool(gallery.call("is_optics_cursor_open")) and Input.mouse_mode == captured_before, "T at the explore level does nothing")
+	await _key(KEY_H)
+	_assert(hud.visible, "H shows the HUD at the instrument level")
+	await process_frame
+	await process_frame
+	var hud_rect := hud.get_global_rect()
+	var viewport_rect := Rect2(Vector2.ZERO, gallery.get_viewport().get_visible_rect().size)
+	_assert(viewport_rect.encloses(hud_rect), "HUD lies inside the viewport: %s in %s" % [hud_rect, viewport_rect])
+	for neighbour in [world.get_node("CanvasLayer/HUDRoot/TruthBoundary"), gallery.get("_instrument_card"), gallery.get("_film_plate")]:
+		if neighbour is Control and (neighbour as Control).visible:
+			_assert(not hud_rect.intersects((neighbour as Control).get_global_rect()), "HUD overlaps %s" % neighbour.name)
+	await _key(KEY_T)
+	_assert(bool(gallery.call("is_optics_cursor_open")) and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "T releases the cursor while Optics is open")
+	await _key(KEY_T)
+	_assert(not bool(gallery.call("is_optics_cursor_open")) and Input.mouse_mode == captured_before, "T again restores the prior capture")
+	await _key(KEY_T)
+	await _key(KEY_H)
+	_assert(not hud.visible and not bool(gallery.call("is_optics_cursor_open")) and Input.mouse_mode == captured_before, "closing the instrument level closes Optics and restores capture")
+	# Text focus owns the keyboard.
+	await _key(KEY_H)
+	await _key(KEY_T)
+	var field := LineEdit.new()
+	gallery.get_node("SuspendedPortalGalleryWorld/CanvasLayer/HUDRoot").add_child(field)
+	field.grab_focus()
+	await process_frame
+	await _key(KEY_T)
+	_assert(bool(gallery.call("is_optics_cursor_open")), "T does not toggle while a text field has focus")
+	field.release_focus()
+	field.queue_free()
+	await process_frame
+	await _key(KEY_T)
+	_assert(not bool(gallery.call("is_optics_cursor_open")) and Input.mouse_mode == captured_before, "closed again after focus left the text field")
+	# A mouse mode changed by someone else is not overwritten on close.
+	await _key(KEY_T)
+	Input.mouse_mode = Input.MOUSE_MODE_CONFINED
+	await _key(KEY_T)
+	_assert(not real_mouse or Input.mouse_mode == Input.MOUSE_MODE_CONFINED, "close does not override a mouse mode changed elsewhere")
+	Input.mouse_mode = captured_before
+	await _key(KEY_H)
+	# Acquisition authority is untouched by every step above.
+	_assert(String(controller.call("GetModeName")) == "OFF", "cursor release did not change the film mode")
+	_assert(not bool(film.get("CathedralSnapshotLifecycleActive")) and not bool(film.get("ProbeViewAvailable")), "cursor release did not start or seal an acquisition")
