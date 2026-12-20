@@ -65,9 +65,14 @@ func _workbench(name: String, size: Vector2i) -> void:
 	await _settle(6)
 	var recorded := bool(film.get("RecordFormalTransportLedger"))
 	_check(tag + ":start_formal", bool(ctrl.call("EnterFormalSnapshotFromInput")))
-	await _settle(10)
+	hud.call("_refresh")
 	_row_geometry("acquiring", hud, btn, led)
+	_check(tag + ":lifecycle_active_after_start", bool(film.get("CathedralSnapshotLifecycleActive")))
 	_check(tag + ":button_disabled_while_acquiring", btn.disabled)
+	var locked_before := bool(film.get("RecordFormalTransportLedger"))
+	_key(KEY_L)
+	await _tick()
+	_check(tag + ":L_refused_while_acquiring", bool(film.get("RecordFormalTransportLedger")) == locked_before)
 	await _shot("04_acquiring_locked")
 	var n := 0
 	while not bool(film.get("ProbeViewAvailable")) and n < 3000:
@@ -151,8 +156,8 @@ func _overlap_census(label: String) -> void:
 			var b: Control = items[j]
 			if a.is_ancestor_of(b) or b.is_ancestor_of(a):
 				continue
-			var ra := a.get_global_rect()
-			var rb := b.get_global_rect()
+			var ra := _visible_rect(a)
+			var rb := _visible_rect(b)
 			if ra.size.x < 2.0 or ra.size.y < 2.0 or rb.size.x < 2.0 or rb.size.y < 2.0:
 				continue
 			if ra.intersects(rb):
@@ -163,6 +168,19 @@ func _overlap_census(label: String) -> void:
 	rec["obs"][tag + "_overlap_count_" + label] = hits.size()
 
 
+# Global rect clipped by every ancestor ScrollContainer / clip_contents control (what is actually painted).
+func _visible_rect(c: Control) -> Rect2:
+	var r := c.get_global_rect()
+	var p := c.get_parent()
+	while p != null and p is Node:
+		if p is Control and ((p is ScrollContainer) or (p as Control).clip_contents):
+			r = r.intersection((p as Control).get_global_rect())
+			if r.size.x <= 0.0 or r.size.y <= 0.0:
+				return Rect2()
+		p = p.get_parent()
+	return r
+
+
 func _collect(n: Node, out: Array) -> void:
 	for c in n.get_children():
 		if c is Control and (c as Control).is_visible_in_tree() and (c is Label or c is Button or c is RichTextLabel or c is LineEdit):
@@ -170,7 +188,8 @@ func _collect(n: Node, out: Array) -> void:
 		_collect(c, out)
 
 
-func _click(pos: Vector2) -> void:
+func _click(viewport_pos: Vector2) -> void:
+	var pos := root.get_final_transform() * viewport_pos
 	var m := InputEventMouseMotion.new()
 	m.position = pos
 	m.global_position = pos
