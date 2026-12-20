@@ -74,6 +74,7 @@ func _workbench(name: String, size: Vector2i) -> void:
 	await _tick()
 	_check(tag + ":L_refused_while_acquiring", bool(film.get("RecordFormalTransportLedger")) == locked_before)
 	await _shot("04_acquiring_locked")
+	await _diagnostic_text_proof(wb)
 	var n := 0
 	while not bool(film.get("ProbeViewAvailable")) and n < 3000:
 		await _tick()
@@ -133,6 +134,49 @@ func _gallery(name: String, size: Vector2i) -> void:
 	await _shot("03_after_plain_L")
 	g.queue_free()
 	await _settle(6)
+
+
+## Proof that the render-health text (DebugOverlayBus, drawn at screen (16,24)) is no longer presented behind the
+## Workbench UI. Same live acquisition, same frame region: two suppressed frames give the noise floor; releasing viewport
+## ownership for a few frames gives the unsuppressed reference. The text must add pixels well above the noise.
+func _diagnostic_text_proof(workbench: Node) -> void:
+	var chamber := workbench.get_node("PlayableWorld/TransportChamberWorld")
+	var overlay := chamber.get_node("CanvasLayer/HUDRoot/FilmModule/FilmPlate/FilmOverlay2D")
+	_check(tag + ":overlay_suppressed_in_workbench", overlay.get("SuppressDebugOverlayBusPresentation") == true)
+	var region := Rect2i(0, 0, 640, 150)
+	var s1 := await _grab(region)
+	await _settle(2)
+	var s2 := await _grab(region)
+	var noise := _diff_pixels(s1, s2)
+	chamber.call("SetOperatorUiOwnsViewport", false)
+	_check(tag + ":overlay_unsuppressed_after_release", overlay.get("SuppressDebugOverlayBusPresentation") == false)
+	await _settle(3)
+	var ref := await _grab(region)
+	ref.save_png("%s/%s_04b_reference_text_visible_region.png" % [out_dir, tag])
+	var signal_px := _diff_pixels(s2, ref)
+	s2.save_png("%s/%s_04c_suppressed_region.png" % [out_dir, tag])
+	await _shot("04d_reference_unsuppressed_full")
+	chamber.call("SetOperatorUiOwnsViewport", true)
+	await _settle(3)
+	_check(tag + ":overlay_resuppressed", overlay.get("SuppressDebugOverlayBusPresentation") == true)
+	rec["obs"][tag + "_diag_text_proof"] = {"region": [region.position.x, region.position.y, region.size.x, region.size.y], "noise_px": noise, "unsuppressed_minus_suppressed_px": signal_px}
+	_check(tag + ":render_health_text_absent_when_suppressed", signal_px > noise + 150, "noise=%d signal=%d" % [noise, signal_px])
+
+
+func _grab(region: Rect2i) -> Image:
+	await RenderingServer.frame_post_draw
+	return root.get_texture().get_image().get_region(region)
+
+
+func _diff_pixels(a: Image, b: Image) -> int:
+	var n := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			var ca := a.get_pixel(x, y)
+			var cb := b.get_pixel(x, y)
+			if absf(ca.r - cb.r) + absf(ca.g - cb.g) + absf(ca.b - cb.b) > 0.06:
+				n += 1
+	return n
 
 
 func _row_geometry(state: String, hud: Control, btn: Button, led: Label) -> void:
