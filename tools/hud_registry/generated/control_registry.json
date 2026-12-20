@@ -836,7 +836,7 @@
       "code": "KEY_G",
       "kind": "key"
      },
-     "line": 88,
+     "line": 91,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -848,8 +848,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -872,7 +872,7 @@
       "code": "KEY_G",
       "kind": "key"
      },
-     "line": 88,
+     "line": 91,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -884,8 +884,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -909,7 +909,7 @@
       "code": "KEY_G",
       "kind": "key"
      },
-     "line": 88,
+     "line": 91,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -921,8 +921,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1641,7 +1641,7 @@
       "code": "KEY_BRACKETLEFT",
       "kind": "key"
      },
-     "line": 91,
+     "line": 94,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -1653,8 +1653,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1728,7 +1728,7 @@
       "code": "KEY_BRACKETRIGHT",
       "kind": "key"
      },
-     "line": 94,
+     "line": 97,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -1740,8 +1740,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -2425,7 +2425,7 @@
       "code": "KEY_N",
       "kind": "key"
      },
-     "line": 97,
+     "line": 100,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2437,8 +2437,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -2512,7 +2512,7 @@
       "code": "KEY_F10",
       "kind": "key"
      },
-     "line": 224,
+     "line": 235,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2524,8 +2524,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "3f196c0804225f55579bc1763df153f7cd516de7",
-     "script_sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": []
     }
    ],
@@ -2593,7 +2593,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 202,
+     "line": 213,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2605,8 +2605,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "3f196c0804225f55579bc1763df153f7cd516de7",
-     "script_sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2630,7 +2630,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 202,
+     "line": 213,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2642,8 +2642,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "3f196c0804225f55579bc1763df153f7cd516de7",
-     "script_sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2719,7 +2719,7 @@
       "code": "KEY_L",
       "kind": "key"
      },
-     "line": 208,
+     "line": 219,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2731,8 +2731,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "3f196c0804225f55579bc1763df153f7cd516de7",
-     "script_sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": []
     }
    ],
@@ -2802,7 +2802,7 @@
       "code": "KEY_T",
       "kind": "key"
      },
-     "line": 221,
+     "line": 232,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2814,8 +2814,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "3f196c0804225f55579bc1763df153f7cd516de7",
-     "script_sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": [
       {
        "atom": "_focus_owns_text_input()",
@@ -2889,7 +2889,7 @@
       "code": "KEY_H",
       "kind": "key"
      },
-     "line": 213,
+     "line": 224,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2901,8 +2901,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "3f196c0804225f55579bc1763df153f7cd516de7",
-     "script_sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": []
     }
    ],
@@ -2969,7 +2969,7 @@
       "code": "KEY_R",
       "kind": "key"
      },
-     "line": 204,
+     "line": 215,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2981,8 +2981,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "3f196c0804225f55579bc1763df153f7cd516de7",
-     "script_sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": []
     }
    ],
@@ -5810,9 +5810,9 @@
     "sha256": "1d42c7837ddf1bacef356a296be5136f4f83e5fffb44efefe5170a5b972ce87c"
    },
    "Experiences/SuspendedPortalGalleryController.gd": {
-    "bytes": 45368,
-    "git_blob_sha1": "3f196c0804225f55579bc1763df153f7cd516de7",
-    "sha256": "80559b59c7ce974946fa30223ed0972693f9d0773a427190d135c35e1a366f5f"
+    "bytes": 48289,
+    "git_blob_sha1": "068bd82f74e1b5421c640f7a34630919eb04a813",
+    "sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8"
    },
    "FieldGrid3D.cs": {
     "bytes": 3239,
@@ -5890,9 +5890,9 @@
     "sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10"
    },
    "Transport/FilmController.gd": {
-    "bytes": 21147,
-    "git_blob_sha1": "d52385165896053eeeae3305d8ac18c2354403bd",
-    "sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289"
+    "bytes": 21708,
+    "git_blob_sha1": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+    "sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642"
    },
    "Transport/HermeticRoomDisplay.tscn": {
     "bytes": 3784,

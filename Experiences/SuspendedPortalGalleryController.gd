@@ -4,6 +4,10 @@ signal portal_transport_applied(source_portal: StringName, count: int)
 signal screenshot_captured(path: String, clean: bool, state_restored: bool)
 
 const SEMANTIC_SCENE_ID := "suspended-portal-gallery-v0"
+## World identity. canonical_procedural is the K3-qualified construction; authored_k3_unqualified loads editable
+## PackedScenes before protected nodes, so its ObjectDB identities differ from canonical evidence by design.
+const WORLD_IDENTITY_CANONICAL := "canonical_procedural"
+const WORLD_IDENTITY_AUTHORED := "authored_k3_unqualified"
 const PLAYER_SCENE := preload("res://Transport/TransportChamberPlayer.tscn")
 const PORTAL_SCRIPT := preload("res://Wormhole/WormholePortal.cs")
 const FIELD_SCRIPT := preload("res://FieldSource3D.cs")
@@ -58,6 +62,9 @@ var _labels_visible := true
 var _full_hud := false
 var _optics_hud: Control
 var _optics_cursor_open := false
+## PackedScene loads performed by world construction. Must be 0 on the canonical path (any load before the protected
+## player/camera/film nodes shifts later ObjectDB ids).
+var authored_scene_load_count := 0
 var _mouse_mode_before_optics: Input.MouseMode = Input.MOUSE_MODE_CAPTURED
 var _hud_visible := true
 var _capture_in_progress := false
@@ -71,7 +78,8 @@ var auto_reveal_count := 0
 
 
 func _ready() -> void:
-	set_meta("semantic_scene_id", SEMANTIC_SCENE_ID)
+	set_meta("semantic_scene_id", get_semantic_scene_id())
+	set_meta("world_identity", get_world_identity())
 	var world := Node3D.new()
 	world.name = "SuspendedPortalGalleryWorld"
 	if authored_world:
@@ -103,6 +111,9 @@ func _ready() -> void:
 	_arrival_field = world.get_node("ArrivalPortalField") as Node3D
 	_film_camera = world.get_node("GrinFilmCamera")
 	_film_controller = world.get_node("FilmController")
+	if authored_world:
+		# Formal acquisition cannot retain this identity in its evidence contract: refuse it.
+		_film_controller.set("formal_refusal_reason", WORLD_IDENTITY_AUTHORED)
 	_scene_hud_canvas = world.get_node("CanvasLayer") as CanvasLayer
 	_truth_panel = world.get_node("CanvasLayer/HUDRoot/TruthBoundary") as PanelContainer
 	_truth_label = _truth_panel.get_child(0) as Label
@@ -238,12 +249,20 @@ func get_arrival_portal() -> Node3D:
 	return _arrival_portal
 
 
+func get_world_identity() -> String:
+	return WORLD_IDENTITY_AUTHORED if authored_world else WORLD_IDENTITY_CANONICAL
+
+
+## Canonical keeps the historical id byte-for-byte; authored mode is a distinct semantic scene.
 func get_semantic_scene_id() -> String:
-	return SEMANTIC_SCENE_ID
+	return SEMANTIC_SCENE_ID + "+" + WORLD_IDENTITY_AUTHORED if authored_world else SEMANTIC_SCENE_ID
 
 
 func get_presentation_diagnostics() -> Dictionary:
 	return {
+		"world_identity": get_world_identity(),
+		"semantic_scene_id": get_semantic_scene_id(),
+		"formal_refusal_reason": String(_film_controller.get("formal_refusal_reason")) if _film_controller != null else "",
 		"truth_rect": _truth_panel.get_global_rect() if _truth_panel != null else Rect2(),
 		"instrument_rect": _instrument_card.get_global_rect() if _instrument_card != null else Rect2(),
 		"film_plate_rect": _film_plate.get_global_rect() if _film_plate != null else Rect2(),
@@ -312,10 +331,10 @@ func _apply_hud_layout() -> void:
 	_truth_panel.custom_minimum_size = Vector2.ZERO
 	_truth_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if _full_hud:
-		_truth_panel.size = Vector2(400.0, 285.0)
+		_truth_panel.size = Vector2(400.0, 303.0 if authored_world else 285.0)
 		_truth_label.add_theme_font_size_override("font_size", 13)
 	else:
-		_truth_panel.size = Vector2(350.0, 116.0)
+		_truth_panel.size = Vector2(350.0, 132.0 if authored_world else 116.0)
 		_truth_label.add_theme_font_size_override("font_size", 14)
 	if _instrument_card != null:
 		_instrument_card.position = Vector2(430.0, 12.0) if _full_hud else Vector2(386.0, 12.0)
@@ -341,7 +360,7 @@ func _update_presentation_hud() -> void:
 	var row_cursor := int(_film_camera.get("FilmRowCursor"))
 	var live_row_status := "LIVE row %d" % row_cursor if film_mode == "LIVE" else "row inactive"
 	if _full_hud:
-		_truth_label.text = "THE OPTICAL FUNHOUSE / INSTRUMENT\nP Profile | G Film | Q Formal/View | N LIVE Shading | F Field\nWASD Move | Look | Sprint | V Walk/Fly | T Cursor\n[ / ] Opacity | Shift+Q Previous | Ctrl+Q Reacquire\nH Explore | R Rings | L Labels | Esc Workbench\nF10 Capture | Shift+F10 Beauty\nDisabled: O Optical-only | E reserved\nF1/F2 renderer debug | F6-F9 legacy macros\n\nField: %s\nRings: %s · Labels: %s\nG cadence: %s · Portal remaps: %d\n\nGodot presentation != transport evidence\nGeometry + contacts + normals authoritative\nRaster materials: presentation only\nN Material (CPU): authored colour at LIVE hit" % [
+		_truth_label.text = _identity_banner() + "THE OPTICAL FUNHOUSE / INSTRUMENT\nP Profile | G Film | Q Formal/View | N LIVE Shading | F Field\nWASD Move | Look | Sprint | V Walk/Fly | T Cursor\n[ / ] Opacity | Shift+Q Previous | Ctrl+Q Reacquire\nH Explore | R Rings | L Labels | Esc Workbench\nF10 Capture | Shift+F10 Beauty\nDisabled: O Optical-only | E reserved\nF1/F2 renderer debug | F6-F9 legacy macros\n\nField: %s\nRings: %s · Labels: %s\nG cadence: %s · Portal remaps: %d\n\nGodot presentation != transport evidence\nGeometry + contacts + normals authoritative\nRaster materials: presentation only\nN Material (CPU): authored colour at LIVE hit" % [
 			_field_structure_truth_text(field_mode),
 			"ON" if _rings_visible else "OFF",
 			"ON" if _labels_visible else "OFF",
@@ -349,7 +368,7 @@ func _update_presentation_hud() -> void:
 			transport_application_count,
 		]
 	else:
-		_truth_label.text = "EXPLORE · V MOVE · F FIELD · H INSTRUMENT\nR %s · L %s · %s · remaps %d\ngeom/hits/normals evidence · raster != transport" % [
+		_truth_label.text = _identity_banner() + "EXPLORE · V MOVE · F FIELD · H INSTRUMENT\nR %s · L %s · %s · remaps %d\ngeom/hits/normals evidence · raster != transport" % [
 			"ON" if _rings_visible else "OFF",
 			"ON" if _labels_visible else "OFF",
 			live_row_status,
@@ -358,7 +377,14 @@ func _update_presentation_hud() -> void:
 		# PanelContainer initially sees the verbose label installed during scene
 		# construction. Reassert the compact bounds after replacing that text so
 		# the obsolete child minimum cannot keep the old footprint alive.
-		_truth_panel.size = Vector2(350.0, 116.0)
+		_truth_panel.size = Vector2(350.0, 132.0 if authored_world else 116.0)
+
+
+## Conspicuous only in authored mode; canonical text is unchanged.
+func _identity_banner() -> String:
+	if not authored_world:
+		return ""
+	return "AUTHORED WORLD · K3 UNQUALIFIED · FORMAL REFUSED\n"
 
 
 # FIELDVIZ-R0: the camera owns the three-state F mode; this text mirrors it truthfully.
@@ -422,7 +448,7 @@ func _capture_current_viewport(clean: bool) -> void:
 		_apply_hud_layout()
 	var timestamp := Time.get_datetime_string_from_system(false, true).replace(":", "-")
 	var mode_name := "beauty" if clean else ("full" if _full_hud else "minimal")
-	var base_name := "%s_%s_%dx%d" % [timestamp, mode_name, image.get_width(), image.get_height()]
+	var base_name := capture_base_name(timestamp, mode_name, image.get_width(), image.get_height())
 	var output_dir := ProjectSettings.globalize_path(SCREENSHOT_OUTPUT_ROOT)
 	DirAccess.make_dir_recursive_absolute(output_dir)
 	var output_path := unique_capture_path(output_dir, base_name)
@@ -444,10 +470,11 @@ func _capture_current_viewport(clean: bool) -> void:
 	)
 	if save_error == OK:
 		last_capture_path = output_path
-		print("[SuspendedPortalCapture] saved=%s clean=%d hudRestored=%d sha256=%s" % [
+		print("[SuspendedPortalCapture] saved=%s clean=%d hudRestored=%d world_identity=%s sha256=%s" % [
 			output_path,
 			1 if clean else 0,
 			1 if last_capture_state_restored else 0,
+			get_world_identity(),
 			FileAccess.get_sha256(output_path),
 		])
 	else:
@@ -456,6 +483,13 @@ func _capture_current_viewport(clean: bool) -> void:
 	screenshot_captured.emit(last_capture_path, clean, last_capture_state_restored)
 	if _pending_reveal:
 		_apply_reveal()
+
+
+## Canonical names are unchanged; authored-world captures carry the identity token so they cannot be mistaken for canonical evidence.
+func capture_base_name(timestamp: String, mode_name: String, width: int, height: int) -> String:
+	if authored_world:
+		return "%s_%s_%s_%dx%d" % [timestamp, WORLD_IDENTITY_AUTHORED, mode_name, width, height]
+	return "%s_%s_%dx%d" % [timestamp, mode_name, width, height]
 
 
 ## Capture names have one-second resolution. A second capture of the same mode within that second keeps the
@@ -568,7 +602,30 @@ func _build_portals_fields_and_boundaries(world: Node3D) -> void:
 	var arrival_boundary := _make_boundary("ArrivalPortalBoundary", ARRIVAL_CENTER, NodePath("../SuspendedPortalBoundary"))
 	world.add_child(source_boundary)
 	world.add_child(arrival_boundary)
-	_add_authored_scene(world, "DecorativeFieldRings", &"DecorativeFieldRings")
+	# Canonical path: the exact historical procedural rings (K3). Loading any PackedScene here,
+	# before the player/camera/renderer/film exist, shifts every later ObjectDB id.
+	_add_radial_field_rings(world)
+
+
+func _add_radial_field_rings(world: Node3D) -> void:
+	var rings := Node3D.new()
+	rings.name = "DecorativeFieldRings"
+	rings.position = PORTAL_CENTER
+	rings.add_to_group("presentation_only")
+	var material := _emissive(Color("35d8ff"), 2.5)
+	for index in 3:
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "FieldRing%02d" % index
+		var torus := TorusMesh.new()
+		torus.inner_radius = 1.30 + index * 0.25
+		torus.outer_radius = 1.34 + index * 0.25
+		torus.rings = 64
+		torus.ring_segments = 10
+		torus.material = material
+		mesh_instance.mesh = torus
+		mesh_instance.rotation = Vector3(PI / 2.0, index * 0.35, index * 0.18)
+		rings.add_child(mesh_instance)
+	world.add_child(rings)
 
 
 func _build_diagnostic_zoo(world: Node3D) -> void:
@@ -681,6 +738,7 @@ func _build_portals_fields_and_boundaries_authored(world: Node3D) -> void:
 func _add_authored_scene(world: Node3D, scene_name: String, root_name: StringName) -> Node3D:
 	var path := AUTHORING_ROOT + scene_name + ".tscn"
 	var resource := ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_REUSE)
+	authored_scene_load_count += 1
 	var root := resource.instantiate() as Node3D if resource is PackedScene else null
 	var refusal_reason := ""
 	if root == null:

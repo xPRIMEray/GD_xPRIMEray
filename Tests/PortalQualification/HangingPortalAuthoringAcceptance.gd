@@ -18,8 +18,10 @@ const AUTHORED := {
 	"DestinationChamber": "DestinationChamber",
 	"PortalSystem": "PortalSystem",
 }
-## Authored in both modes: loaded after every protected node, so it cannot move an instance id.
-const ALWAYS_AUTHORED := {"DecorativeFieldRings": "DecorativeFieldRings"}
+## The rings are authored only in authored mode. On the canonical path they are the historical procedural
+## construction: loading their PackedScene before the player/camera/renderer/film exist shifts every later
+## ObjectDB id (M3 qualification finding), so a PackedScene load there is an identity change.
+const AUTHORED_ONLY_RINGS := {"DecorativeFieldRings": "DecorativeFieldRings"}
 const RESOURCE_SCENES := ["GalleryLighting", "DiagnosticChamber", "DestinationChamber", "PortalSystem", "PortalBoundaries", "DecorativeFieldRings"]
 ## Default mode (authored_world=false) is the identity-qualified path; --authored runs the editable authored world.
 var authored_mode := false
@@ -89,9 +91,10 @@ func _check_resource_paths() -> void:
 
 
 func _check_loading(gallery: Node, world: Node) -> void:
-	_assert(str(gallery.call("get_semantic_scene_id")) == "suspended-portal-gallery-v0", "semantic scene id")
-	var expected := ALWAYS_AUTHORED.duplicate()
+	_check_identity_marking(gallery)
+	var expected := {}
 	if authored_mode:
+		expected.merge(AUTHORED_ONLY_RINGS)
 		expected.merge(AUTHORED)
 	for scene_name in expected:
 		var root_name: String = expected[scene_name]
@@ -101,6 +104,10 @@ func _check_loading(gallery: Node, world: Node) -> void:
 			_assert(root.get_parent() == world, "authored root not a direct child of the world: " + root_name)
 			_assert(root.scene_file_path == AUTHORING_ROOT + scene_name + ".tscn", "%s is not instanced from its authored scene (%s)" % [root_name, root.scene_file_path])
 	if not authored_mode:
+		_assert(int(gallery.get("authored_scene_load_count")) == 0, "canonical path loaded %d PackedScenes during construction (identity shift)" % int(gallery.get("authored_scene_load_count")))
+		var canonical_rings := world.get_node_or_null("DecorativeFieldRings")
+		_assert(canonical_rings != null and canonical_rings.scene_file_path.is_empty(), "canonical rings must be the procedural construction")
+		_assert(canonical_rings != null and canonical_rings.get_child_count() == 3 and canonical_rings.position.is_equal_approx(Vector3(0.0, 2.5, -1.0)), "canonical rings shape")
 		for scene_name in AUTHORED:
 			var proc_root := world.get_node_or_null(String(AUTHORED[scene_name]))
 			if proc_root != null:
@@ -118,6 +125,37 @@ func _check_loading(gallery: Node, world: Node) -> void:
 	_assert(world.get_node_or_null("PortalBoundaries") == null, "authoring holder PortalBoundaries must not survive in the tree")
 	for boundary_name in HOISTED_BOUNDARIES:
 		_assert(world.get_node_or_null(boundary_name) != null, "boundary not at the world level: " + boundary_name)
+
+
+## Canonical vs authored identity must be explicit in the scene id, diagnostics, HUD, capture names and Formal gate.
+func _check_identity_marking(gallery: Node) -> void:
+	var identity := String(gallery.call("get_world_identity"))
+	var diagnostics: Dictionary = gallery.call("get_presentation_diagnostics")
+	var film_controller := gallery.get_node("SuspendedPortalGalleryWorld/FilmController")
+	var base_name := String(gallery.call("capture_base_name", "T", "full", 10, 20))
+	var truth := String(diagnostics["truth_text"])
+	if authored_mode:
+		_assert(identity == "authored_k3_unqualified", "authored identity label")
+		_assert(String(gallery.call("get_semantic_scene_id")) == "suspended-portal-gallery-v0+authored_k3_unqualified", "authored semantic scene id")
+		_assert(String(gallery.get_meta("world_identity")) == identity, "world_identity meta")
+		_assert(String(diagnostics["world_identity"]) == identity and String(diagnostics["semantic_scene_id"]) == String(gallery.call("get_semantic_scene_id")), "diagnostics carry identity")
+		_assert(truth.contains("AUTHORED WORLD") and truth.contains("K3 UNQUALIFIED") and truth.contains("FORMAL REFUSED"), "HUD truth text names the authored identity")
+		_assert(base_name == "T_authored_k3_unqualified_full_10x20", "capture name carries identity: " + base_name)
+		_assert(String(diagnostics["formal_refusal_reason"]) == identity, "formal refusal reason recorded")
+		# Formal is refused by every entry point; LIVE/OFF stay available.
+		_assert(not bool(film_controller.call("EnterFormalSnapshotFromInput")), "authored Formal refused")
+		_assert(String(film_controller.call("GetModeName")) == "OFF", "authored Formal refusal left mode OFF")
+		_assert(String(film_controller.call("GetLastInputDisposition")) == "formal_refused_authored_k3_unqualified", "authored Formal refusal disposition")
+		film_controller.call("set_mode", 1)
+		_assert(String(film_controller.call("GetModeName")) == "OFF", "set_mode(SNAPSHOT) refused in authored mode")
+		_assert(not bool(gallery.get_node("SuspendedPortalGalleryWorld/GrinFilmCamera").get("CathedralSnapshotLifecycleActive")), "authored Formal never started a lifecycle")
+	else:
+		_assert(identity == "canonical_procedural", "canonical identity label")
+		_assert(String(gallery.call("get_semantic_scene_id")) == "suspended-portal-gallery-v0", "canonical semantic scene id unchanged")
+		_assert(String(diagnostics["world_identity"]) == identity, "diagnostics carry identity")
+		_assert(not truth.contains("AUTHORED"), "canonical HUD text unchanged")
+		_assert(base_name == "T_full_10x20", "canonical capture name unchanged: " + base_name)
+		_assert(String(diagnostics["formal_refusal_reason"]).is_empty(), "canonical Formal is not refused")
 
 
 func _check_groups(world: Node) -> void:
