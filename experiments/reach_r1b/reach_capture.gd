@@ -11,7 +11,8 @@ extends SceneTree
 ## Usage (after "--"):
 ##   --out=<abs dir> --label=<name> [--steps=N] [--step-length=F] [--min-step=F] [--max-step=F]
 ##   [--max-distance=F] [--auto-range=true|false] [--field=on|off] [--recorder=true|false]
-##   [--budget-frames=N] [--settle-frames=N] [--commit=<sha>] [--source-state=clean|dirty] [--diff-sha=<sha>]
+##   [--budget-frames=N] [--settle-frames=N] [--commit=<sha>] [--source-state=clean|dirty]
+##   [--diff-sha=<empty-or-sha>] --source-fingerprint=<sha> --dll-sha=<sha>
 ## Prints exactly one "REACH_CAPTURE PASS ..." or "REACH_CAPTURE FAIL ..." line.
 
 const SCENE_PATH := "res://test-grin-basic-visual.tscn"
@@ -70,13 +71,14 @@ func _field_settings(field: Node) -> Dictionary:
 	d["global_position"] = [field.global_position.x, field.global_position.y, field.global_position.z]
 	return d
 
-func _write_json(path: String, data) -> void:
+func _write_json(path: String, data) -> bool:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		_fail("json_open_failed:%s" % path)
-		return
+		return false
 	f.store_string(JSON.stringify(data, "  ", true))
 	f.close()
+	return true
 
 func _initialize() -> void:
 	_parse()
@@ -94,14 +96,37 @@ func _initialize() -> void:
 	var commit := str(opts.get("commit", "unknown"))
 	var source_state := str(opts.get("source-state", "unknown"))
 	var diff_sha := str(opts.get("diff-sha", ""))
+	var source_fingerprint := str(opts.get("source-fingerprint", ""))
+	var source_fingerprint_algorithm := str(opts.get("source-fingerprint-algorithm", ""))
+	var authored_diff_algorithm := str(opts.get("authored-diff-algorithm", ""))
+	var dll_sha := str(opts.get("dll-sha", ""))
+	var dll_validation := str(opts.get("dll-validation", ""))
 	if not commit.is_valid_hex_number(false) or commit.length() != 40:
 		_fail("invalid_commit_identity")
 		return
 	if source_state not in ["clean", "dirty"]:
 		_fail("invalid_source_state")
 		return
-	if not diff_sha.is_valid_hex_number(false) or diff_sha.length() != 64:
+	if source_state == "clean" and diff_sha != "":
+		_fail("clean_source_has_authored_diff")
+		return
+	if source_state == "dirty" and (not diff_sha.is_valid_hex_number(false) or diff_sha.length() != 64):
+		_fail("dirty_source_lacks_authored_diff")
+		return
+	if not source_fingerprint.is_valid_hex_number(false) or source_fingerprint.length() != 64:
 		_fail("invalid_source_fingerprint")
+		return
+	if source_fingerprint_algorithm != "reach-r1b-source-state-v2":
+		_fail("invalid_source_fingerprint_algorithm")
+		return
+	if authored_diff_algorithm != "reach-r1b-authored-diff-v1":
+		_fail("invalid_authored_diff_algorithm")
+		return
+	if not dll_sha.is_valid_hex_number(false) or dll_sha.length() != 64:
+		_fail("invalid_dll_sha256")
+		return
+	if dll_validation not in ["expected_sha256", "tracked_inputs_not_newer"]:
+		_fail("invalid_dll_validation")
 		return
 
 	var scene: Node = load(SCENE_PATH).instantiate()
@@ -186,6 +211,10 @@ func _initialize() -> void:
 		"label": label, "scene_path": SCENE_PATH, "semantic_scene_id": SCENE_ID,
 		"campaign": "reach_r1b",
 		"engine_commit": commit, "source_tree_state": source_state, "authored_diff_sha256": diff_sha,
+		"source_fingerprint_sha256": source_fingerprint,
+		"source_fingerprint_algorithm": source_fingerprint_algorithm,
+		"authored_diff_algorithm": authored_diff_algorithm,
+		"dll_sha256": dll_sha, "dll_validation": dll_validation,
 		"godot_version": Engine.get_version_info(), "cmdline_user_args": OS.get_cmdline_user_args(),
 		"authored": authored, "requested": requested, "selected_before_formal": selected,
 		"effective_after_formal": effective,
@@ -218,7 +247,8 @@ func _initialize() -> void:
 		"target_codes": code_names,
 	}
 	if state != "complete" or processed != total or total <= 0:
-		_write_json(out.path_join("meta.json"), meta)
+		if not _write_json(out.path_join("meta.json"), meta):
+			return
 		_fail("formal_not_complete state=%s reason=%s processed=%d total=%d" % [state, reason, processed, total])
 		return
 
@@ -285,7 +315,8 @@ func _initialize() -> void:
 		return
 	f.store_buffer(hitpos.to_byte_array()); f.close()
 	meta["unknown_collider_ids"] = unknown_ids.keys()
-	_write_json(out.path_join("meta.json"), meta)
+	if not _write_json(out.path_join("meta.json"), meta):
+		return
 	if r1 != "" or (recorder and r2 != "ok"):
 		_fail("bundle_failed portable=%s disposition=%s" % [r1, r2])
 		return

@@ -19,9 +19,20 @@ def main() -> int:
     try:
         reference = analyze_cap(root / "reference" / "cap")
         extended = analyze_cap(root / "extended" / "cap")
-        if (reference["commit"], reference["source_fingerprint_sha256"], reference["film_size"]) != \
-                (extended["commit"], extended["source_fingerprint_sha256"], extended["film_size"]):
-            raise ValueError("rungs do not share commit, source fingerprint, and film dimensions")
+        if reference["label"] != "reference" or extended["label"] != "extended":
+            raise ValueError("rung directory/metadata label mismatch")
+        if reference["steps"] != 350 or extended["steps"] != 700:
+            raise ValueError("rung step ordering mismatch")
+        if len(reference["query_dataset_sha256"]) != 64 or len(extended["query_dataset_sha256"]) != 64:
+            raise ValueError("rung query dataset identity unavailable")
+        left_identity = (reference["commit"], reference["source_fingerprint_sha256"],
+                         reference["dll_sha256"], reference["scene_path"],
+                         reference["film_size"])
+        right_identity = (extended["commit"], extended["source_fingerprint_sha256"],
+                          extended["dll_sha256"], extended["scene_path"],
+                          extended["film_size"])
+        if left_identity != right_identity:
+            raise ValueError("rungs do not share source, DLL, scene, and film identity")
         result = {
             "authority": "diagnostic-only",
             "reference": reference,

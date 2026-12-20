@@ -18,11 +18,11 @@ OUTCOME_NAMES = {
 }
 
 
-def read_u32_array(path: Path, count: int) -> tuple[int, ...]:
+def read_i32_array(path: Path, count: int) -> tuple[int, ...]:
     data = path.read_bytes()
     if len(data) != count * 4:
         raise ValueError(f"{path}: byte length {len(data)} != {count * 4}")
-    return tuple(v[0] for v in struct.iter_unpack("<I", data))
+    return tuple(v[0] for v in struct.iter_unpack("<i", data))
 
 
 def analyze_cap(cap_dir: Path) -> dict:
@@ -31,7 +31,7 @@ def analyze_cap(cap_dir: Path) -> dict:
     pixels = width * height
     target = (cap_dir / "film_hit_target.bin").read_bytes()
     outcomes = (cap_dir / "portable" / "outcomes.bin").read_bytes()
-    contacts = read_u32_array(cap_dir / "portable" / "contact_counts.bin", pixels)
+    contacts = read_i32_array(cap_dir / "portable" / "contact_counts.bin", pixels)
     formal = meta["formal"]
 
     dot_contact = sum(target[i] in DOT_CODES and contacts[i] > 0 for i in range(pixels))
@@ -49,7 +49,9 @@ def analyze_cap(cap_dir: Path) -> dict:
         "film_size": [width, height],
         "commit": meta["engine_commit"],
         "source_state": meta["source_tree_state"],
-        "source_fingerprint_sha256": meta["authored_diff_sha256"],
+        "source_fingerprint_sha256": meta["source_fingerprint_sha256"],
+        "dll_sha256": meta["dll_sha256"],
+        "scene_path": meta["scene_path"],
         "steps": meta["effective_after_formal"]["rbr"]["StepsPerRay"],
         "step_length": meta["effective_after_formal"]["rbr"]["StepLength"],
         "formal_state": formal["state"],
@@ -122,9 +124,19 @@ def main() -> int:
     }
     try:
         results = {label: analyze_cap(path) for label, path in paths.items()}
-        identities = {(v["commit"], v["source_fingerprint_sha256"], tuple(v["film_size"])) for v in results.values()}
+        expected_steps = {"reference": 350, "intermediate": 525, "extended": 700}
+        for label, result in results.items():
+            if result["label"] != label:
+                raise ValueError(f"rung label mismatch: directory={label} metadata={result['label']}")
+            if result["steps"] != expected_steps[label]:
+                raise ValueError(f"rung step ordering mismatch: {label}={result['steps']}")
+            if len(result["query_dataset_sha256"]) != 64:
+                raise ValueError(f"rung query dataset identity unavailable: {label}")
+        identities = {(v["commit"], v["source_fingerprint_sha256"], v["dll_sha256"],
+                       v["scene_path"], tuple(v["film_size"]))
+                      for v in results.values()}
         if len(identities) != 1:
-            raise ValueError("rungs do not share commit, source fingerprint, and film dimensions")
+            raise ValueError("rungs do not share source, DLL, scene, and film identity")
         results["transitions_reference_to_intermediate"] = transitions(results["reference"], results["intermediate"])
         results["transitions_intermediate_to_extended"] = transitions(results["intermediate"], results["extended"])
         results["transitions_reference_to_extended"] = transitions(results["reference"], results["extended"])

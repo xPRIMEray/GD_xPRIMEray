@@ -24,9 +24,9 @@ native_path() {
   fi
 }
 if command -v git.exe >/dev/null 2>&1; then
-  GIT=(git.exe -C "$(native_path "$W")" --no-optional-locks)
+  GIT=(git.exe -c core.autocrlf=false -c core.eol=lf -C "$(native_path "$W")" --no-optional-locks)
 else
-  GIT=(git -C "$W" --no-optional-locks)
+  GIT=(git -c core.autocrlf=false -c core.eol=lf -C "$W" --no-optional-locks)
 fi
 
 OUT="$W/$ROOT/$RID"
@@ -37,23 +37,57 @@ DLL="$W/.godot/mono/temp/bin/Debug/Physical Light and Camera Units.dll"
   echo "STOP: qualified game build is unavailable"; exit 3;
 }
 
-# Measure source state before creating output. Never accept a caller's claim of
-# cleanliness. The digest covers status plus tracked diff and is diagnostic
-# provenance; it does not promote a dirty run to scientific authority.
-COMMIT="$("${GIT[@]}" rev-parse HEAD)"
-STATUS="$("${GIT[@]}" status --porcelain=v1 -uall)"
-SOURCE_STATE=clean
-[[ -z "$STATUS" ]] || SOURCE_STATE=dirty
-UNTRACKED_HASHES="$(while IFS= read -r -d '' rel; do
-  printf '%s  %s\n' "$(sha256sum "$W/$rel" | cut -c1-64)" "$rel"
-done < <("${GIT[@]}" ls-files --others --exclude-standard -z) | sort)"
-SOURCE_FINGERPRINT="$({
-  printf '%s\n' "$COMMIT" "$STATUS" "$UNTRACKED_HASHES"
-  "${GIT[@]}" diff --binary HEAD --
-} | sha256sum | cut -c1-64)"
+SOURCE_FINGERPRINT_ALGORITHM=reach-r1b-source-state-v2
+AUTHORED_DIFF_ALGORITHM=reach-r1b-authored-diff-v1
+SOURCE_PATHS=(-- . ":(exclude)$ROOT/$RID")
+
+# Exact v2 serialization: algorithm id, commit, porcelain status, sorted
+# untracked path+byte hashes and Git binary diff, each section NUL-delimited.
+# Only this run's generated output path is excluded. UID sidecars remain source
+# state and therefore make the tree dirty, per repository policy.
+measure_source() {
+  COMMIT="$("${GIT[@]}" rev-parse HEAD)"
+  STATUS="$("${GIT[@]}" status --porcelain=v1 -uall "${SOURCE_PATHS[@]}")"
+  SOURCE_STATE=clean
+  [[ -z "$STATUS" ]] || SOURCE_STATE=dirty
+  UNTRACKED_HASHES="$(while IFS= read -r -d '' rel; do
+    printf '%s  %s\n' "$(sha256sum "$W/$rel" | cut -c1-64)" "$rel"
+  done < <("${GIT[@]}" ls-files --others --exclude-standard -z "${SOURCE_PATHS[@]}") | sort)"
+  SOURCE_FINGERPRINT="$({
+    printf '%s\0%s\0%s\0%s\0' "$SOURCE_FINGERPRINT_ALGORITHM" "$COMMIT" "$STATUS" "$UNTRACKED_HASHES"
+    "${GIT[@]}" diff --binary HEAD "${SOURCE_PATHS[@]}"
+  } | sha256sum | cut -c1-64)"
+  AUTHORED_DIFF_SHA=""
+  if [[ "$SOURCE_STATE" != clean ]]; then
+    AUTHORED_DIFF_SHA="$({
+      printf '%s\0%s\0%s\0' "$AUTHORED_DIFF_ALGORITHM" "$STATUS" "$UNTRACKED_HASHES"
+      "${GIT[@]}" diff --binary HEAD "${SOURCE_PATHS[@]}"
+    } | sha256sum | cut -c1-64)"
+  fi
+}
+
+measure_source
+INITIAL_COMMIT="$COMMIT"
+INITIAL_SOURCE_STATE="$SOURCE_STATE"
+INITIAL_SOURCE_FINGERPRINT="$SOURCE_FINGERPRINT"
+INITIAL_AUTHORED_DIFF_SHA="$AUTHORED_DIFF_SHA"
 DLL_SHA="$(sha256sum "$DLL" | cut -c1-64)"
 
-if tasklist //FI "IMAGENAME eq Godot_v4.5.1-stable_mono_win64_console.exe" 2>/dev/null | grep -qi godot; then
+if [[ -n "${XPRIME_EXPECTED_DLL_SHA256:-}" ]]; then
+  [[ "$XPRIME_EXPECTED_DLL_SHA256" =~ ^[0-9a-f]{64}$ && "$DLL_SHA" == "$XPRIME_EXPECTED_DLL_SHA256" ]] || {
+    echo "STOP: DLL does not match XPRIME_EXPECTED_DLL_SHA256"; exit 4;
+  }
+  DLL_VALIDATION=expected_sha256
+else
+  while IFS= read -r -d '' rel; do
+    [[ ! "$W/$rel" -nt "$DLL" ]] || { echo "STOP: stale DLL; tracked build input is newer: $rel"; exit 4; }
+  done < <("${GIT[@]}" ls-files -z -- '*.cs' '*.csproj' '*.props' '*.targets' 'global.json' 'NuGet.config' 'Directory.*' 'packages.lock.json')
+  DLL_VALIDATION=tracked_inputs_not_newer
+fi
+
+if powershell.exe -NoProfile -Command \
+    '$p = Get-CimInstance Win32_Process | Where-Object { $_.Name -like "Godot*" -and $_.CommandLine -notmatch "--editor" }; if ($p) { exit 0 } else { exit 1 }' \
+    >/dev/null 2>&1; then
   echo "STOP: another Godot process is running"; exit 6
 fi
 
@@ -62,6 +96,9 @@ printf '%s\n' "$DLL_SHA" > "$OUT/dll_sha256.txt"
 printf '%s\n' "$COMMIT" > "$OUT/commit.txt"
 printf '%s\n' "$SOURCE_STATE" > "$OUT/source_state.txt"
 printf '%s\n' "$SOURCE_FINGERPRINT" > "$OUT/source_fingerprint_sha256.txt"
+printf '%s\n' "$SOURCE_FINGERPRINT_ALGORITHM" > "$OUT/source_fingerprint_algorithm.txt"
+printf '%s\n' "$AUTHORED_DIFF_SHA" > "$OUT/authored_diff_sha256.txt"
+printf '%s\n' "$AUTHORED_DIFF_ALGORITHM" > "$OUT/authored_diff_algorithm.txt"
 printf '%s\n' "$STATUS" > "$OUT/source_status_porcelain.txt"
 printf '%s\n' "$UNTRACKED_HASHES" > "$OUT/untracked_sha256.txt"
 printf '' > "$OUT/.gdignore"
@@ -77,7 +114,23 @@ policy_args() {
 }
 
 IFS=',' read -r -a RUNGS <<< "$RUNG_CSV"
+declare -A SEEN=()
+LAST_RANK=-1
 for P in "${RUNGS[@]}"; do
+  [[ -z "${SEEN[$P]:-}" ]] || { echo "STOP: duplicate rung $P"; exit 2; }
+  SEEN[$P]=1
+  case "$P" in smoke) RANK=0;; reference) RANK=350;; intermediate) RANK=525;; extended) RANK=700;; *) echo "STOP: unsupported rung $P"; exit 2;; esac
+  [[ ${#RUNGS[@]} -eq 1 || "$P" != smoke ]] || { echo "STOP: smoke cannot be mixed with measurement rungs"; exit 2; }
+  [[ $RANK -gt $LAST_RANK ]] || { echo "STOP: rungs must be strictly ordered by step budget"; exit 2; }
+  LAST_RANK=$RANK
+done
+for P in "${RUNGS[@]}"; do
+  measure_source
+  [[ "$COMMIT" == "$INITIAL_COMMIT" && "$SOURCE_STATE" == "$INITIAL_SOURCE_STATE" &&
+     "$SOURCE_FINGERPRINT" == "$INITIAL_SOURCE_FINGERPRINT" && "$AUTHORED_DIFF_SHA" == "$INITIAL_AUTHORED_DIFF_SHA" ]] || {
+    echo "STOP: source state changed before rung $P"; exit 8;
+  }
+  [[ "$(sha256sum "$DLL" | cut -c1-64)" == "$DLL_SHA" ]] || { echo "STOP: DLL changed before rung $P"; exit 8; }
   A="$(policy_args "$P")"
   FINAL="$OUT/$P"
   STAGE="$OUT/.${P}.staging"
@@ -90,7 +143,10 @@ for P in "${RUNGS[@]}"; do
       --script res://experiments/reach_r1b/reach_capture.gd -- \
       "--out=$(native_path "$STAGE/cap")" "--label=$P" $A \
       --live=off --render-step-max-ms=600000 --recorder=true \
-      "--commit=$COMMIT" "--source-state=$SOURCE_STATE" "--diff-sha=$SOURCE_FINGERPRINT" \
+      "--commit=$COMMIT" "--source-state=$SOURCE_STATE" "--diff-sha=$AUTHORED_DIFF_SHA" \
+      "--source-fingerprint=$SOURCE_FINGERPRINT" "--source-fingerprint-algorithm=$SOURCE_FINGERPRINT_ALGORITHM" \
+      "--authored-diff-algorithm=$AUTHORED_DIFF_ALGORITHM" \
+      "--dll-sha=$DLL_SHA" "--dll-validation=$DLL_VALIDATION" \
       > run.out 2> run.err )
   RC=$?
   set -e
@@ -99,17 +155,37 @@ for P in "${RUNGS[@]}"; do
     echo "STOP: $P capture failed rc=$RC; retained $STAGE"; exit "$RC"
   fi
 
+  measure_source
+  [[ "$COMMIT" == "$INITIAL_COMMIT" && "$SOURCE_STATE" == "$INITIAL_SOURCE_STATE" &&
+     "$SOURCE_FINGERPRINT" == "$INITIAL_SOURCE_FINGERPRINT" && "$AUTHORED_DIFF_SHA" == "$INITIAL_AUTHORED_DIFF_SHA" ]] || {
+    echo "STOP: source state changed during rung $P; retained $STAGE"; exit 8;
+  }
+  [[ "$(sha256sum "$DLL" | cut -c1-64)" == "$DLL_SHA" ]] || { echo "STOP: DLL changed during rung $P; retained $STAGE"; exit 8; }
+
   for required in cap/meta.json cap/film.png cap/film_hit_target.bin cap/film_hit_position_f32x3.bin; do
     [[ -s "$STAGE/$required" ]] || { echo "STOP: $P missing $required; retained $STAGE"; exit 7; }
   done
   "$PYTHON" -I "$(native_path "$SCRIPT_DIR/verify_capture.py")" "$(native_path "$STAGE/cap")" \
     --expected-commit "$COMMIT" --expected-label "$P" \
-    --expected-source-fingerprint "$SOURCE_FINGERPRINT"
-  printf '{"authority":"diagnostic-only","label":"%s","commit":"%s","source_state":"%s","source_fingerprint_sha256":"%s"}\n' \
-    "$P" "$COMMIT" "$SOURCE_STATE" "$SOURCE_FINGERPRINT" > "$STAGE/COMPLETE.json"
+    --expected-source-fingerprint "$SOURCE_FINGERPRINT" --expected-dll-sha256 "$DLL_SHA" \
+    --expected-source-state "$SOURCE_STATE"
+  printf '{"authority":"diagnostic-only","label":"%s","commit":"%s","source_state":"%s","source_fingerprint_sha256":"%s","source_fingerprint_algorithm":"%s","authored_diff_sha256":"%s","authored_diff_algorithm":"%s","dll_sha256":"%s","dll_validation":"%s"}\n' \
+    "$P" "$COMMIT" "$SOURCE_STATE" "$SOURCE_FINGERPRINT" "$SOURCE_FINGERPRINT_ALGORITHM" "$AUTHORED_DIFF_SHA" "$AUTHORED_DIFF_ALGORITHM" "$DLL_SHA" "$DLL_VALIDATION" > "$STAGE/COMPLETE.json"
   ( cd "$STAGE" && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt )
   mv "$STAGE" "$FINAL"
+  ( cd "$FINAL" && sha256sum -c SHA256SUMS.txt )
+  "$PYTHON" -I "$(native_path "$SCRIPT_DIR/verify_capture.py")" "$(native_path "$FINAL/cap")" \
+    --expected-commit "$COMMIT" --expected-label "$P" \
+    --expected-source-fingerprint "$SOURCE_FINGERPRINT" --expected-dll-sha256 "$DLL_SHA" \
+    --expected-source-state "$SOURCE_STATE"
+  measure_source
+  [[ "$COMMIT" == "$INITIAL_COMMIT" && "$SOURCE_STATE" == "$INITIAL_SOURCE_STATE" &&
+     "$SOURCE_FINGERPRINT" == "$INITIAL_SOURCE_FINGERPRINT" && "$AUTHORED_DIFF_SHA" == "$INITIAL_AUTHORED_DIFF_SHA" ]] || {
+    echo "STOP: source state changed after publishing rung $P"; exit 8;
+  }
+  [[ "$(sha256sum "$DLL" | cut -c1-64)" == "$DLL_SHA" ]] || { echo "STOP: DLL changed after publishing rung $P"; exit 8; }
 done
 
 ( cd "$OUT" && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt )
+( cd "$OUT" && sha256sum -c SHA256SUMS.txt )
 echo "REACH_R1B_DIAGNOSTIC PASS run=$RID rungs=$RUNG_CSV source_state=$SOURCE_STATE fingerprint=$SOURCE_FINGERPRINT"
