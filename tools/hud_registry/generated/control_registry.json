@@ -2512,7 +2512,7 @@
       "code": "KEY_F10",
       "kind": "key"
      },
-     "line": 239,
+     "line": 240,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2524,8 +2524,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
+     "script_git_blob": "8b254958693efd8433cef59bdde46b17813eb628",
+     "script_sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4",
      "state_conditions": []
     }
    ],
@@ -2593,7 +2593,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 213,
+     "line": 214,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2605,8 +2605,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
+     "script_git_blob": "8b254958693efd8433cef59bdde46b17813eb628",
+     "script_sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2630,7 +2630,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 213,
+     "line": 214,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2642,8 +2642,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
+     "script_git_blob": "8b254958693efd8433cef59bdde46b17813eb628",
+     "script_sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2719,7 +2719,7 @@
       "code": "KEY_L",
       "kind": "key"
      },
-     "line": 223,
+     "line": 224,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2731,8 +2731,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
+     "script_git_blob": "8b254958693efd8433cef59bdde46b17813eb628",
+     "script_sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4",
      "state_conditions": []
     }
    ],
@@ -2802,7 +2802,7 @@
       "code": "KEY_T",
       "kind": "key"
      },
-     "line": 236,
+     "line": 237,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2814,8 +2814,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
+     "script_git_blob": "8b254958693efd8433cef59bdde46b17813eb628",
+     "script_sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4",
      "state_conditions": [
       {
        "atom": "_focus_owns_text_input()",
@@ -2889,7 +2889,7 @@
       "code": "KEY_H",
       "kind": "key"
      },
-     "line": 228,
+     "line": 229,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2901,8 +2901,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
+     "script_git_blob": "8b254958693efd8433cef59bdde46b17813eb628",
+     "script_sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4",
      "state_conditions": []
     }
    ],
@@ -2971,7 +2971,7 @@
       "code": "KEY_L",
       "kind": "key"
      },
-     "line": 219,
+     "line": 220,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2983,8 +2983,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
+     "script_git_blob": "8b254958693efd8433cef59bdde46b17813eb628",
+     "script_sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4",
      "state_conditions": []
     }
    ],
@@ -3051,7 +3051,7 @@
       "code": "KEY_R",
       "kind": "key"
      },
-     "line": 215,
+     "line": 216,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -3063,8 +3063,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
+     "script_git_blob": "8b254958693efd8433cef59bdde46b17813eb628",
+     "script_sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4",
      "state_conditions": []
     }
    ],
@@ -5980,9 +5980,9 @@
     "sha256": "1d42c7837ddf1bacef356a296be5136f4f83e5fffb44efefe5170a5b972ce87c"
    },
    "Experiences/SuspendedPortalGalleryController.gd": {
-    "bytes": 49908,
-    "git_blob_sha1": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
-    "sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315"
+    "bytes": 49995,
+    "git_blob_sha1": "8b254958693efd8433cef59bdde46b17813eb628",
+    "sha256": "0b7a189685021ea9435150ba4b20fc434aa6f7b6d4a225218eaede5025a92cb4"
    },
    "FieldGrid3D.cs": {
     "bytes": 3239,
@@ -6125,9 +6125,9 @@
     "sha256": "bdd71ad938f8104c02e732e3c48470dfb447ae7ddc73b0a8d698974d30c7c9b6"
    },
    "UI/OpticalWorkbenchHud.gd": {
-    "bytes": 12645,
-    "git_blob_sha1": "316d1988a8744e645481a5c8ba8f357d94e6eaad",
-    "sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c"
+    "bytes": 12832,
+    "git_blob_sha1": "36871b28815e7c9257a0e9ab348668c210b6dfa9",
+    "sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22"
    },
    "UI/OpticalWorkbenchHud.tscn": {
     "bytes": 4969,
@@ -6277,7 +6277,7 @@
      ],
      "line": 67,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "pressed",
      "source": "_preset_baseline"
     }
@@ -6305,7 +6305,7 @@
      ],
      "line": 69,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "pressed",
      "source": "_preset_detail"
     }
@@ -6333,7 +6333,7 @@
      ],
      "line": 68,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "pressed",
      "source": "_preset_extended"
     }
@@ -6361,7 +6361,7 @@
      ],
      "line": 70,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "pressed",
      "source": "_preset_motion"
     }
@@ -6391,7 +6391,7 @@
      ],
      "line": 76,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "item_selected",
      "source": "_profile_option"
     }
@@ -6420,7 +6420,7 @@
      ],
      "line": 73,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "pressed",
      "source": "_q_next"
     }
@@ -6449,7 +6449,7 @@
      ],
      "line": 72,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "pressed",
      "source": "_q_prev"
     }
@@ -6477,7 +6477,7 @@
      ],
      "line": 74,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "pressed",
      "source": "_recorder_btn"
     }
@@ -6505,7 +6505,7 @@
      ],
      "line": 71,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "pressed",
      "source": "_reset_btn"
     }
@@ -6534,7 +6534,7 @@
      ],
      "line": 75,
      "script": "UI/OpticalWorkbenchHud.gd",
-     "script_sha256": "a2a91f72e9eb023509963c15355b33ebbb35a0f7f03a017ae548a8c67a845b5c",
+     "script_sha256": "eead927ab635ba60ac5edf5165a02b68cc76a0c49facdc3b8e60d3bfd3f91e22",
      "signal": "value_changed",
      "source": "_steps_spin"
     }
