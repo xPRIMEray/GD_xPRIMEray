@@ -1,0 +1,12 @@
+{
+  "classification_table": "asi-class-r0.1-draft",
+  "document_type": "asi.corpus",
+  "project_root": "../../../../..",
+  "root": ".",
+  "schema": "xprimeray.asi.corpus.r1",
+  "units": [
+    {"inventory": "examples/A2_mini_scientific_edit1.inventory.json", "legacy_scene_labels": [], "res_path": null, "scene_unit_id": "xprimeray.examples.mini_scientific", "sidecar": "examples/A2_mini_scientific_edit1.asi.sidecar.json", "source": "examples/sources/mini_scientific_fixture_edit1.tscn.txt"},
+    {"inventory": "examples/B_decorative_field_rings.inventory.json", "legacy_scene_labels": [], "res_path": "res://Experiences/Authoring/DecorativeFieldRings.tscn", "scene_unit_id": "xprimeray.authoring.decorative_field_rings", "sidecar": "examples/B_decorative_field_rings.asi.sidecar.json", "source": "examples/sources/DecorativeFieldRings.tscn"},
+    {"inventory": "examples/C_mini_parent.inventory.json", "legacy_scene_labels": [], "res_path": null, "scene_unit_id": "xprimeray.examples.mini_parent", "sidecar": "examples/C_mini_parent.asi.sidecar.json", "source": "examples/sources/mini_parent_with_instances.tscn.txt"}
+  ]
+}

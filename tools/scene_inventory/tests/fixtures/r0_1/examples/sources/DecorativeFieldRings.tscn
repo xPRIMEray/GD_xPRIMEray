@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rings"]
+albedo_color = Color(0.207843, 0.847059, 1, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.207843, 0.847059, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring00"]
+material = SubResource("StandardMaterial3D_rings")
+inner_radius = 1.3
+outer_radius = 1.34
+rings = 64
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring01"]
+material = SubResource("StandardMaterial3D_rings")
+inner_radius = 1.55
+outer_radius = 1.59
+rings = 64
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring02"]
+material = SubResource("StandardMaterial3D_rings")
+inner_radius = 1.8
+outer_radius = 1.84
+rings = 64
+ring_segments = 10
+
+[node name="DecorativeFieldRings" type="Node3D" groups=["presentation_only"]]
+position = Vector3(0, 2.5, -1)
+
+[node name="FieldRing00" type="MeshInstance3D" parent="."]
+rotation = Vector3(1.5707964, 0, 0)
+mesh = SubResource("TorusMesh_ring00")
+
+[node name="FieldRing01" type="MeshInstance3D" parent="."]
+rotation = Vector3(1.5707964, 0.35, 0.18)
+mesh = SubResource("TorusMesh_ring01")
+
+[node name="FieldRing02" type="MeshInstance3D" parent="."]
+rotation = Vector3(1.5707964, 0.7, 0.36)
+mesh = SubResource("TorusMesh_ring02")

@@ -1,0 +1,82 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://FieldSource3D.cs" id="1_field"]
+[ext_resource type="Script" path="res://RayBeamRenderer.cs" id="2_rbr"]
+
+[sub_resource type="SphereShape3D" id="Sphere"]
+radius = 0.5
+
+[sub_resource type="BoxShape3D" id="Box"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="SphereMesh" id="Mesh"]
+radius = 0.5
+height = 1.0
+
+[node name="MixedRoles" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+fov = 50.0
+
+[node name="Renderer" type="Node3D" parent="."]
+script = ExtResource("2_rbr")
+CameraPath = NodePath("../Camera3D")
+
+[node name="Field" type="Node3D" parent="."]
+script = ExtResource("1_field")
+Amp = 2.0
+
+[node name="body_normal" type="StaticBody3D" parent="." groups=["raytrace_geometry"]]
+
+[node name="Shape" type="CollisionShape3D" parent="body_normal"]
+shape = SubResource("Sphere")
+
+[node name="Visual" type="MeshInstance3D" parent="body_normal"]
+mesh = SubResource("Mesh")
+
+[node name="body_layer0" type="StaticBody3D" parent="."]
+collision_layer = 0
+
+[node name="Shape" type="CollisionShape3D" parent="body_layer0"]
+shape = SubResource("Sphere")
+
+[node name="Visual" type="MeshInstance3D" parent="body_layer0"]
+mesh = SubResource("Mesh")
+
+[node name="body_excluded" type="StaticBody3D" parent="." groups=["spatial_kernel_excluded"]]
+
+[node name="Shape" type="CollisionShape3D" parent="body_excluded"]
+shape = SubResource("Box")
+
+[node name="body_disabled" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="body_disabled"]
+shape = SubResource("Box")
+disabled = true
+
+[node name="body_noshape" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="body_noshape"]
+
+[node name="body_two_visuals" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="body_two_visuals"]
+shape = SubResource("Sphere")
+
+[node name="VisualA" type="MeshInstance3D" parent="body_two_visuals"]
+mesh = SubResource("Mesh")
+
+[node name="VisualB" type="MeshInstance3D" parent="body_two_visuals"]
+mesh = SubResource("Mesh")
+
+[node name="plain_group" type="Node3D" parent="."]
+
+[node name="LooseVisual" type="MeshInstance3D" parent="plain_group"]
+mesh = SubResource("Mesh")
+
+[node name="pres_group" type="Node3D" parent="." groups=["presentation_only"]]
+
+[node name="PresVisual" type="MeshInstance3D" parent="pres_group"]
+mesh = SubResource("Mesh")
+
+[node name="PresSubGroup" type="Node3D" parent="pres_group"]

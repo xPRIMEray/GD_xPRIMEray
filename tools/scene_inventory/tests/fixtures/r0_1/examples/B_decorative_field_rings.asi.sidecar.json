@@ -1,0 +1,46 @@
+{
+  "document_type": "asi.sidecar",
+  "mappings": [
+    {
+      "asi_id": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "locator": {
+        "node_path": ".",
+        "node_type": "Node3D",
+        "section_ordinal": 0
+      }
+    },
+    {
+      "asi_id": "xid1_4070e2csvt7h4p8gee894bbpak",
+      "locator": {
+        "node_path": "FieldRing00",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 1
+      }
+    },
+    {
+      "asi_id": "xid1_3wktbq8jqf1xdq7drcx66z2tw6",
+      "locator": {
+        "node_path": "FieldRing01",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 2
+      }
+    },
+    {
+      "asi_id": "xid1_58kczntp1h87v88pymfafb44c0",
+      "locator": {
+        "node_path": "FieldRing02",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 3
+      }
+    }
+  ],
+  "reconciliation_history": [],
+  "retired_ids": [],
+  "scene_unit_id": "xprimeray.authoring.decorative_field_rings",
+  "schema": "xprimeray.asi.sidecar.r0.1",
+  "source_binding": {
+    "parser_profile": "asi-tscn-profile-r0.1",
+    "path": "examples/sources/DecorativeFieldRings.tscn",
+    "raw_sha256": "6ee49eb3d63bdb2d8ed59a77024b04265ae341d14adffefaf4a60fdc467f8955"
+  }
+}

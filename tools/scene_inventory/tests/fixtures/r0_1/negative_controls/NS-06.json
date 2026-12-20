@@ -1,0 +1,471 @@
+{
+  "contract_revision": "SCENE-ID-R0.1",
+  "digests": {
+    "inventory_document_sha256": "asi1.document:4d455d5e5d8bab3f3e3f641b04855a2d099ef6d3b0f8c19997b353763f64b07f",
+    "scene_contact_sha256": "asi1.scene.contact:97ac8ce65532590a6b353b4806a15fc8cd42cf68c3ca2f19f84c69c33a45b5ea",
+    "scene_hierarchy_sha256": "asi1.scene.hierarchy:6f94f17640a536df590a0916eaccc61b0e0504c6505b3d97e4e2543d7869a2b0",
+    "scene_instrument_sha256": "asi1.scene.instrument:c6c7e02d808227428b235b768899af0260a316d1212ced71ab20a2c326f60221",
+    "scene_integration_sha256": "asi1.scene.integration:a2bd45ef8276ca5fa4f910efa56bbb0ce270aec5e3ed83be58625e50001fe7f4",
+    "scene_observation_sha256": "asi1.scene.observation:fa6433f0280bcbeebc01d129d527dcc4995d24112a514d9a42b6d98ad946ee12",
+    "scene_presentation_sha256": "asi1.scene.presentation:d4fefcc9e0971de9974ae091536677658a5146a7f3bea548fd3e8ae33811925d",
+    "scene_scientific_sha256": "asi1.scene.scientific:f3167d8a24c4d60e85c8ac8e5001e15ce1bcf5d142ba5ed8c1479b937971846a",
+    "scene_transport_sha256": "asi1.scene.transport:1f818aef441071b85d3c8c7ca57ba1dc6349c1849dca62cccea8e192aac26013"
+  },
+  "document_type": "asi.inventory",
+  "entities": [
+    {
+      "asi_id": "xid1_3wktbq8jqf1xdq7drcx66z2tw6",
+      "authored_entity_sha256": "asi1.entity.authored:ab9b5d8617a16d7bfd4c14295c61dd59937844ab69c91608c0f7d769f8cb8840",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_3wktbq8jqf1xdq7drcx66z2tw6",
+      "kind": "visual",
+      "label": "FieldRing01",
+      "local_transform": {
+        "rotation": {
+          "t": "Vector3",
+          "v": [
+            "f32:3fc90fdb",
+            "f32:3eb33333",
+            "f32:3e3851ec"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "FieldRing01",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 2
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "presentation_subtree": true,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:73c10cb10db4c2d467e201ef23e28a453edf5dec45c4c7959b2c822da08e3842"
+        },
+        "rotation": {
+          "t": "Vector3",
+          "v": [
+            "f32:3fc90fdb",
+            "f32:3eb33333",
+            "f32:3e3851ec"
+          ]
+        }
+      },
+      "roles": {
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:a4435ed14f3cf4320c4a32806971c773716d396dfb811ca579cf81d4f6cd6bee",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:73c10cb10db4c2d467e201ef23e28a453edf5dec45c4c7959b2c822da08e3842"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_4070e2csvt7h4p8gee894bbpak",
+      "authored_entity_sha256": "asi1.entity.authored:3244d4ae6c98523347e9b210f7edf4d8be3baf87a2af5391b1977e4a2694d9a5",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_4070e2csvt7h4p8gee894bbpak",
+      "kind": "visual",
+      "label": "FieldRing00",
+      "local_transform": {
+        "rotation": {
+          "t": "Vector3",
+          "v": [
+            "f32:3fc90fdb",
+            "f32:00000000",
+            "f32:00000000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "FieldRing00",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 1
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "presentation_subtree": true,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:e9b370e44024d7a2e189ad52f6e4b38cbafc96fd5f37b736415a2f4109f1d349"
+        },
+        "rotation": {
+          "t": "Vector3",
+          "v": [
+            "f32:3fc90fdb",
+            "f32:00000000",
+            "f32:00000000"
+          ]
+        }
+      },
+      "roles": {
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:f859f9ceb930c9b59535d6aa81c518746da5fb34f5fa718bc9f1c60f8d081728",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:e9b370e44024d7a2e189ad52f6e4b38cbafc96fd5f37b736415a2f4109f1d349"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_58kczntp1h87v88pymfafb44c0",
+      "authored_entity_sha256": "asi1.entity.authored:6b2bd8e4721d8243796d20b9017f68ef0609aab80bcbd8b5328daba08f27c718",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_58kczntp1h87v88pymfafb44c0",
+      "kind": "visual",
+      "label": "FieldRing02",
+      "local_transform": {
+        "rotation": {
+          "t": "Vector3",
+          "v": [
+            "f32:3fc90fdb",
+            "f32:3f333333",
+            "f32:3eb851ec"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "FieldRing02",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 3
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "presentation_subtree": true,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:2df677fca49118523f5ca93d21fdca356e19c5436a8fe5dd654e823a40afff59"
+        },
+        "rotation": {
+          "t": "Vector3",
+          "v": [
+            "f32:3fc90fdb",
+            "f32:3f333333",
+            "f32:3eb851ec"
+          ]
+        }
+      },
+      "roles": {
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:bf28b2bd799bf6f87cf2b150547e2afc998c76499b299421ba8847ac3734cb0b",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:2df677fca49118523f5ca93d21fdca356e19c5436a8fe5dd654e823a40afff59"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 2,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "authored_entity_sha256": "asi1.entity.authored:424efb73180c01c1993cca7f09f3336279f6f7f2675ad231a1c5ba0261a8cd79",
+      "groups": [
+        "presentation_only"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "kind": "group",
+      "label": "DecorativeFieldRings",
+      "local_transform": {
+        "position": {
+          "t": "Vector3",
+          "v": [
+            "f32:00000000",
+            "f32:40200000",
+            "f32:bf800000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": ".",
+        "node_type": "Node3D",
+        "section_ordinal": 0
+      },
+      "node_type": "Node3D",
+      "parent": null,
+      "presentation_subtree": true,
+      "properties": {
+        "position": {
+          "t": "Vector3",
+          "v": [
+            "f32:00000000",
+            "f32:40200000",
+            "f32:bf800000"
+          ]
+        }
+      },
+      "roles": {
+        "presentation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "P-GROUP-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:a94b4d87976282e5979fc09738aa52fc847bbc30276ffa62561a6ae4f2388fda",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.Node3D"
+    }
+  ],
+  "expanded_entities": [],
+  "instances": [],
+  "legacy_projection": {
+    "domains": [
+      "legacy.FrozenBoundarySnapshot-v1-le.content",
+      "legacy.FrozenBoundarySnapshot-v1-le.execution",
+      "legacy.FrozenGeometrySnapshot-v2-le",
+      "legacy.FrozenGeometrySnapshot-v3-mixed-le",
+      "legacy.field_source_content.v1"
+    ],
+    "status": "not_computable_offline"
+  },
+  "legacy_scene_labels": [],
+  "links": [],
+  "mode": "authoritative",
+  "not_measurement_authority": true,
+  "parser_profile": "asi-tscn-profile-r0.1",
+  "resources": [
+    {
+      "digest": "asi1.resource:25f81ed8bc65ac983f6162d4b5d7569c8569beedad70d415c466ed4f5215a129",
+      "locators": [
+        {
+          "file": "examples/sources/DecorativeFieldRings.tscn",
+          "id": "StandardMaterial3D_rings",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "StandardMaterial3D",
+        "props": {
+          "albedo_color": {
+            "t": "Color",
+            "v": [
+              "f32:3e54d4cc",
+              "f32:3f58d8dc",
+              "f32:3f800000",
+              "f32:3f800000"
+            ]
+          },
+          "emission": {
+            "t": "Color",
+            "v": [
+              "f32:3e54d4cc",
+              "f32:3f58d8dc",
+              "f32:3f800000",
+              "f32:3f800000"
+            ]
+          },
+          "emission_enabled": {
+            "t": "bool",
+            "v": true
+          },
+          "emission_energy_multiplier": {
+            "t": "float",
+            "v": "f32:40200000"
+          },
+          "roughness": {
+            "t": "float",
+            "v": "f32:3eb33333"
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:2df677fca49118523f5ca93d21fdca356e19c5436a8fe5dd654e823a40afff59",
+      "locators": [
+        {
+          "file": "examples/sources/DecorativeFieldRings.tscn",
+          "id": "TorusMesh_ring02",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "TorusMesh",
+        "props": {
+          "albedo": {
+            "t": "int",
+            "v": 1
+          },
+          "inner_radius": {
+            "t": "float",
+            "v": "f32:3fe66666"
+          },
+          "material": {
+            "t": "resource",
+            "v": "asi1.resource:25f81ed8bc65ac983f6162d4b5d7569c8569beedad70d415c466ed4f5215a129"
+          },
+          "outer_radius": {
+            "t": "float",
+            "v": "f32:3feb851f"
+          },
+          "ring_segments": {
+            "t": "int",
+            "v": 10
+          },
+          "rings": {
+            "t": "int",
+            "v": 64
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:73c10cb10db4c2d467e201ef23e28a453edf5dec45c4c7959b2c822da08e3842",
+      "locators": [
+        {
+          "file": "examples/sources/DecorativeFieldRings.tscn",
+          "id": "TorusMesh_ring01",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "TorusMesh",
+        "props": {
+          "inner_radius": {
+            "t": "float",
+            "v": "f32:3fc66666"
+          },
+          "material": {
+            "t": "resource",
+            "v": "asi1.resource:25f81ed8bc65ac983f6162d4b5d7569c8569beedad70d415c466ed4f5215a129"
+          },
+          "outer_radius": {
+            "t": "float",
+            "v": "f32:3fcb851f"
+          },
+          "ring_segments": {
+            "t": "int",
+            "v": 10
+          },
+          "rings": {
+            "t": "int",
+            "v": 64
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:e9b370e44024d7a2e189ad52f6e4b38cbafc96fd5f37b736415a2f4109f1d349",
+      "locators": [
+        {
+          "file": "examples/sources/DecorativeFieldRings.tscn",
+          "id": "TorusMesh_ring00",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "TorusMesh",
+        "props": {
+          "inner_radius": {
+            "t": "float",
+            "v": "f32:3fa66666"
+          },
+          "material": {
+            "t": "resource",
+            "v": "asi1.resource:25f81ed8bc65ac983f6162d4b5d7569c8569beedad70d415c466ed4f5215a129"
+          },
+          "outer_radius": {
+            "t": "float",
+            "v": "f32:3fab851f"
+          },
+          "ring_segments": {
+            "t": "int",
+            "v": 10
+          },
+          "rings": {
+            "t": "int",
+            "v": 64
+          }
+        }
+      }
+    }
+  ],
+  "scene_unit_id": "xprimeray.authoring.decorative_field_rings",
+  "schema": "xprimeray.asi.inventory.r0.1",
+  "sidecar": {
+    "path": "examples/B_decorative_field_rings.asi.sidecar.json",
+    "raw_sha256": "636e819ef6ae040adc31bd8d984d3d0d5761794bb05f0720730f0edcebf967ac"
+  },
+  "source": {
+    "kind": "tscn_text",
+    "path": "examples/sources/DecorativeFieldRings.tscn",
+    "raw_sha256": "6ee49eb3d63bdb2d8ed59a77024b04265ae341d14adffefaf4a60fdc467f8955"
+  },
+  "type_profiles": [
+    {
+      "classification_table": "asi-class-r0.1-draft",
+      "engine": "godot-4.5",
+      "profile_id": "godot45.MeshInstance3D",
+      "script_blob_sha256": null,
+      "script_git_blob": null,
+      "script_path": null
+    },
+    {
+      "classification_table": "asi-class-r0.1-draft",
+      "engine": "godot-4.5",
+      "profile_id": "godot45.Node3D",
+      "script_blob_sha256": null,
+      "script_git_blob": null,
+      "script_path": null
+    }
+  ],
+  "unit_system": {
+    "frame": "godot_right_handed_y_up_negative_z_forward",
+    "length": "godot_unit",
+    "metres_per_unit": null
+  }
+}

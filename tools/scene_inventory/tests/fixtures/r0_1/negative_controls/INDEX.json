@@ -1,0 +1,474 @@
+{
+  "controls": [
+    {
+      "description": "unknown member at document root",
+      "error": "Additional properties are not allowed ('extra' was unexpected)",
+      "error_path": "$",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-01",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in entity",
+      "error": "Additional properties are not allowed ('radius_hint' was unexpected)",
+      "error_path": "$.entities[7]",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-02",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in role projection",
+      "error": "Additional properties are not allowed ('note' was unexpected)",
+      "error_path": "$.entities[5].roles.transport",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-03",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in related",
+      "error": "Additional properties are not allowed ('field_radius' was unexpected)",
+      "error_path": "$.entities[7].roles.observation.related",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-04",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in typed value",
+      "error": "{'t': 'float', 'v': 'f32:3fa00000', 'unit': 'm'} is not valid under any of the given schemas",
+      "error_path": "$.entities[5].properties.Amp",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-05",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown property in resource record props (TorusMesh)",
+      "error": "Additional properties are not allowed ('albedo' was unexpected)",
+      "error_path": "$.resources[1].record.props",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-06",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in instance pins",
+      "error": "Additional properties are not allowed ('extra' was unexpected)",
+      "error_path": "$.instances[0].unit.pins",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-07",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "missing presentation pin",
+      "error": "'scene_presentation_sha256' is a required property",
+      "error_path": "$.instances[0].unit.pins",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-08",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in digests",
+      "error": "Additional properties are not allowed ('scene_magic_sha256' was unexpected)",
+      "error_path": "$.digests",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-09",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in sidecar mapping",
+      "error": "Additional properties are not allowed ('path_hint' was unexpected)",
+      "error_path": "$.mappings[0]",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-10",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in reconciliation disposition",
+      "error": "Additional properties are not allowed ('auto' was unexpected)",
+      "error_path": "$.dispositions[0]",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-11",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in local_transform",
+      "error": "Additional properties are not allowed ('quaternion' was unexpected)",
+      "error_path": "$.entities[7].local_transform",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-12",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in resource_view",
+      "error": "{'t': 'resource_view', 'view': 'observation.v1', 'class': 'SphereMesh', 'stored': {}, 'defaulted': ['material'], 'extra': 1} is not valid under any of the given schemas",
+      "error_path": "$.entities[1].roles.observation.stored.mesh",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-13",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in type profile",
+      "error": "Additional properties are not allowed ('defaults_guess' was unexpected)",
+      "error_path": "$.type_profiles[0]",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-14",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown member in expanded entity",
+      "error": "Additional properties are not allowed ('extra' was unexpected)",
+      "error_path": "$.expanded_entities[0]",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-15",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "xid1 with leading symbol 8 (130-bit value)",
+      "error": "'xid1_81yzn7082ma8f8bk9gf43ac8mx' does not match '^xid1_[0-7][0-9a-hjkmnp-tv-z]{25}$'",
+      "error_path": "$.entities[7].asi_id",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-16",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "uppercase xid1",
+      "error": "'xid1_23DRTQJVQQC3108MYCS14S4YNJ' does not match '^xid1_[0-7][0-9a-hjkmnp-tv-z]{25}$'",
+      "error_path": "$.mappings[0].asi_id",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-17",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "Crockford alias letter i in xid1",
+      "error": "'xid1_23drtqjvqqc3108mycs14s4yni' does not match '^xid1_[0-7][0-9a-hjkmnp-tv-z]{25}$'",
+      "error_path": "$.mappings[0].asi_id",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-18",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "NaN bit pattern as f32",
+      "error": "{'t': 'float', 'v': 'f32:7fc00000'} is not valid under any of the given schemas",
+      "error_path": "$.entities[5].properties.Amp",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-19",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "JSON number instead of f32 string",
+      "error": "{'t': 'float', 'v': 1.25} is not valid under any of the given schemas",
+      "error_path": "$.entities[5].properties.Amp",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-20",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "provisional identity in authoritative document",
+      "error": "'persistent' was expected",
+      "error_path": "$.entities[7].identity_class",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-21",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "presentation_only entity with a transport role",
+      "error": "'presentation' was expected",
+      "error_path": "$.entities[1].roles",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-22",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "presentation entity in scientific group raytrace_geometry",
+      "error": "['raytrace_geometry'] should not be valid under {'contains': {'$ref': '#/$defs/scientific_group'}}",
+      "error_path": "$.entities[1].groups",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-23",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "visual with a contact role (kind/role matrix)",
+      "error": "'contact' is not one of ['presentation', 'observation']",
+      "error_path": "$.entities[1].roles",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-24",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "presentation digest placed in the transport slot",
+      "error": "'asi1.role.presentation:4bc42bf609566ab2f56f1f9210ab7da556726b7e4568ab01d6dbbd8d1f26defc' does not match '^asi1\\\\.role\\\\.transport:[0-9a-f]{64}$'",
+      "error_path": "$.entities[5].roles.transport.sha256",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-25",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "Transform3D and position stored together",
+      "error": "{'transform': {'t': 'Transform3D', 'v': ['f32:3fb33333', 'f32:00000000', 'f32:00000000', 'f32:00000000', 'f32:3fb33333', 'f32:00000000', 'f32:00000000', 'f32:00000000', 'f32:3fb33333', 'f32:c0400000',",
+      "error_path": "$.entities[7].local_transform",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-26",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "group missing presentation_subtree although in presentation_only",
+      "error": "True was expected",
+      "error_path": "$.entities[3].presentation_subtree",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-27",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "unknown StandardMaterial3D property (albedo_texture) in resource",
+      "error": "Additional properties are not allowed ('albedo_texture' was unexpected)",
+      "error_path": "$.resources[3].record.props",
+      "expected": "SCHEMA_INVALID",
+      "id": "NS-28",
+      "observed": "SCHEMA_INVALID",
+      "stage": "schema"
+    },
+    {
+      "description": "two entities share one asi_id",
+      "expected": "DUPLICATE_ID",
+      "id": "NV-01",
+      "observed": "DUPLICATE_ID",
+      "stage": "semantic"
+    },
+    {
+      "description": "parent key not present",
+      "expected": "DANGLING_PARENT",
+      "id": "NV-02",
+      "observed": "DANGLING_PARENT",
+      "stage": "semantic"
+    },
+    {
+      "description": "link to absent entity",
+      "expected": "DANGLING_LINK",
+      "id": "NV-03",
+      "observed": "DANGLING_LINK",
+      "stage": "semantic"
+    },
+    {
+      "description": "stored value edited without recomputing the role digest",
+      "expected": "DIGEST_RECOMPUTE_MISMATCH",
+      "id": "NV-04",
+      "observed": "DIGEST_RECOMPUTE_MISMATCH",
+      "stage": "semantic"
+    },
+    {
+      "description": "resource record edited, digest stale",
+      "expected": "RESOURCE_HASH_MISMATCH",
+      "id": "NV-05",
+      "observed": "RESOURCE_HASH_MISMATCH",
+      "stage": "semantic"
+    },
+    {
+      "description": "asserted resource digest with no recomputable record",
+      "expected": "RESOURCE_HASH_UNVERIFIABLE",
+      "id": "NV-06",
+      "observed": "RESOURCE_HASH_UNVERIFIABLE",
+      "stage": "semantic"
+    },
+    {
+      "description": "instance pin stale",
+      "expected": "STALE_DEPENDENCY_PIN",
+      "id": "NV-07",
+      "observed": "STALE_DEPENDENCY_PIN",
+      "stage": "semantic"
+    },
+    {
+      "description": "instanced unit missing from corpus",
+      "expected": "MISSING_SCENE_UNIT",
+      "id": "NV-08",
+      "observed": "MISSING_SCENE_UNIT",
+      "stage": "semantic"
+    },
+    {
+      "description": "override of a property unknown to the target type",
+      "expected": "UNKNOWN_OVERRIDE_PROPERTY",
+      "id": "NV-09",
+      "observed": "UNKNOWN_OVERRIDE_PROPERTY",
+      "stage": "semantic"
+    },
+    {
+      "description": "cross-unit instance cycle (C instances B; B claims to instance C)",
+      "expected": "INSTANCE_CYCLE",
+      "id": "NV-10",
+      "observed": "INSTANCE_CYCLE",
+      "stage": "semantic"
+    },
+    {
+      "description": "presentation-subtree child carrying an unflagged subtree state",
+      "expected": "SCIENTIFIC_AUTHORITY_LEAKAGE",
+      "id": "NV-11",
+      "observed": "SCIENTIFIC_AUTHORITY_LEAKAGE",
+      "stage": "semantic"
+    },
+    {
+      "description": "unclassified FieldSource3D property",
+      "expected": "UNCLASSIFIED_PROPERTY",
+      "id": "NV-12",
+      "observed": "UNCLASSIFIED_PROPERTY",
+      "stage": "semantic"
+    },
+    {
+      "description": "alias and target both stored",
+      "expected": "ALIAS_CONFLICT",
+      "id": "NV-13",
+      "observed": "ALIAS_CONFLICT",
+      "stage": "semantic"
+    },
+    {
+      "description": "editor action property stored",
+      "expected": "EDITOR_ACTION_STORED",
+      "id": "NV-14",
+      "observed": "EDITOR_ACTION_STORED",
+      "stage": "semantic"
+    },
+    {
+      "description": "entity key is a chain (parent-scope violation in a native entity)",
+      "expected": "PARENT_SCOPE_VIOLATION",
+      "id": "NV-15",
+      "observed": "PARENT_SCOPE_VIOLATION",
+      "stage": "semantic"
+    },
+    {
+      "description": "document digest stale",
+      "expected": "DIGEST_RECOMPUTE_MISMATCH",
+      "id": "NV-16",
+      "observed": "DIGEST_RECOMPUTE_MISMATCH",
+      "stage": "semantic"
+    },
+    {
+      "description": "old sidecar against edited source",
+      "expected": "SOURCE_CHANGED_RECONCILIATION_REQUIRED",
+      "id": "NV-17",
+      "observed": "SOURCE_CHANGED_RECONCILIATION_REQUIRED",
+      "stage": "semantic"
+    },
+    {
+      "description": "retired ID reused in a mapping",
+      "expected": "RETIRED_ID_REUSED",
+      "id": "NV-18",
+      "observed": "RETIRED_ID_REUSED",
+      "stage": "semantic"
+    },
+    {
+      "description": "same asi_id in two scene units",
+      "expected": "CORPUS_ID_COLLISION",
+      "id": "NV-19",
+      "observed": "CORPUS_ID_COLLISION",
+      "stage": "semantic"
+    },
+    {
+      "description": "reconciliation map missing a disposition",
+      "expected": "RECONCILIATION_INCOMPLETE",
+      "id": "NV-20",
+      "observed": "RECONCILIATION_INCOMPLETE",
+      "stage": "semantic"
+    },
+    {
+      "description": "two old IDs retained onto one new node (identical-sibling ambiguity)",
+      "expected": "RECONCILIATION_AMBIGUOUS",
+      "id": "NV-21",
+      "observed": "RECONCILIATION_AMBIGUOUS",
+      "stage": "semantic"
+    },
+    {
+      "description": "rename retained without continuity basis",
+      "expected": "CONTINUITY_BASIS_REQUIRED",
+      "id": "NV-22",
+      "observed": "CONTINUITY_BASIS_REQUIRED",
+      "stage": "semantic"
+    },
+    {
+      "description": "reconciliation map pinned to a different new source",
+      "expected": "STALE_RECONCILIATION_MAP",
+      "id": "NV-23",
+      "observed": "STALE_RECONCILIATION_MAP",
+      "stage": "semantic"
+    },
+    {
+      "description": "new duplicated node left without an outcome",
+      "expected": "RECONCILIATION_INCOMPLETE",
+      "id": "NV-24",
+      "observed": "RECONCILIATION_INCOMPLETE",
+      "stage": "semantic"
+    },
+    {
+      "description": "retained ID moved to a node of another type",
+      "expected": "RECONCILE_KIND_CHANGE",
+      "id": "NV-25",
+      "observed": "RECONCILE_KIND_CHANGE",
+      "stage": "semantic"
+    },
+    {
+      "description": "builder refuses a collision shape resource outside the R1 set (CapsuleShape3D)",
+      "expected": "UNSUPPORTED_RESOURCE",
+      "id": "NV-26",
+      "observed": "UNSUPPORTED_RESOURCE",
+      "stage": "semantic"
+    },
+    {
+      "description": "builder refuses a ring placed in raytrace_geometry",
+      "expected": "PRESENTATION_IN_SCIENTIFIC_GROUP",
+      "id": "NV-27",
+      "observed": "PRESENTATION_IN_SCIENTIFIC_GROUP",
+      "stage": "semantic"
+    },
+    {
+      "description": "builder refuses a StaticBody3D inside the presentation subtree",
+      "expected": "SCIENTIFIC_AUTHORITY_LEAKAGE",
+      "id": "NV-28",
+      "observed": "SCIENTIFIC_AUTHORITY_LEAKAGE",
+      "stage": "semantic"
+    },
+    {
+      "description": "builder refuses a resource dependency cycle",
+      "expected": "DEPENDENCY_CYCLE",
+      "id": "NV-29",
+      "observed": "DEPENDENCY_CYCLE",
+      "stage": "semantic"
+    },
+    {
+      "description": "builder refuses an unknown override property",
+      "expected": "UNKNOWN_OVERRIDE_PROPERTY",
+      "id": "NV-30",
+      "observed": "UNKNOWN_OVERRIDE_PROPERTY",
+      "stage": "semantic"
+    },
+    {
+      "description": "ASI scene digest compared with a legacy field digest",
+      "expected": "DIGEST_DOMAIN_MISMATCH",
+      "id": "NV-31",
+      "observed": "DIGEST_DOMAIN_MISMATCH",
+      "stage": "semantic"
+    }
+  ],
+  "note": "Every control was executed by validation/r0_1_offline_check.py; observed equals expected for all."
+}

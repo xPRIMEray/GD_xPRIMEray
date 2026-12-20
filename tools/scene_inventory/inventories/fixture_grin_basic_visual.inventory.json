@@ -1,0 +1,4634 @@
+{
+  "contract_revision": "SCENE-ID-R0.1",
+  "digests": {
+    "inventory_document_sha256": "asi1.document:343bb07e1fecbac9524c3ab100bb5bf43c1cb4a354890ee88d40f34dcf1b24f1",
+    "scene_contact_sha256": "asi1.scene.contact:4f681050f3c48f80be13922f21a97611346a8ae024a241df270400236c04c016",
+    "scene_hierarchy_sha256": "asi1.scene.hierarchy:63514ca14181335fdd78d68c979bb18655c4d2c36912e89ad36c3ce90b46e6ea",
+    "scene_instrument_sha256": "asi1.scene.instrument:abb56e29039528705dacff14152b88492d3418d97add25da5c937a6e1d924a09",
+    "scene_integration_sha256": "asi1.scene.integration:5d7a932ea5fa99e9eb9ee0972d3c3f19a016599643a4e697cda31c42b2a606c7",
+    "scene_observation_sha256": "asi1.scene.observation:5f9df1b0959a126831d52969d13bec0a0e0a2e4a8bd1a2115d8b85bb5f7a888a",
+    "scene_presentation_sha256": "asi1.scene.presentation:faea91a54d45723f51a080792e4178d107314ebe7fe8908b5c75feb779c565d4",
+    "scene_scientific_sha256": "asi1.scene.scientific:ff42befa6fb3f031e8a8c742576781b0ee0b33923b0624e09f092db09dbbc48e",
+    "scene_transport_sha256": "asi1.scene.transport:4a408260330a66d0474fb424032070e5207114954721e52fd77aef3eca764957"
+  },
+  "document_type": "asi.inventory",
+  "entities": [
+    {
+      "asi_id": "xid1_05w91k1xptn8zbvpsm5nvkw94c",
+      "authored_entity_sha256": "asi1.entity.authored:807e918c8942df0f89e93bd6317bef84c47b0e3c12eb88282bbf1e90fab2f352",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_05w91k1xptn8zbvpsm5nvkw94c",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c0/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 37
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_5kky0nzqzyan85mvm5vp5d5gp6",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_5kky0nzqzyan85mvm5vp5d5gp6",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:a53bb7af5ffff2249ca352547389b81265fe9367f013ee4fa435291ea88cfd73",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_5kky0nzqzyan85mvm5vp5d5gp6",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:f80398e5a5e7dee084e5cabc48b1b56c978d04e719b77c00202ff754f0dd45da",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_09nmhh138jfvg27xdakzmwqe7d",
+      "authored_entity_sha256": "asi1.entity.authored:9f23e7f9c16d5b03be4cb62e9301a8441cf7fa7830156905cb15d9a0264ffe10",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_09nmhh138jfvg27xdakzmwqe7d",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "background_screen/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 3
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_2c26pxyftxmm64e7jssgc95g1n",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:fcb75c8bfd02e062094ea6025daf35df8ed3c5b34fb5b15f131dc0b8a91324b7"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_2c26pxyftxmm64e7jssgc95g1n"
+          },
+          "sha256": "asi1.role.observation:21532285293def93a68af5653886e3466232bbce8f1d761d7e0905dc6d6c4c87",
+          "stored": {
+            "mesh": {
+              "class": "BoxMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {
+                "size": {
+                  "t": "Vector3",
+                  "v": [
+                    "f32:41e00000",
+                    "f32:41900000",
+                    "f32:3e800000"
+                  ]
+                }
+              },
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:a937f016827e34470835ea386da0bb1ec3f3b0aa7853f4df61867f5a251f70c5",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:fcb75c8bfd02e062094ea6025daf35df8ed3c5b34fb5b15f131dc0b8a91324b7"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_0ayemsadeamacqvsjysy787v6t",
+      "authored_entity_sha256": "asi1.entity.authored:e9b9254cf506de13864ab8dd26c8d8c77911f0b7fd1112f7d1a4355402d2b554",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_0ayemsadeamacqvsjysy787v6t",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c1/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 25
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_1ccas3ax7hmmkcfpkymdc4vfep",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_1ccas3ax7hmmkcfpkymdc4vfep",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:f8d9ddb6f5ac9148417893d6d5a93c444ddf25251112ead6780e81b7863195a2",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_1ccas3ax7hmmkcfpkymdc4vfep",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:0ec5889f53ff5b5cd46a7b5edc18d5a0f2acf2a4483a33bc74ccd4401964809a",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_0d9x32pepd0v1jdtqx489ppgp4",
+      "authored_entity_sha256": "asi1.entity.authored:6d7ef61d758f5659eb50fd5806af467b0f0cab6cd21b28491ed341b4033c7744",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_0d9x32pepd0v1jdtqx489ppgp4",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c0/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 21
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_44fqxwcg0sasrcvy13ajy6zrgk",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_44fqxwcg0sasrcvy13ajy6zrgk"
+          },
+          "sha256": "asi1.role.observation:bac0b49b3431570c9f9493fb558a5c029a79fd17c3894bf63e80676e0ac52098",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:404e23e896d2da082816312a0e4c571f19db99d84caca50cd9b4ea461776ac20",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_0dterp3pm9682pbp2xz9kj9a5e",
+      "authored_entity_sha256": "asi1.entity.authored:9359cd084d0992913aa4095d17c292a761e81cb30b26d514c85da36686b59f3d",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_0dterp3pm9682pbp2xz9kj9a5e",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "background_screen/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 4
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_2c26pxyftxmm64e7jssgc95g1n",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:9e751171d618124395d72902e8c1e98f8c1cc816d4cb28133145434864c534a6"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_2c26pxyftxmm64e7jssgc95g1n",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:34d3864996d0a909a0e778cc595ae4245b90b883527da6b460f5e7a32711bbab",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:9e751171d618124395d72902e8c1e98f8c1cc816d4cb28133145434864c534a6"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_2c26pxyftxmm64e7jssgc95g1n",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:b5eb5b76de2b1cb8c254d2223b9df9a13fa107493c4e39e77fcdbfa604658b60",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:9e751171d618124395d72902e8c1e98f8c1cc816d4cb28133145434864c534a6"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_0fhj4af5z8vtgazr4zt61h55by",
+      "authored_entity_sha256": "asi1.entity.authored:a7fd63b35001685e26a87db87b7ecf6ca2113d317b5048ab78b8c7ef7f023f68",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_0fhj4af5z8vtgazr4zt61h55by",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c2/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 43
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_5vd9nkk9y59g3ttmm9qg4cqgsd",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_5vd9nkk9y59g3ttmm9qg4cqgsd",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:a6156719911b796c964dfad03b7d01c4d82b343afc7d64a5fa9a7ea8559a1137",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_5vd9nkk9y59g3ttmm9qg4cqgsd",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:d072bc2412a2d1d110a4f36561145f76e8df13fa50f5ea4ae5973bcb5f4b4222",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_0nfc3m7ndz6qfdk078zc3aewea",
+      "authored_entity_sha256": "asi1.entity.authored:eb9a632a14776b3853be58ab541512a6d2743f98c4fa296cea9023663a6c107c",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_0nfc3m7ndz6qfdk078zc3aewea",
+      "kind": "geometry_body",
+      "label": "dot_r1c4",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40c00000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r1c4",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 32
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40c00000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_5kgawgbpxqcm3mgvh13383rdwe",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_6s9kgae76yrtybgthcqjx22h4g"
+            ]
+          },
+          "sha256": "asi1.role.observation:90c8e39969049cb0ddc3867082f4c0181d183b319ee2279e0a626942ca3b01eb",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_6s9kgae76yrtybgthcqjx22h4g"
+            ]
+          },
+          "sha256": "asi1.role.transport:3aceb34c90b88a9ce588b9d2edee2ed9acd76c7b9a7da61f86b2fd806a67beff",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 11,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_0rkxv8sygqzpmyn0kvmfa3b1s7",
+      "authored_entity_sha256": "asi1.entity.authored:73f5bbe1db1c9e239bb7dd2adad1b1cc291b36563ec8853db1f745e371579226",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_0rkxv8sygqzpmyn0kvmfa3b1s7",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c0/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 7
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_5kfc2nsykny1t698c0frk8sgkq",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_5kfc2nsykny1t698c0frk8sgkq",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:d3bb44da7d24d14c64d06124d3f05cd2227100fe6b8c3275300864a4ee6bb639",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_5kfc2nsykny1t698c0frk8sgkq",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:5c6891d1dfbb6e0794c22a10c7a9630d7fdf082ed18a6fda376e6ba27a4a2ed0",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_0z7b5f2h8rea3ajrvx94e4c9gw",
+      "authored_entity_sha256": "asi1.entity.authored:28d5f697a940cdeb29ad43ada508c9b097ebaee1de6c529d282e644f6f37f7d7",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_0z7b5f2h8rea3ajrvx94e4c9gw",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c4/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 48
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_2xbgv4aftdamxxrc9xfmxr01d9",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_2xbgv4aftdamxxrc9xfmxr01d9"
+          },
+          "sha256": "asi1.role.observation:d295340f803308316c8c4188e01241f89195f31c2578ac19dcb55aa51c2031c6",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:50f0bca624fb2bb1c57ee9479f14e0be2304c99d2c5f644bc5e53b852dbfdf49",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_14zt4x3bjtpspmmhsdfqqtakya",
+      "authored_entity_sha256": "asi1.entity.authored:68bf939fde39d62875945a504d0a6147cd5b977db11755d87c2ebecbd57490bf",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_14zt4x3bjtpspmmhsdfqqtakya",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c1/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 24
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_1ccas3ax7hmmkcfpkymdc4vfep",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_1ccas3ax7hmmkcfpkymdc4vfep"
+          },
+          "sha256": "asi1.role.observation:0181a96978918d8cd8a027bc225672d7220bf8d404a141f6d860faf07c39e14f",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:99242363beae5adbda25edb182c148ad5dc79f79f141ea6f3e570907ebd9fedd",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_155a9d8g3cgmae69qw9jsc6kwx",
+      "authored_entity_sha256": "asi1.entity.authored:ff0459abb8acec17c711d0aa4fecd2f828fc55f9465f419ac4b02050d51cb1a5",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_155a9d8g3cgmae69qw9jsc6kwx",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c1/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 39
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_225z5w8x5rajt50kk9ts7y5e9b",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_225z5w8x5rajt50kk9ts7y5e9b"
+          },
+          "sha256": "asi1.role.observation:6f68ceac2e3f6142a96bd05139eae9c4039632114293600e3225a7ccd4d6570d",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:97fea938efc36627c3fb6f822d02596085f80722f990ebe798852f903a866175",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_16e29rze8vd1hjk9p9eejhygjr",
+      "authored_entity_sha256": "asi1.entity.authored:2978733681a2542bfcf27f48fdb85761cb5c57023b2e7e22a8190d199b6b4362",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_16e29rze8vd1hjk9p9eejhygjr",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c2/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 12
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_2g69g4zg1rx68z0p81japsejz8",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_2g69g4zg1rx68z0p81japsejz8"
+          },
+          "sha256": "asi1.role.observation:1df8deb25818c498a0ca7cc524319385b0267672d8e2be69b71474a4239d930c",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:df972aa72f989e26968beeacd8c75a9732e73a42e29ce4229fc0f8e8b6ea747e",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_1ccas3ax7hmmkcfpkymdc4vfep",
+      "authored_entity_sha256": "asi1.entity.authored:81c8040c6aabed28fa24b8fc4c33218b43427d55fe795443a942286b5c42587a",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_1ccas3ax7hmmkcfpkymdc4vfep",
+      "kind": "geometry_body",
+      "label": "dot_r1c1",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0400000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r1c1",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 23
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0400000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_14zt4x3bjtpspmmhsdfqqtakya",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_0ayemsadeamacqvsjysy787v6t"
+            ]
+          },
+          "sha256": "asi1.role.observation:6803d385096e1a4db393206a931c3b70b1b9e2e2591062231a1310f2c87ce38d",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_0ayemsadeamacqvsjysy787v6t"
+            ]
+          },
+          "sha256": "asi1.role.transport:66b581c687b9d053024fef34bec27cff1234143b45a534bc33ca8f611846f2d4",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 8,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_1thg3dcwsn8n54t597ntg9aee8",
+      "authored_entity_sha256": "asi1.entity.authored:d40ffc4ef70a62de1356b32ed0503a9b342e906cc3f6a6d0e0d8418afdfaa9f4",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_1thg3dcwsn8n54t597ntg9aee8",
+      "kind": "geometry_body",
+      "label": "dot_r0c1",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0400000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r0c1",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 8
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0400000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_7fzbm7wktphchgg5hawye9tyh1",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_3m9q3fprzhjfsnzfrf12zrvnf4"
+            ]
+          },
+          "sha256": "asi1.role.observation:5e1693d0dfc46af7a4e24bbe85e52cd0937d7a2d6a0bb6b8f449575425fd15c5",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_3m9q3fprzhjfsnzfrf12zrvnf4"
+            ]
+          },
+          "sha256": "asi1.role.transport:b5616052be68501b6abc1f200150214766d4fdcf824932c029265330e80f7c06",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 3,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_1zsf1naet4e379n0bcs40vr69g",
+      "authored_entity_sha256": "asi1.entity.authored:47a5817efce245235936a3a7aeeb2a6f2689dc255fafdcb1a7a1f8914867c38f",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_1zsf1naet4e379n0bcs40vr69g",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c0/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 36
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_5kky0nzqzyan85mvm5vp5d5gp6",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_5kky0nzqzyan85mvm5vp5d5gp6"
+          },
+          "sha256": "asi1.role.observation:f69202c0ecd723ca29cbe1941d894f10e2026411a2978a3cae4b6b9fc9eee0ce",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:3a1c25ebd7ebec028b69672d2ecc0e5d6e0a6b41233d6841cc6c5139d66da0f0",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_225z5w8x5rajt50kk9ts7y5e9b",
+      "authored_entity_sha256": "asi1.entity.authored:26add0e3adf998fe7ace5f2fa9ee1d58135c568a6021c2006bea8d7d7d184598",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_225z5w8x5rajt50kk9ts7y5e9b",
+      "kind": "geometry_body",
+      "label": "dot_r2c1",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0400000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r2c1",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 38
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0400000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_155a9d8g3cgmae69qw9jsc6kwx",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_69zyrv1d84e5nk5spwdwja8ykd"
+            ]
+          },
+          "sha256": "asi1.role.observation:418ea040f6cba6e89d8ff7d19730a937897e3e88573db5da48e6a4d86055fd83",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_69zyrv1d84e5nk5spwdwja8ykd"
+            ]
+          },
+          "sha256": "asi1.role.transport:b1370034c259c8a8474dec83a3395122636bf7c4afb8895067a5fdcd506ce77d",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 13,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_27fq24hfg7vps0at31kf8n7rfb",
+      "authored_entity_sha256": "asi1.entity.authored:79bb12a24f953c5d52b2f0c80818ce509a43ed221d5fb471c28da08c786faa5f",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_27fq24hfg7vps0at31kf8n7rfb",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c4/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 49
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_2xbgv4aftdamxxrc9xfmxr01d9",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_2xbgv4aftdamxxrc9xfmxr01d9",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:5757a05a57f8c8b64ef33d79815f6c00b29e564bc3a6802467014516ec17de7d",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_2xbgv4aftdamxxrc9xfmxr01d9",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:a24e575ff86798e720a370a27c375b8f3e9d2331c638e6d164a55e633c5371e1",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_2aw7bt1tfebybjxppy7spqcppg",
+      "authored_entity_sha256": "asi1.entity.authored:cae036a0bb924a7e37fc19edc69f4a503df758d3411f582ec93d43b4fa40295e",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_2aw7bt1tfebybjxppy7spqcppg",
+      "kind": "geometry_body",
+      "label": "dot_r0c3",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40400000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r0c3",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 14
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40400000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_3a9z7g69x7g23nsnq9pnxxyyym",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_6zkb4ynvkahehvyb1pt1yy870v"
+            ]
+          },
+          "sha256": "asi1.role.observation:b102bb23d34ce775a67b8894d4b951abcdcfc26b6bba03dfa167cdc702ed6c4a",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_6zkb4ynvkahehvyb1pt1yy870v"
+            ]
+          },
+          "sha256": "asi1.role.transport:d241658105ae85cd0356c2ba58664ca8d7985bcfdcf16aa470881e819b3498ce",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 5,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_2c26pxyftxmm64e7jssgc95g1n",
+      "authored_entity_sha256": "asi1.entity.authored:e6fa46092a30e653dd5e6d5e86c172bd6deaf2cf73c2a13e0ad8f1eb415c4870",
+      "groups": [
+        "fixture_geometry",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_2c26pxyftxmm64e7jssgc95g1n",
+      "kind": "geometry_body",
+      "label": "background_screen",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:c1f00000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "background_screen",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 2
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:c1f00000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_09nmhh138jfvg27xdakzmwqe7d",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_0dterp3pm9682pbp2xz9kj9a5e"
+            ]
+          },
+          "sha256": "asi1.role.observation:ae7df633faf5d098ea72567c0b457b65b75fb911b4b01598eb20880316d2c210",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_0dterp3pm9682pbp2xz9kj9a5e"
+            ]
+          },
+          "sha256": "asi1.role.transport:caea41291f40a1293af55fbcf1d274c73324fb2000adacb6c35c18c0abf7a39c",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_2g69g4zg1rx68z0p81japsejz8",
+      "authored_entity_sha256": "asi1.entity.authored:608fd788dd46ab5fbca4ddeb5484e8eeb01105a2d4af32dae1a7ac04270328f2",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_2g69g4zg1rx68z0p81japsejz8",
+      "kind": "geometry_body",
+      "label": "dot_r0c2",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r0c2",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 11
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_16e29rze8vd1hjk9p9eejhygjr",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_4znzt0z5fgpvmtbdm090p9vdzq"
+            ]
+          },
+          "sha256": "asi1.role.observation:670ebce11f3184a7db974038df8b60ecc2233cef34c0acf4465134c19e993fa8",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_4znzt0z5fgpvmtbdm090p9vdzq"
+            ]
+          },
+          "sha256": "asi1.role.transport:bfff67de6cca93eaa36a1b5af97d525252ce636a13b3c776f5a0740c5ea9d6e8",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 4,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_2xbgv4aftdamxxrc9xfmxr01d9",
+      "authored_entity_sha256": "asi1.entity.authored:73a225941e5dcc1e2d3b5fc4b45245f24470dc28e161f83ba19ff2ea09093230",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_2xbgv4aftdamxxrc9xfmxr01d9",
+      "kind": "geometry_body",
+      "label": "dot_r2c4",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40c00000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r2c4",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 47
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40c00000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_0z7b5f2h8rea3ajrvx94e4c9gw",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_27fq24hfg7vps0at31kf8n7rfb"
+            ]
+          },
+          "sha256": "asi1.role.observation:e4872a238d45031aea935eebcf7292445265a948ce4171f779cd59ddd966aec7",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_27fq24hfg7vps0at31kf8n7rfb"
+            ]
+          },
+          "sha256": "asi1.role.transport:eeb26d43a5fec2a8beda7d8f4659cc3664a77b78d44efed60d1873cd1d5d0b02",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 16,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_2y8md78jwj30g2tjn57g1eex0c",
+      "authored_entity_sha256": "asi1.entity.authored:b7ecfa311d428837a0efc2645c44a33666b7cd0152f62ce60722be9b52bbad74",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_2y8md78jwj30g2tjn57g1eex0c",
+      "kind": "geometry_body",
+      "label": "dot_r1c3",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40400000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r1c3",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 29
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40400000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_7h2akmwtgzdp1p16zseq62rwej",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_599ng6ymnfrxszr2b5vwb0ce1s"
+            ]
+          },
+          "sha256": "asi1.role.observation:095ff3e13da8e27463283503e2f63580b3fa88618d47e1025f9dc1fc351a46a9",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_599ng6ymnfrxszr2b5vwb0ce1s"
+            ]
+          },
+          "sha256": "asi1.role.transport:e6eb5c548195af6d59fb9addb9557bae1eb93e8519633a8fd80bf32d436010a4",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 10,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_34snmrn8tr64ybh5sawjn8wvra",
+      "authored_entity_sha256": "asi1.entity.authored:da4fac0e4762244d89d3464b14b0374286e02a029eeeaf6b1c97f8a45d478194",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_34snmrn8tr64ybh5sawjn8wvra",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c3/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 46
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_4b3skdwnppnknaherq52dqkpnf",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_4b3skdwnppnknaherq52dqkpnf",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:a074a0a6c045777b5c6a13051f126a55bf96b65180e392ce388948362021cf92",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_4b3skdwnppnknaherq52dqkpnf",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:a5921248e43ce2185e6891b4dffe4ef696a273261328d5f6310e37f8cc2e1972",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "authored_entity_sha256": "asi1.entity.authored:27a19468a313141e6c392bd65ff4c1643cc5e6016b589e948b9f1d8e9d20c6a1",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "kind": "group",
+      "label": "FixtureGrinBasicVisual",
+      "local_transform": null,
+      "locator": {
+        "node_path": ".",
+        "node_type": "Node3D",
+        "section_ordinal": 0
+      },
+      "node_type": "Node3D",
+      "parent": null,
+      "presentation_subtree": false,
+      "properties": {},
+      "roles": {},
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.Node3D"
+    },
+    {
+      "asi_id": "xid1_3a9z7g69x7g23nsnq9pnxxyyym",
+      "authored_entity_sha256": "asi1.entity.authored:461d6335dfe61af77b1e3b2e060e180b0e9b1bcc75903a0cf49aefb544b164af",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_3a9z7g69x7g23nsnq9pnxxyyym",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c3/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 15
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_2aw7bt1tfebybjxppy7spqcppg",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_2aw7bt1tfebybjxppy7spqcppg"
+          },
+          "sha256": "asi1.role.observation:f106b726309663cfd1a591cf51455476add39a10e0df4ac6901c4dc8fd4592a1",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:a6aa564caa524776d60929dfec7cfc6207fc123bf430581b7a8fd15edc14782a",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_3m9q3fprzhjfsnzfrf12zrvnf4",
+      "authored_entity_sha256": "asi1.entity.authored:8d59a5ee182ad92a3c44e749b19232c4744b1d40fd5332944fe74661229595f8",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_3m9q3fprzhjfsnzfrf12zrvnf4",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c1/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 10
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_1thg3dcwsn8n54t597ntg9aee8",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_1thg3dcwsn8n54t597ntg9aee8",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:9f7ca9735d5c17492720df9d423390377cb3fed8b3e0765b23c2e512942f68d8",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_1thg3dcwsn8n54t597ntg9aee8",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:cd2e1a2019187cb0c6c60a4f8d0ab4752d200a72c7b85eb42995f5a5d2f27ef1",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_3shesd0nrb22fdhps04zk5veq4",
+      "authored_entity_sha256": "asi1.entity.authored:9850ba2dc73859f09483f36435d30ce165f179d2169564e9a3a02eb1576eb5f0",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_3shesd0nrb22fdhps04zk5veq4",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c4/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 18
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_7pnzhse5txenpjyrkhqsbcbkrj",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_7pnzhse5txenpjyrkhqsbcbkrj"
+          },
+          "sha256": "asi1.role.observation:64f9a774693d91e64080f17e4d97beec17715c312e3aadf094b5009738f12994",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:d15fbd70933a770f7a11f7423940291767208f41d1f65b0d960794db409fdf5a",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_3yryj5cacpngmjgges96mvhf3h",
+      "authored_entity_sha256": "asi1.entity.authored:8331ce3441c2f58995e8deb82185dc099226ecdc1ea4da0915bc6a7a58c660df",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_3yryj5cacpngmjgges96mvhf3h",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c0/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 6
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_5kfc2nsykny1t698c0frk8sgkq",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_5kfc2nsykny1t698c0frk8sgkq"
+          },
+          "sha256": "asi1.role.observation:cc231a9e5f01e6ea8b8df386a4bccc44d6bdf4b3d34ac51728b1bc1234eab386",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:f626eb0a89938f6100f8bded83fa29c52b057069e35a27445d9b212bb1b9ee6e",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_44fqxwcg0sasrcvy13ajy6zrgk",
+      "authored_entity_sha256": "asi1.entity.authored:f4462c691326fb4d2168af922779b24c28a2fc89c5b1f5652c8a7a21d6e105e8",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_44fqxwcg0sasrcvy13ajy6zrgk",
+      "kind": "geometry_body",
+      "label": "dot_r1c0",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0c00000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r1c0",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 20
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0c00000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_0d9x32pepd0v1jdtqx489ppgp4",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_52ckc3sfqgj1bv1v5wcejyssqq"
+            ]
+          },
+          "sha256": "asi1.role.observation:ee7e3da1e91529b352fc99a6e338a6ffd5e7eee0e28dd2fd2b45741918c49756",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_52ckc3sfqgj1bv1v5wcejyssqq"
+            ]
+          },
+          "sha256": "asi1.role.transport:08ec5ba93e81284516a7b0e9d32216f9b07bf6fb94f505ffed62e67bf8e7510e",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 7,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_4b3skdwnppnknaherq52dqkpnf",
+      "authored_entity_sha256": "asi1.entity.authored:8f2aa0932c90db443b9fcb7e47fcc0fb0db19881840708ef6c280a4051d1629e",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_4b3skdwnppnknaherq52dqkpnf",
+      "kind": "geometry_body",
+      "label": "dot_r2c3",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40400000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r2c3",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 44
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40400000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_4nw6mstrh4e35nerf5xy5cd82q",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_34snmrn8tr64ybh5sawjn8wvra"
+            ]
+          },
+          "sha256": "asi1.role.observation:a6f485169d698e9fd64f0b1a87bf5bc305bda8a8e6f23be898a29f707c71a847",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_34snmrn8tr64ybh5sawjn8wvra"
+            ]
+          },
+          "sha256": "asi1.role.transport:990bf0d3f21b58ee29a526f7550a92e254ed44ac2287ab86f0c03498e28f959b",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 15,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_4d4mrt1c0f3vatwjzt48jnpnd5",
+      "authored_entity_sha256": "asi1.entity.authored:b5f03b7d21b1878175d229b65f441cd9b70d7ba04cfe32795bd3da1373507543",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_4d4mrt1c0f3vatwjzt48jnpnd5",
+      "kind": "geometry_body",
+      "label": "dot_r1c2",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r1c2",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 26
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_4zen1dbjazmn4xj0rav4yagkdg",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_65bpezer8dcz3n2807yj64m1h6"
+            ]
+          },
+          "sha256": "asi1.role.observation:2952d5ca11259eb72123bb65b1e2fd07fc926f1d0302a2c60fb1fb9bcc7b1131",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_65bpezer8dcz3n2807yj64m1h6"
+            ]
+          },
+          "sha256": "asi1.role.transport:79d283b4ae7211c59d548281071f9591ef597a164aefc56cb7897719219fafa4",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 9,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_4nw6mstrh4e35nerf5xy5cd82q",
+      "authored_entity_sha256": "asi1.entity.authored:8ac70e6e4786f2f36bceb4c6a9bdf43e1412b8a6ef4767f173b81762c745c2d7",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_4nw6mstrh4e35nerf5xy5cd82q",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c3/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 45
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_4b3skdwnppnknaherq52dqkpnf",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_4b3skdwnppnknaherq52dqkpnf"
+          },
+          "sha256": "asi1.role.observation:732eab36b5790fa9b00773318af90dc0a9899aa0267f7e477347965c729544d4",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:2e25534af56de02edd56fa1ffb8b4353e87a83853b731ed9cf2a0b608003eb86",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_4rvvhvd56505m45fr9tr8b6wx9",
+      "authored_entity_sha256": "asi1.entity.authored:1d9ad459fc4f76ff633e20deb69d76640e5ed2d38079060697be708fb6669ebb",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_4rvvhvd56505m45fr9tr8b6wx9",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c2/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 42
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_5vd9nkk9y59g3ttmm9qg4cqgsd",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_5vd9nkk9y59g3ttmm9qg4cqgsd"
+          },
+          "sha256": "asi1.role.observation:f826267bb849ca746c708eb8fef2d081e04498f7986e8e14790a57a2bce50639",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:948b5c5635ed890ac9577de200d4ae10b4e8f3e155c6bdc470f00d6166e84e80",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_4zen1dbjazmn4xj0rav4yagkdg",
+      "authored_entity_sha256": "asi1.entity.authored:7ffad9e9e1e7503df3e7685bdd85c0e4d569909384f961f4f58976f6fb738571",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_4zen1dbjazmn4xj0rav4yagkdg",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c2/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 27
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_4d4mrt1c0f3vatwjzt48jnpnd5",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_4d4mrt1c0f3vatwjzt48jnpnd5"
+          },
+          "sha256": "asi1.role.observation:8b260743708eb5a7094b77a9f4e2dcd45e11dad6f7559c848cfe82db5ab1be5b",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:6e94111438eff8aae5456d0e2a1d740a9fcb9963475b7edac25ef7acb2c7d872",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_4znzt0z5fgpvmtbdm090p9vdzq",
+      "authored_entity_sha256": "asi1.entity.authored:c473cd15f7d107e4d22d4c91f6c070ca18a507db2474492a177a0c375c36894a",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_4znzt0z5fgpvmtbdm090p9vdzq",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c2/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 13
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_2g69g4zg1rx68z0p81japsejz8",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_2g69g4zg1rx68z0p81japsejz8",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:df545f9da588a95ea6675521f61bbc62244fa313bbcf167020a0137886c0ed5b",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_2g69g4zg1rx68z0p81japsejz8",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:a6051d1c27364750a4532e4bed052255c16e84c41d324d5e456e810d591be721",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_52ckc3sfqgj1bv1v5wcejyssqq",
+      "authored_entity_sha256": "asi1.entity.authored:72fb9e1f4eb0abf29704d8856a2055935e30d05d09f58b84a592001bdd17a6d7",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_52ckc3sfqgj1bv1v5wcejyssqq",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c0/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 22
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_44fqxwcg0sasrcvy13ajy6zrgk",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_44fqxwcg0sasrcvy13ajy6zrgk",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:2416a79fb69808a7a7dfa862dcb6e9122c6fd8b070de03671cf74577750930c2",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_44fqxwcg0sasrcvy13ajy6zrgk",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:52ed180c90a4bc7f7ceb38408f5590ae1d582c3493db61f8c4ea095059dc573b",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_599ng6ymnfrxszr2b5vwb0ce1s",
+      "authored_entity_sha256": "asi1.entity.authored:339d21ee86968ebbf6380c3e249e5258641da3d341f089562e97914e93e56686",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_599ng6ymnfrxszr2b5vwb0ce1s",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c3/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 31
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_2y8md78jwj30g2tjn57g1eex0c",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_2y8md78jwj30g2tjn57g1eex0c",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:07560a01aca7e4aae9702715f1e44a31fba08cf766bc985ba418b248995090c3",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_2y8md78jwj30g2tjn57g1eex0c",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:8dd144e88293553f9579791dfbed4ac644013a2fd11eae0af266b5a28f5d2a5a",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_5kfc2nsykny1t698c0frk8sgkq",
+      "authored_entity_sha256": "asi1.entity.authored:c6827b8ee8e045a7a7a3b42e50e991fde17a7db920e9bb0be893f63a551dcac6",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_5kfc2nsykny1t698c0frk8sgkq",
+      "kind": "geometry_body",
+      "label": "dot_r0c0",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0c00000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r0c0",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 5
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0c00000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_3yryj5cacpngmjgges96mvhf3h",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_0rkxv8sygqzpmyn0kvmfa3b1s7"
+            ]
+          },
+          "sha256": "asi1.role.observation:aeea044ccb5d59e6ef5f475c0c6db81d97533bb3f5e592c31cce0a3980d9f077",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_0rkxv8sygqzpmyn0kvmfa3b1s7"
+            ]
+          },
+          "sha256": "asi1.role.transport:68821ad6920850a7304eacaf4eab5233be84b87021f46de12a106ad7de673bd4",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 2,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_5kgawgbpxqcm3mgvh13383rdwe",
+      "authored_entity_sha256": "asi1.entity.authored:e4daf990c679839ee5096cb937e4fd2fe99d1977ae36fc9e155301458633674f",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_5kgawgbpxqcm3mgvh13383rdwe",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c4/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 33
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_0nfc3m7ndz6qfdk078zc3aewea",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_0nfc3m7ndz6qfdk078zc3aewea"
+          },
+          "sha256": "asi1.role.observation:373cdd94c721b7e53e1ce64f905442a3f50078e855a2c2a7bbd712c8a40edc90",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:a76bf0f3754f823c0ba0ff662a64c221ba17951fbba4d580507611139549f4be",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_5kky0nzqzyan85mvm5vp5d5gp6",
+      "authored_entity_sha256": "asi1.entity.authored:31b7c10bd0b6ef00d922dcd79bfbc6efe44c11d178041e1fd0998a3dc08e6951",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_5kky0nzqzyan85mvm5vp5d5gp6",
+      "kind": "geometry_body",
+      "label": "dot_r2c0",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0c00000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r2c0",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 35
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:c0c00000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_1zsf1naet4e379n0bcs40vr69g",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_05w91k1xptn8zbvpsm5nvkw94c"
+            ]
+          },
+          "sha256": "asi1.role.observation:cfaa345cedc53e72747297638a8fe94edda06d9acf0a2b828e79bd98d9ce6151",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_05w91k1xptn8zbvpsm5nvkw94c"
+            ]
+          },
+          "sha256": "asi1.role.transport:815e3b5b092b30c2351dfcf161dc817ce7431838233e45af77b397d878d392ea",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 12,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_5pa5jq166px3c99j0wfm36yvr8",
+      "authored_entity_sha256": "asi1.entity.authored:0eb72ca4cea7814bcf034a34e5f2807e9ba5d9d12264ae82218349ac65827289",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [
+        "field_sources"
+      ],
+      "key": "xid1_5pa5jq166px3c99j0wfm36yvr8",
+      "kind": "field_source",
+      "label": "FieldSource3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "FieldSource3D",
+        "node_type": "Node3D",
+        "section_ordinal": 50
+      },
+      "node_type": "Node3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "EffectiveEquationCore": {
+          "t": "string",
+          "v": "source=canonical\nr=|p-c|\nu=clamp((r-rInner)/max(eps,rOuter-rInner),0,1)\nf(u)=(1-u)^1\nedge_ramp=1 (disabled)"
+        },
+        "EffectiveEquationIntegrated": {
+          "t": "string",
+          "v": "dir=-normalize(p-c) (ModeFlagInvertSign=0)\nabsorb_if_r_lt_rInner=0\nbeta_eff=(|beta_g|>eps ? beta_g*1 : 1)\nmag=beta_eff*amp*f(u)*edge_ramp\ngamma=1\na=dir*mag"
+        }
+      },
+      "roles": {
+        "presentation": {
+          "defaulted": [
+            "DebugColor",
+            "DebugDrawAlwaysOnTop",
+            "DebugDrawBounds",
+            "DebugDrawInGame",
+            "DebugLineWidth",
+            "DebugRingSegments",
+            "DebugVizAlwaysOnTop",
+            "DebugVizColorInner",
+            "DebugVizColorOuter",
+            "DebugVizColorSigma",
+            "DebugVizDensityArrowMaxHeadSize",
+            "DebugVizDensityArrowMaxLength",
+            "DebugVizDensityArrowMaxThicknessBands",
+            "DebugVizDensityArrowMinHeadSize",
+            "DebugVizDensityArrowMinLength",
+            "DebugVizDensityArrowMinThicknessBands",
+            "DebugVizDensityArrowThicknessIntensity",
+            "DebugVizDensityRayColor",
+            "DebugVizDensityRayForwardOnly",
+            "DebugVizDensityRayLaunchAngleDegrees",
+            "DebugVizDensityRaySeedCount",
+            "DebugVizDensityRaySeedRadiusFraction",
+            "DebugVizDensityRayStepSize",
+            "DebugVizDensityRaySteps",
+            "DebugVizDensityVectorColorMax",
+            "DebugVizDensityVectorColorMin",
+            "DebugVizDensityVectorCount",
+            "DebugVizDensityVectorLayers",
+            "DebugVizDensityVectorScale",
+            "DebugVizDensityVectorTipAtOrigin",
+            "DebugVizDensityZoneColorMax",
+            "DebugVizDensityZoneColorMin",
+            "DebugVizDensityZoneCount",
+            "DebugVizEnabled",
+            "DebugVizGlobalOpacity",
+            "DebugVizInGame",
+            "DebugVizLineWidth",
+            "DebugVizOpacityMode",
+            "DebugVizPlanes",
+            "DebugVizRingSegments",
+            "DebugVizShowDensityRays",
+            "DebugVizShowDensityVectors",
+            "DebugVizShowDensityZones",
+            "DebugVizShowInnerOuter",
+            "DebugVizShowSigma",
+            "DebugVizZeroInnerRadiusEpsilonFraction"
+          ],
+          "groups": [],
+          "predicate": "P-FIELD-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:36ffcfee91e76dcb1cb4307186824a57a17341b79b9385001c6b1d2e3ef3d4ad",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "Amp",
+            "Attract",
+            "BetaScale",
+            "BoxExtents",
+            "CanonicalBetaScale",
+            "CanonicalEdgeSoftness",
+            "CanonicalEnableInnerRadius",
+            "CanonicalGamma",
+            "CanonicalOverrideBetaScale",
+            "CurveA",
+            "CurveB",
+            "CurveC",
+            "CurveType",
+            "CustomCurve",
+            "EdgeSoftness",
+            "Enabled",
+            "Gamma",
+            "InnerRadius",
+            "MaxRadius",
+            "MetricModel",
+            "MinRadius",
+            "ModeFlags",
+            "OuterRadius",
+            "OverrideBetaScale",
+            "OverrideGamma",
+            "Profile",
+            "RInner",
+            "ROuter",
+            "ShapeType",
+            "Sigma",
+            "Softening",
+            "Strength",
+            "TransportModel"
+          ],
+          "groups": [
+            "field_sources"
+          ],
+          "predicate": "T-FIELD-1",
+          "related": {},
+          "sha256": "asi1.role.transport:8643fb8a35caf52ed5a79765bf0a930b28008c455dee4a31357f8af6c05bd340",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 17,
+      "type_profile": "script.FieldSource3D"
+    },
+    {
+      "asi_id": "xid1_5vd9nkk9y59g3ttmm9qg4cqgsd",
+      "authored_entity_sha256": "asi1.entity.authored:1cb1d686d956c51d0668fd07a3f19386c62fa7684af0a4a859e8c46b74c17336",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_5vd9nkk9y59g3ttmm9qg4cqgsd",
+      "kind": "geometry_body",
+      "label": "dot_r2c2",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r2c2",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 41
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:c0600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_4rvvhvd56505m45fr9tr8b6wx9",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_0fhj4af5z8vtgazr4zt61h55by"
+            ]
+          },
+          "sha256": "asi1.role.observation:6c62ada8c41b85cf0cc7f0b683c9767388bd57fdb646ed6bc359b5c0bfa50cad",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_0fhj4af5z8vtgazr4zt61h55by"
+            ]
+          },
+          "sha256": "asi1.role.transport:8ac6d2b04896071494e45f727d1b714da406646d63dc94d85f97431ae86dc1bd",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 14,
+      "type_profile": "godot45.StaticBody3D"
+    },
+    {
+      "asi_id": "xid1_5w5608zkxehjdyjqps2mzj3awa",
+      "authored_entity_sha256": "asi1.entity.authored:7314a82a30e442c98eb86ede28762d874cd926ea07354c279a1e12d1a3856039",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_5w5608zkxehjdyjqps2mzj3awa",
+      "kind": "camera_instrument",
+      "label": "Camera3D",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:40e00000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "Camera3D",
+        "node_type": "Camera3D",
+        "section_ordinal": 1
+      },
+      "node_type": "Camera3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "current": {
+          "t": "bool",
+          "v": true
+        },
+        "fov": {
+          "t": "float",
+          "v": "f32:42280000"
+        },
+        "near": {
+          "t": "float",
+          "v": "f32:3c23d70a"
+        },
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3f800000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:40e00000"
+          ]
+        }
+      },
+      "roles": {
+        "instrument": {
+          "defaulted": [
+            "attributes",
+            "compositor",
+            "cull_mask",
+            "environment",
+            "far",
+            "frustum_offset",
+            "h_offset",
+            "keep_aspect",
+            "projection",
+            "size",
+            "v_offset"
+          ],
+          "groups": [],
+          "predicate": "I-CAM-1",
+          "related": {},
+          "sha256": "asi1.role.instrument:2fb8d5d63a307ee1f6dce29e669f7c44557793a7317e60d921f8eed16cbb3c29",
+          "stored": {
+            "current": {
+              "t": "bool",
+              "v": true
+            },
+            "fov": {
+              "t": "float",
+              "v": "f32:42280000"
+            },
+            "near": {
+              "t": "float",
+              "v": "f32:3c23d70a"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.Camera3D"
+    },
+    {
+      "asi_id": "xid1_65bpezer8dcz3n2807yj64m1h6",
+      "authored_entity_sha256": "asi1.entity.authored:952478c7d2f7f63ee06cef606670252e8269e4653fc05861e21fdea6c2cb6742",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_65bpezer8dcz3n2807yj64m1h6",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c2/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 28
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_4d4mrt1c0f3vatwjzt48jnpnd5",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_4d4mrt1c0f3vatwjzt48jnpnd5",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:6bcf680d88bd87dc97ed67e01e4c1a72dc2bc4b9668fb65799b84218bd02bd91",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_4d4mrt1c0f3vatwjzt48jnpnd5",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:82c1aab056a4159d3a842dab3bde18ca6c5d22ef7d2d979eb4b506ee538484f4",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_69zyrv1d84e5nk5spwdwja8ykd",
+      "authored_entity_sha256": "asi1.entity.authored:2fc516d8fd679aa081510166daa51714f94b28db0c6dd455184f1b255a5dcccf",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_69zyrv1d84e5nk5spwdwja8ykd",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r2c1/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 40
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_225z5w8x5rajt50kk9ts7y5e9b",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_225z5w8x5rajt50kk9ts7y5e9b",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:17a9153673bdc1ea2aa19460a615dd88f945e15b10048b124dc6500e697845cc",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_225z5w8x5rajt50kk9ts7y5e9b",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:b4d4b6a3cd101a51aa8b41428416fa81a42cdab1c6c84448bec6e05861c0697f",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_6s9kgae76yrtybgthcqjx22h4g",
+      "authored_entity_sha256": "asi1.entity.authored:73ad496498301d88a2d525c1c935ab86134b263185249cdd22fc20008be3f6fc",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_6s9kgae76yrtybgthcqjx22h4g",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c4/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 34
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_0nfc3m7ndz6qfdk078zc3aewea",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_0nfc3m7ndz6qfdk078zc3aewea",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:5654fa9eae991d717e309b3f48f2455d2e0a0641433c454aa11676442e9b0846",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_0nfc3m7ndz6qfdk078zc3aewea",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:aac49de3e50461b1a305f8543701c8db1e5e973c4ec4b7dc791622e5b5c3109a",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_6ypm6vhhj8r36f732re1sqk2ck",
+      "authored_entity_sha256": "asi1.entity.authored:8ad743f59cfb1729390ef8fbf1551abdc566ff0677651020598f1af656b4ee0b",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_6ypm6vhhj8r36f732re1sqk2ck",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c4/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 19
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_7pnzhse5txenpjyrkhqsbcbkrj",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_7pnzhse5txenpjyrkhqsbcbkrj",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:aa1e6e427a2f7dfca3c9b6fc84cd7b587202101495d1c224857d9032909f6afb",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_7pnzhse5txenpjyrkhqsbcbkrj",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:0483e6d04b441f5d3c9cd6823608c2fd50d2eb3b15cbae52a58ed9cf6457e2cf",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_6zkb4ynvkahehvyb1pt1yy870v",
+      "authored_entity_sha256": "asi1.entity.authored:cd254c65cbc3688c96cf42c70a68f0e84d9134c627251f027bff84b592106825",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_6zkb4ynvkahehvyb1pt1yy870v",
+      "kind": "collision_primitive",
+      "label": "CollisionShape3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c3/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 16
+      },
+      "node_type": "CollisionShape3D",
+      "parent": "xid1_2aw7bt1tfebybjxppy7spqcppg",
+      "presentation_subtree": false,
+      "properties": {
+        "shape": {
+          "t": "resource",
+          "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+        }
+      },
+      "roles": {
+        "contact": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "C-PRIM-1",
+          "related": {
+            "owner": "xid1_2aw7bt1tfebybjxppy7spqcppg",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_groups": [
+              "fixture_source"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.contact:f9addb705442590dd281162ec56d2d774500515e9dffa035e8755384d91cb706",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        },
+        "transport": {
+          "defaulted": [
+            "disabled"
+          ],
+          "groups": [],
+          "predicate": "T-PRIM-1",
+          "related": {
+            "owner": "xid1_2aw7bt1tfebybjxppy7spqcppg",
+            "owner_defaulted": [
+              "collision_layer"
+            ],
+            "owner_stored": {}
+          },
+          "sha256": "asi1.role.transport:5782cda48bbd9eb73bcbaa119daeb7f0049f3a31e85802813b4a92ac532b1bdd",
+          "stored": {
+            "shape": {
+              "t": "resource",
+              "v": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 1,
+      "type_profile": "godot45.CollisionShape3D"
+    },
+    {
+      "asi_id": "xid1_75t8ryggmy3xt6rt3sngmqmmt8",
+      "authored_entity_sha256": "asi1.entity.authored:4323a124c093d332954208b86569f7a23e0e3b99860e8fd12ed68aa005572e78",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_75t8ryggmy3xt6rt3sngmqmmt8",
+      "kind": "renderer_instrument",
+      "label": "RayBeamRenderer",
+      "local_transform": null,
+      "locator": {
+        "node_path": "RayBeamRenderer",
+        "node_type": "Node3D",
+        "section_ordinal": 51
+      },
+      "node_type": "Node3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "Alpha": {
+          "t": "float",
+          "v": "f32:3f800000"
+        },
+        "BendScale": {
+          "t": "float",
+          "v": "f32:3f800000"
+        },
+        "CameraPath": {
+          "t": "NodePath",
+          "v": "../Camera3D"
+        },
+        "DebugMode": {
+          "enum": "RayBeamRenderer.DebugDrawMode",
+          "t": "enum",
+          "v": "Off"
+        },
+        "DebugNormalLen": {
+          "t": "float",
+          "v": "f32:3e970a3d"
+        },
+        "FieldCenterIsCamera": {
+          "t": "bool",
+          "v": false
+        },
+        "LowCurvaturePerpAccel": {
+          "t": "float",
+          "v": "f32:3e99999a"
+        },
+        "MaxStepLength": {
+          "t": "float",
+          "v": "f32:3e4ccccd"
+        },
+        "StepAdaptGain": {
+          "t": "float",
+          "v": "f32:3f333333"
+        },
+        "StepLength": {
+          "t": "float",
+          "v": "f32:3d4ccccd"
+        },
+        "StepsPerRay": {
+          "t": "int",
+          "v": 350
+        },
+        "UpdateEveryFrame": {
+          "t": "bool",
+          "v": false
+        },
+        "visible": {
+          "t": "bool",
+          "v": false
+        }
+      },
+      "roles": {
+        "instrument": {
+          "defaulted": [
+            "AllowRebuild",
+            "CheckCollisionsEvenIfNotStopping",
+            "CollisionEveryNSteps",
+            "CollisionMask",
+            "CollisionMaxErrorPixels",
+            "CollisionRadius",
+            "CollisionRaySubdivideThreshold",
+            "ColorByField",
+            "DebugDrawOnlyHits",
+            "DebugMaxRays",
+            "DebugMaxSegmentsPerRay",
+            "DebugOverlayOwnedByFilm",
+            "DerivativeAwareDifficultyThreshold",
+            "DerivativeAwareHistoryLength",
+            "DerivativeAwareHysteresisEngageDelta",
+            "DerivativeAwareHysteresisReleaseDelta",
+            "DerivativeAwareMaxStepScaleDown",
+            "DerivativeAwareMaxStepScaleUp",
+            "DerivativeAwareMinLoggedScaleDelta",
+            "DerivativeAwareMinimumActiveAcceptedSteps",
+            "DerivativeAwareSmoothingAlpha",
+            "DerivativeAwareStepDeadband",
+            "DerivativeAwareStepScaleStrength",
+            "DerivativeAwareUseHysteresis",
+            "DerivativeAwareUseMinimumActiveSpan",
+            "DerivativeAwareUseSecondDerivative",
+            "DrawHitMarker",
+            "FieldCenter",
+            "FieldColorGain",
+            "FieldStrength",
+            "HitMarkerColor",
+            "HotColor",
+            "InsightPlaneNode",
+            "LowCurvatureStepBoost",
+            "MaxCollisionSubsteps",
+            "MetricAdaptiveCurvatureGain",
+            "MetricAdaptiveErrorTolerance",
+            "MetricAdaptiveMaxSubdivisions",
+            "MetricAdaptiveTurnThresholdDegrees",
+            "MetricSteeringLawMode",
+            "MinCollisionEveryNSteps",
+            "MinDepthForError",
+            "MinStepLength",
+            "QuadSize",
+            "RadiusMin",
+            "RadiusSafety",
+            "RenderEveryNSteps",
+            "RequireHitToRender",
+            "StopOnHit",
+            "TerminateTrailOnHit",
+            "UpdateRayDebugEveryFrame",
+            "UseDerivativeAwareStepping",
+            "UseInsightPlaneFilter",
+            "UseIntegratedField",
+            "UseScreenSpaceCollisionCadence",
+            "UseSphereSweepCollision"
+          ],
+          "groups": [],
+          "predicate": "I-RBR-1",
+          "related": {},
+          "sha256": "asi1.role.instrument:06d3be83367f7a8d3dbbd0804a03879fc75db3070eb87831ed2e77d36babaaff",
+          "stored": {
+            "Alpha": {
+              "t": "float",
+              "v": "f32:3f800000"
+            },
+            "BendScale": {
+              "t": "float",
+              "v": "f32:3f800000"
+            },
+            "CameraPath": {
+              "t": "NodePath",
+              "v": "../Camera3D"
+            },
+            "DebugMode": {
+              "enum": "RayBeamRenderer.DebugDrawMode",
+              "t": "enum",
+              "v": "Off"
+            },
+            "DebugNormalLen": {
+              "t": "float",
+              "v": "f32:3e970a3d"
+            },
+            "FieldCenterIsCamera": {
+              "t": "bool",
+              "v": false
+            },
+            "LowCurvaturePerpAccel": {
+              "t": "float",
+              "v": "f32:3e99999a"
+            },
+            "MaxStepLength": {
+              "t": "float",
+              "v": "f32:3e4ccccd"
+            },
+            "StepAdaptGain": {
+              "t": "float",
+              "v": "f32:3f333333"
+            },
+            "StepLength": {
+              "t": "float",
+              "v": "f32:3d4ccccd"
+            },
+            "StepsPerRay": {
+              "t": "int",
+              "v": 350
+            },
+            "UpdateEveryFrame": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 18,
+      "type_profile": "script.RayBeamRenderer"
+    },
+    {
+      "asi_id": "xid1_7fzbm7wktphchgg5hawye9tyh1",
+      "authored_entity_sha256": "asi1.entity.authored:a17e81542b3b5f5887835864dba268233a8767edb1a3df7e47b96fbe8ac0ab3e",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_7fzbm7wktphchgg5hawye9tyh1",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r0c1/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 9
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_1thg3dcwsn8n54t597ntg9aee8",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_1thg3dcwsn8n54t597ntg9aee8"
+          },
+          "sha256": "asi1.role.observation:2ccf78570a4571056a49fdd652f9c25642af26aa7971b1bcb8ef0f4e1aa78b59",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:81e58df5fa9e1d56d4913ab8a2b3015b6a250a0c63fcc10291f656dacc6d2d7f",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_7h2akmwtgzdp1p16zseq62rwej",
+      "authored_entity_sha256": "asi1.entity.authored:32a8e5a75097549a7ffc0059ffc9063e6f30c9c1761dc940c94ff447fb5d78d2",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_7h2akmwtgzdp1p16zseq62rwej",
+      "kind": "visual",
+      "label": "MeshInstance3D",
+      "local_transform": null,
+      "locator": {
+        "node_path": "dot_r1c3/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 30
+      },
+      "node_type": "MeshInstance3D",
+      "parent": "xid1_2y8md78jwj30g2tjn57g1eex0c",
+      "presentation_subtree": false,
+      "properties": {
+        "mesh": {
+          "t": "resource",
+          "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0"
+          ],
+          "groups": [],
+          "predicate": "O-VIS-1",
+          "related": {
+            "owner": "xid1_2y8md78jwj30g2tjn57g1eex0c"
+          },
+          "sha256": "asi1.role.observation:2a674ece228d1a6d17da1e29abc6588b2882597f3d30fa7319b00b3c0b1e3907",
+          "stored": {
+            "mesh": {
+              "class": "SphereMesh",
+              "defaulted": [
+                "material"
+              ],
+              "stored": {},
+              "t": "resource_view",
+              "view": "observation.v1"
+            }
+          }
+        },
+        "presentation": {
+          "defaulted": [
+            "cast_shadow",
+            "material_overlay",
+            "material_override",
+            "surface_material_override/0",
+            "visible"
+          ],
+          "groups": [],
+          "predicate": "P-VIS-1",
+          "related": {},
+          "sha256": "asi1.role.presentation:64e3ac20da65472e5d07a0f9be52593b4a0cf2c89eff00357c29d6ba667cde55",
+          "stored": {
+            "mesh": {
+              "t": "resource",
+              "v": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48"
+            }
+          }
+        }
+      },
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.MeshInstance3D"
+    },
+    {
+      "asi_id": "xid1_7pnzhse5txenpjyrkhqsbcbkrj",
+      "authored_entity_sha256": "asi1.entity.authored:4bf01b1cf0903e6b76ea463fcdd2c5b36f7d02a79ac758a2b69a6c9fbb62975c",
+      "groups": [
+        "fixture_geometry",
+        "fixture_source",
+        "raytrace_geometry"
+      ],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_7pnzhse5txenpjyrkhqsbcbkrj",
+      "kind": "geometry_body",
+      "label": "dot_r0c4",
+      "local_transform": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40c00000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "locator": {
+        "node_path": "dot_r0c4",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 17
+      },
+      "node_type": "StaticBody3D",
+      "parent": "xid1_391kcdm04zp51shz9da37ndy1r",
+      "presentation_subtree": false,
+      "properties": {
+        "transform": {
+          "t": "Transform3D",
+          "v": [
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:00000000",
+            "f32:3fb33333",
+            "f32:40c00000",
+            "f32:40600000",
+            "f32:c1900000"
+          ]
+        }
+      },
+      "roles": {
+        "observation": {
+          "defaulted": [],
+          "groups": [],
+          "predicate": "O-BODY-1",
+          "related": {
+            "presentation_mesh": "xid1_3shesd0nrb22fdhps04zk5veq4",
+            "resolution": "single_direct_child",
+            "shape_children": [
+              "xid1_6ypm6vhhj8r36f732re1sqk2ck"
+            ]
+          },
+          "sha256": "asi1.role.observation:586b3c4ab89c884c6dd43452c07d859e5c4f1fee3ee5ed997cbc4c4afb4436d2",
+          "stored": {}
+        },
+        "transport": {
+          "defaulted": [
+            "collision_layer",
+            "collision_mask"
+          ],
+          "groups": [
+            "fixture_geometry",
+            "raytrace_geometry"
+          ],
+          "predicate": "T-BODY-1",
+          "related": {
+            "shape_children": [
+              "xid1_6ypm6vhhj8r36f732re1sqk2ck"
+            ]
+          },
+          "sha256": "asi1.role.transport:40a325c86f97187d5ce5fd036f80f4a27fa183f267916dd26a4958a3fbc5fbe6",
+          "stored": {}
+        }
+      },
+      "sibling_ordinal": 6,
+      "type_profile": "godot45.StaticBody3D"
+    }
+  ],
+  "expanded_entities": [],
+  "instances": [],
+  "legacy_projection": {
+    "domains": [
+      "legacy.FrozenBoundarySnapshot-v1-le.content",
+      "legacy.FrozenBoundarySnapshot-v1-le.execution",
+      "legacy.FrozenGeometrySnapshot-v2-le",
+      "legacy.FrozenGeometrySnapshot-v3-mixed-le",
+      "legacy.field_source_content.v1"
+    ],
+    "status": "not_computable_offline"
+  },
+  "legacy_scene_labels": [],
+  "links": [
+    {
+      "basis": "RayBeamRenderer.CameraPath (stored NodePath, resolved within the unit)",
+      "from": "xid1_75t8ryggmy3xt6rt3sngmqmmt8",
+      "kind": "camera_path",
+      "to": "xid1_5w5608zkxehjdyjqps2mzj3awa"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_09nmhh138jfvg27xdakzmwqe7d",
+      "kind": "visual_association",
+      "to": "xid1_2c26pxyftxmm64e7jssgc95g1n"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_0d9x32pepd0v1jdtqx489ppgp4",
+      "kind": "visual_association",
+      "to": "xid1_44fqxwcg0sasrcvy13ajy6zrgk"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_0z7b5f2h8rea3ajrvx94e4c9gw",
+      "kind": "visual_association",
+      "to": "xid1_2xbgv4aftdamxxrc9xfmxr01d9"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_14zt4x3bjtpspmmhsdfqqtakya",
+      "kind": "visual_association",
+      "to": "xid1_1ccas3ax7hmmkcfpkymdc4vfep"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_155a9d8g3cgmae69qw9jsc6kwx",
+      "kind": "visual_association",
+      "to": "xid1_225z5w8x5rajt50kk9ts7y5e9b"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_16e29rze8vd1hjk9p9eejhygjr",
+      "kind": "visual_association",
+      "to": "xid1_2g69g4zg1rx68z0p81japsejz8"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_1zsf1naet4e379n0bcs40vr69g",
+      "kind": "visual_association",
+      "to": "xid1_5kky0nzqzyan85mvm5vp5d5gp6"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_3a9z7g69x7g23nsnq9pnxxyyym",
+      "kind": "visual_association",
+      "to": "xid1_2aw7bt1tfebybjxppy7spqcppg"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_3shesd0nrb22fdhps04zk5veq4",
+      "kind": "visual_association",
+      "to": "xid1_7pnzhse5txenpjyrkhqsbcbkrj"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_3yryj5cacpngmjgges96mvhf3h",
+      "kind": "visual_association",
+      "to": "xid1_5kfc2nsykny1t698c0frk8sgkq"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_4nw6mstrh4e35nerf5xy5cd82q",
+      "kind": "visual_association",
+      "to": "xid1_4b3skdwnppnknaherq52dqkpnf"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_4rvvhvd56505m45fr9tr8b6wx9",
+      "kind": "visual_association",
+      "to": "xid1_5vd9nkk9y59g3ttmm9qg4cqgsd"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_4zen1dbjazmn4xj0rav4yagkdg",
+      "kind": "visual_association",
+      "to": "xid1_4d4mrt1c0f3vatwjzt48jnpnd5"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_5kgawgbpxqcm3mgvh13383rdwe",
+      "kind": "visual_association",
+      "to": "xid1_0nfc3m7ndz6qfdk078zc3aewea"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_7fzbm7wktphchgg5hawye9tyh1",
+      "kind": "visual_association",
+      "to": "xid1_1thg3dcwsn8n54t597ntg9aee8"
+    },
+    {
+      "basis": "MeshInstance3D is a direct child of the body (visual association only)",
+      "from": "xid1_7h2akmwtgzdp1p16zseq62rwej",
+      "kind": "visual_association",
+      "to": "xid1_2y8md78jwj30g2tjn57g1eex0c"
+    }
+  ],
+  "mode": "authoritative",
+  "not_measurement_authority": true,
+  "parser_profile": "asi-tscn-profile-r0.1",
+  "resources": [
+    {
+      "digest": "asi1.resource:0e212d645e3801d3e1bfa054fef9cfa25d13c0b94d5e6d401105f51d0d5aa834",
+      "locators": [
+        {
+          "file": "Fixtures/fixture_grin_basic_visual.tscn",
+          "id": "SphereShape3D_dot",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "SphereShape3D",
+        "props": {
+          "radius": {
+            "t": "float",
+            "v": "f32:3f0ccccd"
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:9e751171d618124395d72902e8c1e98f8c1cc816d4cb28133145434864c534a6",
+      "locators": [
+        {
+          "file": "Fixtures/fixture_grin_basic_visual.tscn",
+          "id": "BoxShape3D_backdrop",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "BoxShape3D",
+        "props": {
+          "size": {
+            "t": "Vector3",
+            "v": [
+              "f32:41e00000",
+              "f32:41900000",
+              "f32:3e800000"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:f3c9f976ed569c54df495e07edc61fed3e64fa6d9d4052cd68ddb5eb4b58cd48",
+      "locators": [
+        {
+          "file": "Fixtures/fixture_grin_basic_visual.tscn",
+          "id": "SphereMesh_dot",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "SphereMesh",
+        "props": {
+          "height": {
+            "t": "float",
+            "v": "f32:3f8ccccd"
+          },
+          "radius": {
+            "t": "float",
+            "v": "f32:3f0ccccd"
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:fcb75c8bfd02e062094ea6025daf35df8ed3c5b34fb5b15f131dc0b8a91324b7",
+      "locators": [
+        {
+          "file": "Fixtures/fixture_grin_basic_visual.tscn",
+          "id": "BoxMesh_backdrop",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "BoxMesh",
+        "props": {
+          "size": {
+            "t": "Vector3",
+            "v": [
+              "f32:41e00000",
+              "f32:41900000",
+              "f32:3e800000"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "scene_unit_id": "xprimeray.fixtures.grin_basic_visual",
+  "schema": "xprimeray.asi.inventory.r0.1",
+  "sidecar": {
+    "path": "tools/scene_inventory/inventories/fixture_grin_basic_visual.asi.sidecar.json",
+    "raw_sha256": "e6437524995484924ab97054b38db9c4d580466b747e6a71a0bb778bd5922853"
+  },
+  "source": {
+    "kind": "tscn_text",
+    "path": "Fixtures/fixture_grin_basic_visual.tscn",
+    "raw_sha256": "637d69ba549f9620fe8042dc988f2830af3362dcaa5e12fc362b17a093b73b4f"
+  },
+  "type_profiles": [
+    {
+      "classification_table": "asi-class-r1.0-candidate",
+      "engine": "godot-4.5",
+      "profile_id": "godot45.Camera3D",
+      "script_blob_sha256": null,
+      "script_git_blob": null,
+      "script_path": null
+    },
+    {
+      "classification_table": "asi-class-r1.0-candidate",
+      "engine": "godot-4.5",
+      "profile_id": "godot45.CollisionShape3D",
+      "script_blob_sha256": null,
+      "script_git_blob": null,
+      "script_path": null
+    },
+    {
+      "classification_table": "asi-class-r1.0-candidate",
+      "engine": "godot-4.5",
+      "profile_id": "godot45.MeshInstance3D",
+      "script_blob_sha256": null,
+      "script_git_blob": null,
+      "script_path": null
+    },
+    {
+      "classification_table": "asi-class-r1.0-candidate",
+      "engine": "godot-4.5",
+      "profile_id": "godot45.Node3D",
+      "script_blob_sha256": null,
+      "script_git_blob": null,
+      "script_path": null
+    },
+    {
+      "classification_table": "asi-class-r1.0-candidate",
+      "engine": "godot-4.5",
+      "profile_id": "godot45.StaticBody3D",
+      "script_blob_sha256": null,
+      "script_git_blob": null,
+      "script_path": null
+    },
+    {
+      "classification_table": "asi-class-r1.0-candidate",
+      "engine": "godot-4.5",
+      "profile_id": "script.FieldSource3D",
+      "script_blob_sha256": "ade83c28ace2e79d293ca598626bdc5455a974cfc0867c17fb3c27867d0e2e4a",
+      "script_git_blob": "81dfe16184f13a9a166a3282b69fba62fd6aa93d",
+      "script_path": "res://FieldSource3D.cs"
+    },
+    {
+      "classification_table": "asi-class-r1.0-candidate",
+      "engine": "godot-4.5",
+      "profile_id": "script.RayBeamRenderer",
+      "script_blob_sha256": "21575457167736e88cbee2c9e8c07df2831478c730c896d8e0f7205ac51b4358",
+      "script_git_blob": "1be0a92cded038744e8348cb3a85d7f2661f7886",
+      "script_path": "res://RayBeamRenderer.cs"
+    }
+  ],
+  "unit_system": {
+    "frame": "godot_right_handed_y_up_negative_z_forward",
+    "length": "godot_unit",
+    "metres_per_unit": null
+  }
+}
