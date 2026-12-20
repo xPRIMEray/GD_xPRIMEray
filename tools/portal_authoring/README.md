@@ -22,12 +22,16 @@ Reading `get_property_list()` on a `ShaderMaterial` also resets a `Vector3` assi
 
 `SuspendedPortalGalleryController.authored_world` selects how the world is built:
 
-- **false (default, identity-qualified).** The historical procedural construction order of `1aab0a80`, with only the
-  presentation-only `DecorativeFieldRings` authored (it loads after the last protected node). Direct Gallery H2 and
-  Workbench H1 K1/K2/K3 equal Codex's recorded base (see the evidence record named in the commit).
+- **false (default, `canonical_procedural`).** The exact historical procedural construction order of `1aab0a80`,
+  including the procedural `DecorativeFieldRings`. No PackedScene is loaded during world construction: any load before
+  the player/camera/renderer/film exist shifts every later ObjectDB id (the first M3 candidate failed H2 K3 this way).
+  `compare_checkpoint_ids.py` checks every common checkpoint node, not only the scientific groups.
 - **true (editable authored world).** Lighting, both chambers, portals and boundaries come from `Experiences/Authoring/`.
   Structurally identical (`compare_gallery_signatures.py`: 0 differences) but the instance-id epoch (K3) shifts because
   instance ids depend on every allocation made before a protected node. It is not identity-neutral.
+  It is labelled `authored_k3_unqualified` in the semantic scene id (`suspended-portal-gallery-v0+authored_k3_unqualified`),
+  the presentation diagnostics, the HUD text, screenshot names and capture logs. Formal acquisition cannot carry that
+  identity in its evidence contract, so `FilmController.formal_refusal_reason` makes Formal/SNAPSHOT fail closed there.
 
 The geometry zoo and suspended support are procedural in both modes: their collision shapes carry engine auto-names
 (`@CollisionShape3D@N`) that feed the canonical primitive ids, and Godot rejects `@` in authored node names.
