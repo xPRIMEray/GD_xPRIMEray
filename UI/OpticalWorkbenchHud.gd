@@ -141,6 +141,10 @@ const LEDGER_NOT_RECORDED := "not_recorded"
 const LEDGER_UNKNOWN := "unknown"
 
 
+# The key that toggles the recorder in the host scene (Workbench: L; Gallery: Shift+L, because plain L is Labels).
+var recorder_key_hint := "L"
+
+
 func recorder_configured() -> bool:
 	return _film != null and bool(_film.get("RecordFormalTransportLedger"))
 
@@ -178,8 +182,8 @@ func _recorder_texts() -> Dictionary:
 		_:
 			sealed_text += "unknown (build lacks the status)"
 	return {
-		"button": "Recorder (L): %s" % ("ON" if configured else "OFF"),
-		"tooltip": "Configured recorder for the NEXT Formal acquisition (L). Does not change a sealed acquisition; locked while one is acquiring.",
+		"button": "Recorder (%s): %s" % [recorder_key_hint, "ON" if configured else "OFF"],
+		"tooltip": "Configured recorder for the NEXT Formal acquisition (%s). Does not change a sealed acquisition; locked while one is acquiring." % recorder_key_hint,
 		"ledger": sealed_text,
 	}
 

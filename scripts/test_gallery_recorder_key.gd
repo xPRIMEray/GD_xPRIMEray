@@ -33,6 +33,20 @@ func _initialize() -> void:
 	_key(gallery, KEY_L, true)
 	_assert(bool(film.get("RecordFormalTransportLedger")) == start, "second Shift+L restores the recorder")
 
+	# The Gallery's embedded shared Optics HUD names the Gallery key, and its button follows the same configured state.
+	var hud: Node = gallery.get("_optics_hud")
+	_assert(hud != null, "gallery composes the shared Optics HUD")
+	if hud != null:
+		var btn := hud.get_node("Margin/Vbox/RecorderRow/RecorderBtn") as Button
+		hud.call("_refresh")
+		_assert(btn.text.find("(Shift+L)") >= 0 and btn.tooltip_text.find("(Shift+L)") >= 0, "Gallery HUD recorder button names Shift+L, not L")
+		_key(gallery, KEY_L, true)
+		hud.call("_refresh")
+		_assert(btn.text.find("ON" if not start else "OFF") >= 0, "Gallery HUD button follows Shift+L")
+		_key(gallery, KEY_L, true)
+		hud.call("_refresh")
+		_assert(btn.text.find("ON" if start else "OFF") >= 0, "Gallery HUD button follows the restored recorder")
+
 	gallery.call("set", "_full_hud", true)
 	gallery.call("_apply_hud_layout")
 	gallery.call("_update_presentation_hud")

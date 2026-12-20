@@ -137,6 +137,7 @@ func _compose_optics_hud() -> void:
 		return
 	_optics_hud = scene.instantiate() as Control
 	_optics_hud.name = "OpticalWorkbenchHud"
+	_optics_hud.set("recorder_key_hint", "Shift+L")  # plain L owns Labels in the Gallery
 	# Relative to CanvasLayer/HUDRoot/OpticalWorkbenchHud.
 	_optics_hud.set("film_camera_path", NodePath("../../../GrinFilmCamera"))
 	_optics_hud.set("ray_beam_renderer_path", NodePath("../../../RayBeamRenderer"))
