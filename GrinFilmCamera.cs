@@ -5473,6 +5473,8 @@ private sealed class OverlayRollingWindow
 
 	public ProbeViewMode CurrentProbeView => _probeViewMode;
 	public bool ProbeViewAvailable => _sealedProbeViewAvailable;
+	/// <summary>Read-only: true when the CURRENT sealed Formal acquisition recorded a transport ledger (the recorder was on when it started). Distinct from the configured RecordFormalTransportLedger, which only governs the next acquisition. Passive getter; no state is touched.</summary>
+	public bool SealedFormalTransportLedgerAvailable => _sealedProbeViewAvailable && _sealedFormalTransportObservationSnapshot != null;
 	public int SealedProbeViewGeneration => _sealedProbeViewGeneration;
 	public int ProbeProfileIndex => (int)SelectedProbeProfile;
 	public int ProbeProfileCount => ProbeProfileCatalog.Count;
