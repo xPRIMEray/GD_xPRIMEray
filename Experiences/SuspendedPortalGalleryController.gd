@@ -216,7 +216,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rings_visible = not _rings_visible
 		_decorative_rings.visible = _rings_visible
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_L:
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_L and event.shift_pressed:
+		# Visual R1: Shift+L configures the Formal transport recorder; plain L keeps owning Labels.
+		toggle_recorder_configured()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_L and not event.shift_pressed:
 		_labels_visible = not _labels_visible
 		for label in _diagnostic_labels:
 			label.visible = _labels_visible
@@ -235,6 +239,34 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
 		_capture_current_viewport(bool(event.shift_pressed))
 		get_viewport().set_input_as_handled()
+
+
+# --- Formal transport recorder (Visual R1) ------------------------------------------------------------------------
+# Same two facts as the Workbench Optics HUD: the CONFIGURED recorder (next Formal acquisition only) is shown apart
+# from the SEALED acquisition's actual ledger availability. The toggle is refused while a Formal acquisition runs.
+func recorder_configured() -> bool:
+	return _film_camera != null and bool(_film_camera.get("RecordFormalTransportLedger"))
+
+
+func toggle_recorder_configured() -> bool:
+	if _film_camera == null or bool(_film_camera.get("CathedralSnapshotLifecycleActive")):
+		return false
+	_film_camera.set("RecordFormalTransportLedger", not recorder_configured())
+	_update_presentation_hud()
+	return true
+
+
+func sealed_ledger_state() -> String:
+	if _film_camera == null or not bool(_film_camera.get("ProbeViewAvailable")):
+		return "no sealed acquisition"
+	var available: Variant = _film_camera.get("SealedFormalTransportLedgerAvailable")
+	if typeof(available) != TYPE_BOOL:
+		return "unknown"
+	return "recorded" if available else "NOT recorded"
+
+
+func recorder_status_text() -> String:
+	return "Recorder (Shift+L): %s · sealed ledger: %s" % ["ON" if recorder_configured() else "OFF", sealed_ledger_state()]
 
 
 func get_player() -> CharacterBody3D:
@@ -331,7 +363,7 @@ func _apply_hud_layout() -> void:
 	_truth_panel.custom_minimum_size = Vector2.ZERO
 	_truth_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if _full_hud:
-		_truth_panel.size = Vector2(400.0, 303.0 if authored_world else 285.0)
+		_truth_panel.size = Vector2(400.0, 323.0 if authored_world else 305.0)
 		_truth_label.add_theme_font_size_override("font_size", 13)
 	else:
 		_truth_panel.size = Vector2(350.0, 132.0 if authored_world else 116.0)
@@ -378,6 +410,8 @@ func _update_presentation_hud() -> void:
 		# construction. Reassert the compact bounds after replacing that text so
 		# the obsolete child minimum cannot keep the old footprint alive.
 		_truth_panel.size = Vector2(350.0, 132.0 if authored_world else 116.0)
+	if _full_hud:
+		_truth_label.text += "\n" + recorder_status_text()
 
 
 ## Conspicuous only in authored mode; canonical text is unchanged.
