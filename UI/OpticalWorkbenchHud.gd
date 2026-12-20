@@ -41,6 +41,8 @@ const PRESET_MOTION   := {"label": "Motion",   "steps": 0,   "scale": 0.25, "pro
 @onready var _q_prev: Button                 = $Margin/Vbox/QRow/QPrevBtn
 @onready var _q_label: Label                 = $Margin/Vbox/QRow/QLabel
 @onready var _q_next: Button                 = $Margin/Vbox/QRow/QNextBtn
+@onready var _recorder_btn: Button           = $Margin/Vbox/RecorderRow/RecorderBtn
+@onready var _ledger_label: Label            = $Margin/Vbox/RecorderRow/LedgerLabel
 @onready var _timer: Timer                   = $RefreshTimer
 
 var _film: Node
@@ -69,6 +71,7 @@ func _ready() -> void:
 	_reset_btn.pressed.connect(_on_reset)
 	_q_prev.pressed.connect(_on_q_step.bind(true))
 	_q_next.pressed.connect(_on_q_step.bind(false))
+	_recorder_btn.pressed.connect(func(): toggle_recorder_configured())
 	_steps_spin.value_changed.connect(_on_steps_changed)
 	_profile_option.item_selected.connect(_on_profile_selected)
 	if _film != null and _film.has_signal("ProbeProfileChanged"):
@@ -124,6 +127,61 @@ func _on_q_step(reverse: bool) -> void:
 	if _controller != null and _controller.has_method("HandleProbeViewGuiInput"):
 		_controller.call("HandleProbeViewGuiInput", reverse)
 	_refresh()
+
+
+# --- Formal transport recorder (GrinFilmCamera.RecordFormalTransportLedger) -----------------------------------------
+# Two different facts are shown and must never be conflated:
+#   configured  - the camera's current setting; it applies to the NEXT Formal acquisition only.
+#   sealed      - whether the CURRENT sealed acquisition actually recorded a ledger (SealedFormalTransportLedgerAvailable).
+# Toggling changes only the configured setting. It never touches a sealed acquisition and is refused while a Formal
+# acquisition is in flight (the recorder is captured when that acquisition starts).
+const LEDGER_NO_SEALED := "no_sealed_acquisition"
+const LEDGER_RECORDED := "recorded"
+const LEDGER_NOT_RECORDED := "not_recorded"
+const LEDGER_UNKNOWN := "unknown"
+
+
+func recorder_configured() -> bool:
+	return _film != null and bool(_film.get("RecordFormalTransportLedger"))
+
+
+## Returns true when the configured setting changed. Refused (false) with no camera or while a Formal acquisition runs.
+func toggle_recorder_configured() -> bool:
+	if _film == null or _budget_locked():
+		_refresh()
+		return false
+	_film.set("RecordFormalTransportLedger", not recorder_configured())
+	_refresh()
+	return true
+
+
+## One of LEDGER_*. "unknown" only when the loaded build predates SealedFormalTransportLedgerAvailable.
+func sealed_ledger_state() -> String:
+	if _film == null or not bool(_film.get("ProbeViewAvailable")):
+		return LEDGER_NO_SEALED
+	var available: Variant = _film.get("SealedFormalTransportLedgerAvailable")
+	if typeof(available) != TYPE_BOOL:
+		return LEDGER_UNKNOWN
+	return LEDGER_RECORDED if available else LEDGER_NOT_RECORDED
+
+
+func _recorder_texts() -> Dictionary:
+	var configured := recorder_configured()
+	var sealed_text := "Sealed acquisition ledger: "
+	match sealed_ledger_state():
+		LEDGER_NO_SEALED:
+			sealed_text += "no sealed acquisition"
+		LEDGER_RECORDED:
+			sealed_text += "recorded"
+		LEDGER_NOT_RECORDED:
+			sealed_text += "NOT recorded (recorder was off)"
+		_:
+			sealed_text += "unknown (build lacks the status)"
+	return {
+		"button": "Recorder (L): %s" % ("ON" if configured else "OFF"),
+		"tooltip": "Configured recorder for the NEXT Formal acquisition (L). Does not change a sealed acquisition; locked while one is acquiring.",
+		"ledger": sealed_text,
+	}
 
 
 func _on_probe_profile_changed(_stable_id, _display_name, _index) -> void:
@@ -190,6 +248,11 @@ func _refresh() -> void:
 	for b in [_preset_baseline, _preset_extended, _preset_detail, _preset_motion, _reset_btn]:
 		b.disabled = _film == null or locked
 	var sealed := _film != null and bool(_film.get("ProbeViewAvailable"))
+	var recorder_texts := _recorder_texts()
+	_recorder_btn.text = recorder_texts["button"]
+	_recorder_btn.tooltip_text = recorder_texts["tooltip"]
+	_recorder_btn.disabled = _film == null or locked
+	_ledger_label.text = recorder_texts["ledger"]
 	_q_prev.disabled = _controller == null or not sealed
 	_q_next.disabled = _controller == null or locked
 	if _film == null:

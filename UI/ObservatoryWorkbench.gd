@@ -69,11 +69,22 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_ESCAPE:
 			_set_workbench_open(not _workbench_open)
 			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_L and not event.ctrl_pressed and not event.alt_pressed and not event.meta_pressed:
+			_toggle_recorder_from_key()
+			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_H and not _workbench_open and not _pixel_life_open:
 			_closed_presentation_level = PRESENTATION_INSTRUMENT if _closed_presentation_level == PRESENTATION_EXPLORE else PRESENTATION_EXPLORE
 			_apply_presentation_level(_closed_presentation_level)
 			_update_hint()
 			get_viewport().set_input_as_handled()
+
+
+## L toggles the CONFIGURED Formal transport recorder through the shared Optics HUD, the one owner of that logic.
+## It works with the Inspect dock open or closed; the HUD refuses while a Formal acquisition is running.
+func _toggle_recorder_from_key() -> void:
+	var hud := _tabs.get_node_or_null("Optics") if _tabs != null else null
+	if hud != null and hud.has_method("toggle_recorder_configured"):
+		hud.call("toggle_recorder_configured")
 
 
 func _unhandled_input(event: InputEvent) -> void:
