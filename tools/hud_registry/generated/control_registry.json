@@ -2524,8 +2524,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-     "script_sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b",
+     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
      "state_conditions": []
     }
    ],
@@ -2605,8 +2605,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-     "script_sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b",
+     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2642,8 +2642,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-     "script_sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b",
+     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2731,8 +2731,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-     "script_sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b",
+     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
      "state_conditions": []
     }
    ],
@@ -2814,8 +2814,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-     "script_sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b",
+     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
      "state_conditions": [
       {
        "atom": "_focus_owns_text_input()",
@@ -2901,8 +2901,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-     "script_sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b",
+     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
      "state_conditions": []
     }
    ],
@@ -2983,8 +2983,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-     "script_sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b",
+     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
      "state_conditions": []
     }
    ],
@@ -3063,8 +3063,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-     "script_sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b",
+     "script_git_blob": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+     "script_sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315",
      "state_conditions": []
     }
    ],
@@ -5980,9 +5980,9 @@
     "sha256": "1d42c7837ddf1bacef356a296be5136f4f83e5fffb44efefe5170a5b972ce87c"
    },
    "Experiences/SuspendedPortalGalleryController.gd": {
-    "bytes": 49910,
-    "git_blob_sha1": "72cf05cdedf983ed1a257d2f35b1cffc1b40c4b1",
-    "sha256": "54efa7f1c2d74836034aa7eeb849c6d99718535053266c0be9ff8c5e0fae978b"
+    "bytes": 49908,
+    "git_blob_sha1": "a9d49c70f13168bb606c987f2a2d544c0fd56d2d",
+    "sha256": "4cc452f4f44dc9a8d32ed066385e500cc1e9384c699eb2e2a1c7d3e37f0dc315"
    },
    "FieldGrid3D.cs": {
     "bytes": 3239,
