@@ -147,7 +147,7 @@
   },
   {
    "anchors": [
-    "cc49b24d3a95001cd6630192bd1d20ccfae13f8c84529acc5ccc1dba0723fa8c"
+    "c2be1062b777c663f879915e28b7f3af3f792c9f07951c1d6adbe8ff4cd602c2"
    ],
    "authoritative_state_owner": "ObservatoryWorkbench._closed_presentation_level",
    "control_id": "workbench.presentation.h",
@@ -1262,7 +1262,7 @@
   },
   {
    "anchors": [
-    "a7eb2aa3f909a3024530dac9f766cb979fa2c627702cf18f12b1f394fb932e09"
+    "15b1cfeaf1e6f1d49ffbefe9030b79652befd682076c21c938c9a8dc952a4cb1"
    ],
    "authoritative_state_owner": "SuspendedPortalGalleryController._labels_visible",
    "control_id": "gallery.labels.l",
@@ -1286,7 +1286,7 @@
   },
   {
    "anchors": [
-    "a40257dac2f406cda79b21fd3728f6246271f4c952d3e6caaea6931a9725aa7d"
+    "7a61934c025cc14048f06850e8b69ac43de76136f1f5ef58ba89477807466fc2"
    ],
    "authoritative_state_owner": "SuspendedPortalGalleryController._full_hud",
    "control_id": "gallery.presentation.h",
@@ -1310,7 +1310,7 @@
   },
   {
    "anchors": [
-    "7768a208102b392edd294a416c66fa932e2bb49f8a77752d7ddf058930028c84"
+    "d398f4ebadce4c5828d6b5d6dd51aab5472fbed6b148d6bb6ba26c7d7691b3c4"
    ],
    "authoritative_state_owner": "SuspendedPortalGalleryController capture",
    "control_id": "gallery.capture.f10",
@@ -1334,7 +1334,62 @@
   },
   {
    "anchors": [
-    "f437f10d513c88e86ef9b35cf571d41d89df41f0b9850fe6499dc5b1a0f9f392"
+    "da81adee619d815d51e0bdcdb41dcec31997f025920800f3a87448c19503569d"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.RecordFormalTransportLedger (configured; next acquisition only)",
+   "control_id": "workbench.recorder.l",
+   "effect_class": "selected_future_policy",
+   "help_tokens": [
+    "L"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "_toggle_recorder_from_key",
+   "label": "L Formal recorder",
+   "match": {
+    "function": "_input",
+    "inputs": [
+     "key:KEY_L"
+    ],
+    "script": "UI/ObservatoryWorkbench.gd"
+   },
+   "notes": "Handled in _input (before GUI), blocked while a text field has focus and without Ctrl/Alt/Meta. Delegates to the shared Optics HUD owner (OpticalWorkbenchHud.toggle_recorder_configured), which refuses while a Formal acquisition lifecycle is active. Changes only the configured recorder for the NEXT acquisition; the sealed acquisition's ledger availability is read-only (GrinFilmCamera.SealedFormalTransportLedgerAvailable). Workbench only: the Gallery owns L for Labels.",
+   "observables": [
+    "film.recorder_configured"
+   ],
+   "scientific_effect": "configures whether the next Formal acquisition records the ordered transport ledger; no sealed evidence changes"
+  },
+  {
+   "anchors": [
+    "f3412f82e2764d7c6b7f48d3d77b33dd478f97a57ef302b09be38f0593a9eeb0"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.RecordFormalTransportLedger (configured; next acquisition only)",
+   "control_id": "gallery.recorder.shift_l",
+   "effect_class": "selected_future_policy",
+   "help_tokens": [
+    "Shift+L"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "toggle_recorder_configured",
+   "label": "Shift+L Formal recorder",
+   "match": {
+    "function": "_unhandled_input",
+    "inputs": [
+     "key:KEY_L"
+    ],
+    "modifiers_required": [
+     "shift"
+    ],
+    "script": "Experiences/SuspendedPortalGalleryController.gd"
+   },
+   "notes": "Shift+L; plain L keeps toggling Labels. Refused while a Formal acquisition lifecycle is active. Changes only the configured recorder for the NEXT acquisition; the full HUD shows the sealed acquisition's ledger availability separately (GrinFilmCamera.SealedFormalTransportLedgerAvailable).",
+   "observables": [
+    "film.recorder_configured"
+   ],
+   "scientific_effect": "configures whether the next Formal acquisition records the ordered transport ledger; no sealed evidence changes"
+  },
+  {
+   "anchors": [
+    "125407b280b67e44bb16eb597123dc9e419d6a8001924b7294595481a75fe61f"
    ],
    "authoritative_state_owner": "SuspendedPortalGalleryController._optics_cursor_open",
    "control_id": "gallery.optics_cursor.t",
@@ -1387,7 +1442,8 @@
   "pixel_life.selected_event",
   "pixel_life.show_unavailable",
   "pixel_life.rows",
-  "input.mouse_mode"
+  "input.mouse_mode",
+  "film.recorder_configured"
  ],
  "routes": [
   {
@@ -1861,6 +1917,23 @@
    },
    "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice; sealed-snapshot authority is unchanged. Reachable only in workbench.inspect (Optics tab of the SideDock; film and player input are disabled there). ",
    "scientific_effect": "selects the probe profile and its LIVE policy; an active acquisition keeps its frozen request; sealed evidence unchanged"
+  },
+  {
+   "anchors": [
+    "f26cb92cbf2da5f18021a5d70f66f3be60d17e170275e77f0af72cb61ad9be43"
+   ],
+   "authoritative_state_owner": "GrinFilmCamera.RecordFormalTransportLedger (configured; next acquisition only)",
+   "control_id": "gui.optics.recorder",
+   "effect_class": "selected_future_policy",
+   "invoked_setter": "toggle_recorder_configured",
+   "label": "Optics Formal recorder toggle",
+   "match": {
+    "script": "UI/OpticalWorkbenchHud.gd",
+    "signal": "pressed",
+    "source": "_recorder_btn"
+   },
+   "notes": "Inert while a Formal acquisition lifecycle is active (GrinFilmCamera.CathedralSnapshotLifecycleActive): the handler returns and the control is disabled with a visible lock notice. Reachable only in workbench.inspect (Optics tab of the SideDock). Same owner as the L key. The status line below the button reports the CURRENT sealed acquisition's ledger availability separately.",
+   "scientific_effect": "configures whether the next Formal acquisition records the ordered transport ledger; no sealed evidence changes"
   }
  ],
  "schema": "xPRIMEray.HudRegistryAnnotations",
