@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="Environment" id="Environment_ker3l"]
+background_mode = 1
+background_color = Color(0.0627451, 0.08235294, 0.14901961, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72156864, 0.7921569, 0.9098039, 1)
+ambient_light_energy = 0.48
+
+[node name="Lighting" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ker3l")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.88294756, 0.36994863, -0.2890356, 0, 0.6156615, 0.7880107, 0.46947157, -0.6957722, 0.5435968, 0, 0, 0)
+light_color = Color(1, 0.9411765, 0.8235294, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="PortalFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 1)
+light_color = Color(0.28235295, 0.84705883, 1, 1)
+light_energy = 2.2
+omni_range = 8.0
+
+[node name="ZooFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -5)
+light_color = Color(1, 0.3529412, 0.78431374, 1)
+light_energy = 1.4
+omni_range = 11.0

@@ -1,0 +1,73 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Wormhole/WormholePortal.cs" id="1_3ssgc"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_gtbhi"]
+radius = 1.1
+height = 2.2
+radial_segments = 48
+rings = 24
+
+[sub_resource type="SphereMesh" id="SphereMesh_kow0h"]
+radius = 1.1
+height = 2.2
+radial_segments = 48
+rings = 24
+
+[node name="PortalSystem" type="Node3D"]
+
+[node name="SuspendedPortal" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -1)
+script = ExtResource("1_3ssgc")
+LinkedPortalPath = NodePath("../ArrivalPortal")
+WormholeId = "suspended_gallery"
+LinkedWormholeId = "diagnostic_arrival"
+ParentRegionId = "suspended_gallery"
+ChildRegionId = "diagnostic_arrival"
+ThroatRadius = 1.1
+EnablePhaseLockedRemap = false
+Radius = 1.1
+ExitOffset = 0.4
+PortalSurfacePath = NodePath("PortalSurface")
+PortalViewportPath = NodePath("PortalViewport")
+PortalCameraPath = NodePath("PortalViewport/PortalCamera")
+PortalTextureSize = 384
+
+[node name="PortalSurface" type="MeshInstance3D" parent="SuspendedPortal"]
+layers = 2
+mesh = SubResource("SphereMesh_gtbhi")
+
+[node name="PortalViewport" type="SubViewport" parent="SuspendedPortal"]
+size = Vector2i(384, 384)
+
+[node name="PortalCamera" type="Camera3D" parent="SuspendedPortal/PortalViewport"]
+near = 0.01
+far = 400.0
+
+[node name="ArrivalPortal" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -60)
+script = ExtResource("1_3ssgc")
+LinkedPortalPath = NodePath("../SuspendedPortal")
+WormholeId = "diagnostic_arrival"
+LinkedWormholeId = "suspended_gallery"
+ParentRegionId = "diagnostic_arrival"
+ChildRegionId = "suspended_gallery"
+ThroatRadius = 1.1
+EnablePhaseLockedRemap = false
+Radius = 1.1
+ExitOffset = 0.4
+PortalSurfacePath = NodePath("PortalSurface")
+PortalViewportPath = NodePath("PortalViewport")
+PortalCameraPath = NodePath("PortalViewport/PortalCamera")
+PortalTextureSize = 384
+
+[node name="PortalSurface" type="MeshInstance3D" parent="ArrivalPortal"]
+layers = 2
+mesh = SubResource("SphereMesh_kow0h")
+
+[node name="PortalViewport" type="SubViewport" parent="ArrivalPortal"]
+size = Vector2i(384, 384)
+
+[node name="PortalCamera" type="Camera3D" parent="ArrivalPortal/PortalViewport"]
+near = 0.01
+far = 400.0

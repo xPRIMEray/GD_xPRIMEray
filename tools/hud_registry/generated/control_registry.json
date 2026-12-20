@@ -836,7 +836,7 @@
       "code": "KEY_G",
       "kind": "key"
      },
-     "line": 88,
+     "line": 91,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -848,8 +848,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -872,7 +872,7 @@
       "code": "KEY_G",
       "kind": "key"
      },
-     "line": 88,
+     "line": 91,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -884,8 +884,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -909,7 +909,7 @@
       "code": "KEY_G",
       "kind": "key"
      },
-     "line": 88,
+     "line": 91,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -921,8 +921,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1641,7 +1641,7 @@
       "code": "KEY_BRACKETLEFT",
       "kind": "key"
      },
-     "line": 91,
+     "line": 94,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -1653,8 +1653,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -1728,7 +1728,7 @@
       "code": "KEY_BRACKETRIGHT",
       "kind": "key"
      },
-     "line": 94,
+     "line": 97,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -1740,8 +1740,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -2425,7 +2425,7 @@
       "code": "KEY_N",
       "kind": "key"
      },
-     "line": 97,
+     "line": 100,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2437,8 +2437,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Transport/FilmController.gd",
-     "script_git_blob": "d52385165896053eeeae3305d8ac18c2354403bd",
-     "script_sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289",
+     "script_git_blob": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+     "script_sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642",
      "state_conditions": [
       {
        "atom": "_input_enabled",
@@ -2502,7 +2502,7 @@
    "effect_gates": [],
    "handlers": [
     {
-     "anchor_sha256": "dbd8786220f64e713c15b5948da7370c3dee4097125c847e6c8db0c75e2e6806",
+     "anchor_sha256": "7768a208102b392edd294a416c66fa932e2bb49f8a77752d7ddf058930028c84",
      "calls": [
       "_capture_current_viewport"
      ],
@@ -2512,7 +2512,7 @@
       "code": "KEY_F10",
       "kind": "key"
      },
-     "line": 130,
+     "line": 235,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2524,8 +2524,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": []
     }
    ],
@@ -2593,7 +2593,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 113,
+     "line": 213,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2605,8 +2605,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2630,7 +2630,7 @@
       "code": "KEY_ESCAPE",
       "kind": "key"
      },
-     "line": 113,
+     "line": 213,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2642,8 +2642,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": [
       {
        "atom": "get_tree().current_scene == self",
@@ -2719,7 +2719,7 @@
       "code": "KEY_L",
       "kind": "key"
      },
-     "line": 119,
+     "line": 219,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2731,8 +2731,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": []
     }
    ],
@@ -2745,6 +2745,94 @@
    "notes": "",
    "observables": [
     "gallery.labels"
+   ],
+   "operator_facing": true,
+   "propagation": "consumed",
+   "scene_applicability": {
+    "gallery": "eager",
+    "workbench": "absent"
+   },
+   "scientific_effect": "none",
+   "status_by_context": {
+    "gallery.explore": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "gallery.instrument": {
+     "reason": "dispatch reached; no effect gate holds",
+     "status": "ACTIVE"
+    },
+    "workbench.explore": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.inspect": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.instrument": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.pixel_life": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    },
+    "workbench.text_focus": {
+     "reason": "handler script not instanced in this context",
+     "status": "ABSENT"
+    }
+   }
+  },
+  {
+   "authoritative_state_owner": "SuspendedPortalGalleryController._optics_cursor_open",
+   "control_id": "gallery.optics_cursor.t",
+   "effect_class": "presentation",
+   "effect_gates": [],
+   "handlers": [
+    {
+     "anchor_sha256": "f437f10d513c88e86ef9b35cf571d41d89df41f0b9850fe6499dc5b1a0f9f392",
+     "calls": [
+      "set_optics_cursor_open",
+      "_focus_owns_text_input"
+     ],
+     "echo": "rejected",
+     "function": "_unhandled_input",
+     "input": {
+      "code": "KEY_T",
+      "kind": "key"
+     },
+     "line": 232,
+     "modifiers": {
+      "alt": "ignored",
+      "ctrl": "ignored",
+      "meta": "ignored",
+      "shift": "ignored"
+     },
+     "phase": "unhandled_input",
+     "phase_rank": 5,
+     "press": "press",
+     "propagation": "consumed",
+     "script": "Experiences/SuspendedPortalGalleryController.gd",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
+     "state_conditions": [
+      {
+       "atom": "_focus_owns_text_input()",
+       "polarity": false
+      }
+     ]
+    }
+   ],
+   "help_tokens": [
+    "T"
+   ],
+   "initiator": "keyboard",
+   "invoked_setter": "set_optics_cursor_open",
+   "label": "T Optics cursor",
+   "notes": "",
+   "observables": [
+    "input.mouse_mode"
    ],
    "operator_facing": true,
    "propagation": "consumed",
@@ -2801,7 +2889,7 @@
       "code": "KEY_H",
       "kind": "key"
      },
-     "line": 124,
+     "line": 224,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2813,8 +2901,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": []
     }
    ],
@@ -2881,7 +2969,7 @@
       "code": "KEY_R",
       "kind": "key"
      },
-     "line": 115,
+     "line": 215,
      "modifiers": {
       "alt": "ignored",
       "ctrl": "ignored",
@@ -2893,8 +2981,8 @@
      "press": "press",
      "propagation": "consumed",
      "script": "Experiences/SuspendedPortalGalleryController.gd",
-     "script_git_blob": "5922f0354242f8e2562ea5122468a25df2d407df",
-     "script_sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d",
+     "script_git_blob": "068bd82f74e1b5421c640f7a34630919eb04a813",
+     "script_sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8",
      "state_conditions": []
     }
    ],
@@ -5708,7 +5796,7 @@
   }
  ],
  "generated_from": {
-  "annotations_sha256": "6228d8a35104dc1206267ff99a6d15fbfa32a76ab6785481046aedc6278b349b",
+  "annotations_sha256": "8bef64f42b52323ea3ed5212a9f3508af1248b6a0953768ab87036108fbf186f",
   "extractor": "xPRIMEray.HudHandlerFacts/1.0",
   "sources": {
    "BoundaryLayerVolume.cs": {
@@ -5722,9 +5810,9 @@
     "sha256": "1d42c7837ddf1bacef356a296be5136f4f83e5fffb44efefe5170a5b972ce87c"
    },
    "Experiences/SuspendedPortalGalleryController.gd": {
-    "bytes": 37513,
-    "git_blob_sha1": "5922f0354242f8e2562ea5122468a25df2d407df",
-    "sha256": "dcf59f469d37d1fd8e0dbc9326d21207ace9f7b5c732603e9bf3d5a2a95e1b0d"
+    "bytes": 48289,
+    "git_blob_sha1": "068bd82f74e1b5421c640f7a34630919eb04a813",
+    "sha256": "8c4d7b476e7e2290cdec133a340852ad119bd324ca1e9606da60d61d19bdc8e8"
    },
    "FieldGrid3D.cs": {
     "bytes": 3239,
@@ -5802,9 +5890,9 @@
     "sha256": "8f07b13b730ae5231bc0b1517d0a8d64fc65c24207934d41b283e3a35bf4cc10"
    },
    "Transport/FilmController.gd": {
-    "bytes": 21147,
-    "git_blob_sha1": "d52385165896053eeeae3305d8ac18c2354403bd",
-    "sha256": "9bc1cb16e2c4d363c3373af3d735ceb4c6e88c8be0b54a6cf07f6ebfb61e1289"
+    "bytes": 21708,
+    "git_blob_sha1": "9ec9c4d1993d17dfbb4869a7c8ff88db03ea5ce0",
+    "sha256": "797185d8f83664b459c80f4b34fb033bcf7218416f150116f8ccec04d27f8642"
    },
    "Transport/HermeticRoomDisplay.tscn": {
     "bytes": 3784,
@@ -6025,7 +6113,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "sets LIVE reach/resolution budget (authored profile, no step override, live scale 0.5); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
@@ -6053,7 +6141,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "sets LIVE reach/resolution budget (authored profile, 350 steps/ray, live scale 1.0); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
@@ -6081,7 +6169,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "sets LIVE reach/resolution budget (authored profile, 160 steps/ray, live scale 0.5); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
@@ -6109,7 +6197,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "sets LIVE reach/resolution budget (Motion profile, no step override, live scale 0.25); configured limits only, not measured reach; no effect on a Formal acquisition or sealed evidence"
@@ -6139,7 +6227,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "selects the probe profile and its LIVE policy; an active acquisition keeps its frozen request; sealed evidence unchanged"
@@ -6168,7 +6256,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "with nothing sealed starts a Formal acquisition (like Q); when sealed cycles the probe view forward"
@@ -6197,7 +6285,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "cycles the sealed probe view backwards; enabled only when a sealed view exists; no acquisition is started by previous"
@@ -6225,7 +6313,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "returns LIVE budget to the scene-authored baseline (authored profile and its live policy, no step override, live scale 0.5)"
@@ -6254,7 +6342,7 @@
     }
    ],
    "scene_applicability": {
-    "gallery": "absent",
+    "gallery": "lazy",
     "workbench": "lazy"
    },
    "scientific_effect": "sets the LIVE steps-per-ray operator override (configured limit, not measured reach); re-applied by the live policy on LIVE entry"
@@ -6929,6 +7017,7 @@
    "Transport/FilmController.gd",
    "Transport/TransportChamberPlayer.gd",
    "UI/InstrumentStatusCard.gd",
+   "UI/OpticalWorkbenchHud.gd",
    "UI/SceneNavigator.gd",
    "Wormhole/WormholePortal.cs"
   ],
@@ -6972,9 +7061,9 @@
  "schema": "xPRIMEray.HudControlRegistry",
  "summary": {
   "acknowledged_unregistered": 0,
-  "controls": 50,
-  "facts": 116,
-  "facts_registered": 87,
+  "controls": 51,
+  "facts": 120,
+  "facts_registered": 88,
   "gui_routes": 30
  },
  "unbound_actions": [

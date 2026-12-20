@@ -4,6 +4,10 @@ signal portal_transport_applied(source_portal: StringName, count: int)
 signal screenshot_captured(path: String, clean: bool, state_restored: bool)
 
 const SEMANTIC_SCENE_ID := "suspended-portal-gallery-v0"
+## World identity. canonical_procedural is the K3-qualified construction; authored_k3_unqualified loads editable
+## PackedScenes before protected nodes, so its ObjectDB identities differ from canonical evidence by design.
+const WORLD_IDENTITY_CANONICAL := "canonical_procedural"
+const WORLD_IDENTITY_AUTHORED := "authored_k3_unqualified"
 const PLAYER_SCENE := preload("res://Transport/TransportChamberPlayer.tscn")
 const PORTAL_SCRIPT := preload("res://Wormhole/WormholePortal.cs")
 const FIELD_SCRIPT := preload("res://FieldSource3D.cs")
@@ -15,12 +19,20 @@ const SCENE_NAVIGATOR := preload("res://UI/SceneNavigator.gd")
 const INSTRUMENT_STATUS_CARD_SCENE := preload("res://UI/InstrumentStatusCard.tscn")
 const CHECKER_SHADER := preload("res://Experiences/checkerboard_3d.gdshader")
 
+const AUTHORING_ROOT := "res://Experiences/Authoring/"
 const PORTAL_CENTER := Vector3(0.0, 2.5, -1.0)
 const ARRIVAL_CENTER := Vector3(0.0, 2.5, -60.0)
 const PORTAL_RADIUS := 1.1
 const EXIT_CLEARANCE := 0.4
 const FIELD_RADIUS := 3.0
 const SCREENSHOT_OUTPUT_ROOT := "res://output/suspended_portal_gallery_v0/captures"
+
+## false (default): the historical construction order, byte-for-byte the procedural world of 1aab0a80, with only
+## the presentation-only rings authored. This is the identity-qualified path: instance-id epochs (K3) depend on every
+## allocation made before the last protected node, so no authored scene may load before it.
+## true: the editable authored world (lighting, chambers, portals, boundaries as scenes under Experiences/Authoring/).
+## Structurally identical (compare_gallery_signatures.py) but K3 instance ids shift; not an identity-neutral path.
+@export var authored_world := false
 
 var transport_application_count := 0
 var last_transport_source := StringName()
@@ -48,6 +60,12 @@ var _diagnostic_labels: Array[Label3D] = []
 var _rings_visible := true
 var _labels_visible := true
 var _full_hud := false
+var _optics_hud: Control
+var _optics_cursor_open := false
+## PackedScene loads performed by world construction. Must be 0 on the canonical path (any load before the protected
+## player/camera/film nodes shifts later ObjectDB ids).
+var authored_scene_load_count := 0
+var _mouse_mode_before_optics: Input.MouseMode = Input.MOUSE_MODE_CAPTURED
 var _hud_visible := true
 var _capture_in_progress := false
 var _capture_thread: Thread
@@ -60,15 +78,27 @@ var auto_reveal_count := 0
 
 
 func _ready() -> void:
-	set_meta("semantic_scene_id", SEMANTIC_SCENE_ID)
+	set_meta("semantic_scene_id", get_semantic_scene_id())
+	set_meta("world_identity", get_world_identity())
 	var world := Node3D.new()
 	world.name = "SuspendedPortalGalleryWorld"
-	_build_lighting(world)
-	_build_main_chamber(world)
-	_build_destination_chamber(world)
+	if authored_world:
+		_add_authored_scene(world, "GalleryLighting", &"Lighting")
+		_add_authored_scene(world, "DiagnosticChamber", &"DiagnosticChamber")
+		_add_authored_scene(world, "DestinationChamber", &"DestinationChamber")
+	else:
+		_build_lighting(world)
+		_build_main_chamber(world)
+		_build_destination_chamber(world)
+	# The geometry zoo and the suspended support own protected collision shapes whose
+	# canonical primitive IDs come from engine auto-names, so they stay procedural and
+	# byte-identical to 1aab0a80 (see tools/portal_authoring/README.md).
 	_build_diagnostic_zoo(world)
 	_build_suspended_support(world)
-	_build_portals_fields_and_boundaries(world)
+	if authored_world:
+		_build_portals_fields_and_boundaries_authored(world)
+	else:
+		_build_portals_fields_and_boundaries(world)
 	_build_player_and_instrument(world)
 	_build_hud(world)
 	add_child(world)
@@ -81,13 +111,83 @@ func _ready() -> void:
 	_arrival_field = world.get_node("ArrivalPortalField") as Node3D
 	_film_camera = world.get_node("GrinFilmCamera")
 	_film_controller = world.get_node("FilmController")
+	if authored_world:
+		# Formal acquisition cannot retain this identity in its evidence contract: refuse it.
+		_film_controller.set("formal_refusal_reason", WORLD_IDENTITY_AUTHORED)
 	_scene_hud_canvas = world.get_node("CanvasLayer") as CanvasLayer
 	_truth_panel = world.get_node("CanvasLayer/HUDRoot/TruthBoundary") as PanelContainer
 	_truth_label = _truth_panel.get_child(0) as Label
 	_decorative_rings = world.get_node("DecorativeFieldRings") as Node3D
 	_camera.current = true
 	_prime_portal_deltas()
+	_compose_optics_hud()
 	call_deferred("_configure_presentation_hud")
+
+
+## The shared Optics HUD (Visual R0) is composed here, after every protected node exists, exactly as the Workbench does.
+## It binds by NodePath to the one GrinFilmCamera, RayBeamRenderer and FilmController already in this world, so the
+## Gallery owns no second acquisition surface. The Gallery has no FieldDialController; the HUD treats it as optional.
+const OPTICS_HUD_SCENE_PATH := "res://UI/OpticalWorkbenchHud.tscn"
+
+
+func _compose_optics_hud() -> void:
+	var scene := load(OPTICS_HUD_SCENE_PATH) as PackedScene
+	if scene == null:
+		push_error("SuspendedPortalGallery: cannot load %s" % OPTICS_HUD_SCENE_PATH)
+		return
+	_optics_hud = scene.instantiate() as Control
+	_optics_hud.name = "OpticalWorkbenchHud"
+	# Relative to CanvasLayer/HUDRoot/OpticalWorkbenchHud.
+	_optics_hud.set("film_camera_path", NodePath("../../../GrinFilmCamera"))
+	_optics_hud.set("ray_beam_renderer_path", NodePath("../../../RayBeamRenderer"))
+	_optics_hud.set("film_controller_path", NodePath("../../../FilmController"))
+	_optics_hud.visible = _full_hud
+	_scene_hud_canvas.get_node("HUDRoot").add_child(_optics_hud)
+	# Bottom-right, growing up and left, so the HUD's own minimum height decides its size.
+	_optics_hud.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_optics_hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_optics_hud.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_optics_hud.offset_left = -318.0
+	_optics_hud.offset_right = -18.0
+	_optics_hud.offset_bottom = -18.0
+	_optics_hud.offset_top = -18.0
+
+
+func is_optics_cursor_open() -> bool:
+	return _optics_cursor_open
+
+
+## Explicit cursor release for the Optics HUD. The player keeps the mouse captured for look control, which would make
+## the HUD's buttons unreachable. Opening records the current mouse mode and shows the cursor (player look is already
+## inert unless the mode is CAPTURED); closing restores the recorded mode, but only if nothing else changed it meanwhile.
+## Opening is refused unless the instrument HUD is shown. No acquisition state is touched here.
+func set_optics_cursor_open(open: bool) -> bool:
+	if open == _optics_cursor_open:
+		return true
+	if open:
+		if _optics_hud == null or not _full_hud or _capture_in_progress:
+			return false
+		_mouse_mode_before_optics = Input.mouse_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_optics_cursor_open = true
+		return true
+	_optics_cursor_open = false
+	var owner_control := get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	if owner_control != null and _optics_hud != null and _optics_hud.is_ancestor_of(owner_control):
+		owner_control.release_focus()
+	if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = _mouse_mode_before_optics
+	return true
+
+
+func _focus_owns_text_input() -> bool:
+	var focus_owner := get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	return focus_owner is LineEdit or focus_owner is TextEdit or focus_owner is SpinBox
+
+
+func _exit_tree() -> void:
+	if _optics_cursor_open:
+		set_optics_cursor_open(false)
 
 
 func _process(delta: float) -> void:
@@ -127,6 +227,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_full_hud = not _full_hud
 		_apply_hud_layout()
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
+		# A focused text field owns the keyboard; _unhandled_input only sees what the GUI did not consume.
+		if not _focus_owns_text_input():
+			set_optics_cursor_open(not _optics_cursor_open)
+			get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
 		_capture_current_viewport(bool(event.shift_pressed))
 		get_viewport().set_input_as_handled()
@@ -144,12 +249,20 @@ func get_arrival_portal() -> Node3D:
 	return _arrival_portal
 
 
+func get_world_identity() -> String:
+	return WORLD_IDENTITY_AUTHORED if authored_world else WORLD_IDENTITY_CANONICAL
+
+
+## Canonical keeps the historical id byte-for-byte; authored mode is a distinct semantic scene.
 func get_semantic_scene_id() -> String:
-	return SEMANTIC_SCENE_ID
+	return SEMANTIC_SCENE_ID + "+" + WORLD_IDENTITY_AUTHORED if authored_world else SEMANTIC_SCENE_ID
 
 
 func get_presentation_diagnostics() -> Dictionary:
 	return {
+		"world_identity": get_world_identity(),
+		"semantic_scene_id": get_semantic_scene_id(),
+		"formal_refusal_reason": String(_film_controller.get("formal_refusal_reason")) if _film_controller != null else "",
 		"truth_rect": _truth_panel.get_global_rect() if _truth_panel != null else Rect2(),
 		"instrument_rect": _instrument_card.get_global_rect() if _instrument_card != null else Rect2(),
 		"film_plate_rect": _film_plate.get_global_rect() if _film_plate != null else Rect2(),
@@ -218,10 +331,10 @@ func _apply_hud_layout() -> void:
 	_truth_panel.custom_minimum_size = Vector2.ZERO
 	_truth_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if _full_hud:
-		_truth_panel.size = Vector2(400.0, 285.0)
+		_truth_panel.size = Vector2(400.0, 303.0 if authored_world else 285.0)
 		_truth_label.add_theme_font_size_override("font_size", 13)
 	else:
-		_truth_panel.size = Vector2(350.0, 116.0)
+		_truth_panel.size = Vector2(350.0, 132.0 if authored_world else 116.0)
 		_truth_label.add_theme_font_size_override("font_size", 14)
 	if _instrument_card != null:
 		_instrument_card.position = Vector2(430.0, 12.0) if _full_hud else Vector2(386.0, 12.0)
@@ -231,6 +344,10 @@ func _apply_hud_layout() -> void:
 		_instrument_card.reset_size()
 	if _film_presentation != null:
 		_film_presentation.visible = _full_hud
+	if _optics_hud != null:
+		_optics_hud.visible = _full_hud
+	if not _full_hud and _optics_cursor_open:
+		set_optics_cursor_open(false)
 	if _legacy_probe_hud_canvas != null:
 		_legacy_probe_hud_canvas.visible = false
 
@@ -243,7 +360,7 @@ func _update_presentation_hud() -> void:
 	var row_cursor := int(_film_camera.get("FilmRowCursor"))
 	var live_row_status := "LIVE row %d" % row_cursor if film_mode == "LIVE" else "row inactive"
 	if _full_hud:
-		_truth_label.text = "THE OPTICAL FUNHOUSE / INSTRUMENT\nP Profile | G Film | Q Formal/View | N LIVE Shading | F Field\nWASD Move | Mouse Look | Shift Sprint | V Walk/Fly\n[ / ] Opacity | Shift+Q Previous | Ctrl+Q Reacquire\nH Explore | R Rings | L Labels | Esc Workbench\nF10 Capture | Shift+F10 Beauty\nDisabled: O Optical-only | E reserved\nF1/F2 renderer debug | F6-F9 legacy macros\n\nField: %s\nRings: %s · Labels: %s\nG cadence: %s · Portal remaps: %d\n\nGodot presentation != transport evidence\nGeometry + contacts + normals authoritative\nRaster materials: presentation only\nN Material (CPU): authored colour at LIVE hit" % [
+		_truth_label.text = _identity_banner() + "THE OPTICAL FUNHOUSE / INSTRUMENT\nP Profile | G Film | Q Formal/View | N LIVE Shading | F Field\nWASD Move | Look | Sprint | V Walk/Fly | T Cursor\n[ / ] Opacity | Shift+Q Previous | Ctrl+Q Reacquire\nH Explore | R Rings | L Labels | Esc Workbench\nF10 Capture | Shift+F10 Beauty\nDisabled: O Optical-only | E reserved\nF1/F2 renderer debug | F6-F9 legacy macros\n\nField: %s\nRings: %s · Labels: %s\nG cadence: %s · Portal remaps: %d\n\nGodot presentation != transport evidence\nGeometry + contacts + normals authoritative\nRaster materials: presentation only\nN Material (CPU): authored colour at LIVE hit" % [
 			_field_structure_truth_text(field_mode),
 			"ON" if _rings_visible else "OFF",
 			"ON" if _labels_visible else "OFF",
@@ -251,7 +368,7 @@ func _update_presentation_hud() -> void:
 			transport_application_count,
 		]
 	else:
-		_truth_label.text = "EXPLORE · V MOVE · F FIELD · H INSTRUMENT\nR %s · L %s · %s · remaps %d\ngeom/hits/normals evidence · raster != transport" % [
+		_truth_label.text = _identity_banner() + "EXPLORE · V MOVE · F FIELD · H INSTRUMENT\nR %s · L %s · %s · remaps %d\ngeom/hits/normals evidence · raster != transport" % [
 			"ON" if _rings_visible else "OFF",
 			"ON" if _labels_visible else "OFF",
 			live_row_status,
@@ -260,7 +377,14 @@ func _update_presentation_hud() -> void:
 		# PanelContainer initially sees the verbose label installed during scene
 		# construction. Reassert the compact bounds after replacing that text so
 		# the obsolete child minimum cannot keep the old footprint alive.
-		_truth_panel.size = Vector2(350.0, 116.0)
+		_truth_panel.size = Vector2(350.0, 132.0 if authored_world else 116.0)
+
+
+## Conspicuous only in authored mode; canonical text is unchanged.
+func _identity_banner() -> String:
+	if not authored_world:
+		return ""
+	return "AUTHORED WORLD · K3 UNQUALIFIED · FORMAL REFUSED\n"
 
 
 # FIELDVIZ-R0: the camera owns the three-state F mode; this text mirrors it truthfully.
@@ -324,7 +448,7 @@ func _capture_current_viewport(clean: bool) -> void:
 		_apply_hud_layout()
 	var timestamp := Time.get_datetime_string_from_system(false, true).replace(":", "-")
 	var mode_name := "beauty" if clean else ("full" if _full_hud else "minimal")
-	var base_name := "%s_%s_%dx%d" % [timestamp, mode_name, image.get_width(), image.get_height()]
+	var base_name := capture_base_name(timestamp, mode_name, image.get_width(), image.get_height())
 	var output_dir := ProjectSettings.globalize_path(SCREENSHOT_OUTPUT_ROOT)
 	DirAccess.make_dir_recursive_absolute(output_dir)
 	var output_path := unique_capture_path(output_dir, base_name)
@@ -346,10 +470,11 @@ func _capture_current_viewport(clean: bool) -> void:
 	)
 	if save_error == OK:
 		last_capture_path = output_path
-		print("[SuspendedPortalCapture] saved=%s clean=%d hudRestored=%d sha256=%s" % [
+		print("[SuspendedPortalCapture] saved=%s clean=%d hudRestored=%d world_identity=%s sha256=%s" % [
 			output_path,
 			1 if clean else 0,
 			1 if last_capture_state_restored else 0,
+			get_world_identity(),
 			FileAccess.get_sha256(output_path),
 		])
 	else:
@@ -358,6 +483,13 @@ func _capture_current_viewport(clean: bool) -> void:
 	screenshot_captured.emit(last_capture_path, clean, last_capture_state_restored)
 	if _pending_reveal:
 		_apply_reveal()
+
+
+## Canonical names are unchanged; authored-world captures carry the identity token so they cannot be mistaken for canonical evidence.
+func capture_base_name(timestamp: String, mode_name: String, width: int, height: int) -> String:
+	if authored_world:
+		return "%s_%s_%s_%dx%d" % [timestamp, WORLD_IDENTITY_AUTHORED, mode_name, width, height]
+	return "%s_%s_%dx%d" % [timestamp, mode_name, width, height]
 
 
 ## Capture names have one-second resolution. A second capture of the same mode within that second keeps the
@@ -452,6 +584,50 @@ func _build_destination_chamber(world: Node3D) -> void:
 	_add_box_surface(room, "RightWall", Vector3(0.3, 7.0, 16.0), center + Vector3(8.0, 3.5, 0.0), neutral, true)
 
 
+func _build_portals_fields_and_boundaries(world: Node3D) -> void:
+	var holder := Node3D.new()
+	holder.name = "PortalSystem"
+	var source := _make_portal("SuspendedPortal", PORTAL_CENTER, NodePath("../ArrivalPortal"), "suspended_gallery", "diagnostic_arrival")
+	var arrival := _make_portal("ArrivalPortal", ARRIVAL_CENTER, NodePath("../SuspendedPortal"), "diagnostic_arrival", "suspended_gallery")
+	holder.add_child(source)
+	holder.add_child(arrival)
+	world.add_child(holder)
+
+	_source_field = _make_field("SuspendedPortalField", PORTAL_CENTER)
+	_arrival_field = _make_field("ArrivalPortalField", ARRIVAL_CENTER)
+	world.add_child(_source_field)
+	world.add_child(_arrival_field)
+
+	var source_boundary := _make_boundary("SuspendedPortalBoundary", PORTAL_CENTER, NodePath("../ArrivalPortalBoundary"))
+	var arrival_boundary := _make_boundary("ArrivalPortalBoundary", ARRIVAL_CENTER, NodePath("../SuspendedPortalBoundary"))
+	world.add_child(source_boundary)
+	world.add_child(arrival_boundary)
+	# Canonical path: the exact historical procedural rings (K3). Loading any PackedScene here,
+	# before the player/camera/renderer/film exist, shifts every later ObjectDB id.
+	_add_radial_field_rings(world)
+
+
+func _add_radial_field_rings(world: Node3D) -> void:
+	var rings := Node3D.new()
+	rings.name = "DecorativeFieldRings"
+	rings.position = PORTAL_CENTER
+	rings.add_to_group("presentation_only")
+	var material := _emissive(Color("35d8ff"), 2.5)
+	for index in 3:
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "FieldRing%02d" % index
+		var torus := TorusMesh.new()
+		torus.inner_radius = 1.30 + index * 0.25
+		torus.outer_radius = 1.34 + index * 0.25
+		torus.rings = 64
+		torus.ring_segments = 10
+		torus.material = material
+		mesh_instance.mesh = torus
+		mesh_instance.rotation = Vector3(PI / 2.0, index * 0.35, index * 0.18)
+		rings.add_child(mesh_instance)
+	world.add_child(rings)
+
+
 func _build_diagnostic_zoo(world: Node3D) -> void:
 	var zoo := Node3D.new()
 	zoo.name = "DiagnosticGeometryZoo"
@@ -529,25 +705,86 @@ func _build_suspended_support(world: Node3D) -> void:
 		_add_support_segment(support, "BronzeArch%02d" % index, points[index], points[index + 1], 0.16, bronze)
 
 
-func _build_portals_fields_and_boundaries(world: Node3D) -> void:
-	var holder := Node3D.new()
-	holder.name = "PortalSystem"
-	var source := _make_portal("SuspendedPortal", PORTAL_CENTER, NodePath("../ArrivalPortal"), "suspended_gallery", "diagnostic_arrival")
-	var arrival := _make_portal("ArrivalPortal", ARRIVAL_CENTER, NodePath("../SuspendedPortal"), "diagnostic_arrival", "suspended_gallery")
-	holder.add_child(source)
-	holder.add_child(arrival)
-	world.add_child(holder)
 
+func _build_portals_fields_and_boundaries_authored(world: Node3D) -> void:
+	# Portal surfaces, boundaries and rings are authored scenes
+	# (Experiences/Authoring/). Order is the historical construction order:
+	# portals, fields, boundaries, decorative rings.
+	_add_authored_scene(world, "PortalSystem", &"PortalSystem")
+
+	# Fields stay procedural. FieldSource3D._ValidateProperty clears the STORAGE
+	# bit (== NO_EDITOR) of every property it marks visible, including transform,
+	# ROuter and Amp, so a PackedScene or an editor save cannot hold them.
 	_source_field = _make_field("SuspendedPortalField", PORTAL_CENTER)
 	_arrival_field = _make_field("ArrivalPortalField", ARRIVAL_CENTER)
 	world.add_child(_source_field)
 	world.add_child(_arrival_field)
 
-	var source_boundary := _make_boundary("SuspendedPortalBoundary", PORTAL_CENTER, NodePath("../ArrivalPortalBoundary"))
-	var arrival_boundary := _make_boundary("ArrivalPortalBoundary", ARRIVAL_CENTER, NodePath("../SuspendedPortalBoundary"))
-	world.add_child(source_boundary)
-	world.add_child(arrival_boundary)
-	_add_radial_field_rings(world)
+	# The boundary volumes are protected K2 paths: /SuspendedPortalGalleryWorld/<name>.
+	# PortalBoundaries.tscn is only the editing container; its children are hoisted to
+	# the world so the scientific node paths are the historical ones.
+	var boundary_holder := _add_authored_scene(world, "PortalBoundaries", &"PortalBoundaries")
+	for boundary in boundary_holder.get_children():
+		boundary.owner = null
+		boundary.reparent(world, false)
+	world.remove_child(boundary_holder)
+	boundary_holder.free()
+	_add_authored_scene(world, "DecorativeFieldRings", &"DecorativeFieldRings")
+
+
+## Loads one editor-authored scene from Experiences/Authoring/ at the same call
+## site the procedural builder used. Fails closed: a missing or mis-rooted scene
+## is a configuration error, not something to paper over.
+func _add_authored_scene(world: Node3D, scene_name: String, root_name: StringName) -> Node3D:
+	var path := AUTHORING_ROOT + scene_name + ".tscn"
+	var resource := ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_REUSE)
+	authored_scene_load_count += 1
+	var root := resource.instantiate() as Node3D if resource is PackedScene else null
+	var refusal_reason := ""
+	if root == null:
+		refusal_reason = "resource_not_packed_node3d"
+	elif root.name != root_name:
+		refusal_reason = "root_name_mismatch"
+	elif scene_name == "DecorativeFieldRings":
+		refusal_reason = _presentation_only_refusal(root)
+	if not refusal_reason.is_empty():
+		push_error("Authored scene %s refused: %s" % [path, refusal_reason])
+		if root != null:
+			root.free()
+		get_tree().quit(1)
+		return null
+	world.add_child(root)
+	return root
+
+
+## DecorativeFieldRings is presentation only. Refuse scripts, collision, queries,
+## navigation and every scientific group so an edit cannot grant it authority
+## (AUTHOR-R1 contract, retained unchanged).
+func _presentation_only_refusal(rings: Node3D) -> String:
+	if not rings.is_in_group(&"presentation_only"):
+		return "presentation_group_missing"
+	if rings.get_child_count() != 3:
+		return "child_count_mismatch"
+	var expected_names := [&"FieldRing00", &"FieldRing01", &"FieldRing02"]
+	for index in expected_names.size():
+		var child := rings.get_child(index)
+		if not child is MeshInstance3D or child.name != expected_names[index]:
+			return "child_contract_mismatch"
+	var pending: Array[Node] = [rings]
+	while not pending.is_empty():
+		var candidate: Node = pending.pop_back()
+		if candidate.get_script() != null:
+			return "script_forbidden"
+		if candidate is CollisionObject3D or candidate is CollisionShape3D \
+			or candidate is RayCast3D or candidate is ShapeCast3D \
+			or candidate is NavigationRegion3D:
+			return "scientific_or_collision_node_forbidden"
+		for group_name in [&"field_sources", &"raytrace_geometry", &"fixture_geometry", &"boundary_layer_volumes"]:
+			if candidate.is_in_group(group_name):
+				return "scientific_group_forbidden"
+		for child in candidate.get_children():
+			pending.append(child)
+	return ""
 
 
 func _build_player_and_instrument(world: Node3D) -> void:
@@ -688,49 +925,6 @@ func _build_hud(world: Node3D) -> void:
 	world.add_child(controller)
 
 
-func _make_portal(name_value: String, position_value: Vector3, linked_path: NodePath, source_id: String, target_id: String) -> Node3D:
-	var portal := Node3D.new()
-	portal.name = name_value
-	portal.position = position_value
-	portal.set_script(PORTAL_SCRIPT)
-	portal.set("LinkedPortalPath", linked_path)
-	portal.set("WormholeId", source_id)
-	portal.set("LinkedWormholeId", target_id)
-	portal.set("ParentRegionId", source_id)
-	portal.set("ChildRegionId", target_id)
-	portal.set("GeometryLayerNumber", 1)
-	portal.set("PortalLayerNumber", 2)
-	portal.set("ThroatRadius", PORTAL_RADIUS)
-	portal.set("Radius", PORTAL_RADIUS)
-	portal.set("ExitOffset", EXIT_CLEARANCE)
-	portal.set("EnablePhaseLockedRemap", false)
-	portal.set("PortalSurfacePath", NodePath("PortalSurface"))
-	portal.set("PortalViewportPath", NodePath("PortalViewport"))
-	portal.set("PortalCameraPath", NodePath("PortalViewport/PortalCamera"))
-	portal.set("PortalTextureSize", 384)
-
-	var surface := MeshInstance3D.new()
-	surface.name = "PortalSurface"
-	surface.layers = 2
-	var sphere := SphereMesh.new()
-	sphere.radius = PORTAL_RADIUS
-	sphere.height = PORTAL_RADIUS * 2.0
-	sphere.radial_segments = 48
-	sphere.rings = 24
-	surface.mesh = sphere
-	portal.add_child(surface)
-	var viewport := SubViewport.new()
-	viewport.name = "PortalViewport"
-	viewport.size = Vector2i(384, 384)
-	var portal_camera := Camera3D.new()
-	portal_camera.name = "PortalCamera"
-	portal_camera.near = 0.01
-	portal_camera.far = 400.0
-	viewport.add_child(portal_camera)
-	portal.add_child(viewport)
-	return portal
-
-
 func _make_field(name_value: String, position_value: Vector3) -> Node3D:
 	var field := Node3D.new()
 	field.name = name_value
@@ -740,19 +934,6 @@ func _make_field(name_value: String, position_value: Vector3) -> Node3D:
 	field.set("Amp", 1.0)
 	field.set("DebugVizInGame", false)
 	return field
-
-
-func _make_boundary(name_value: String, position_value: Vector3, linked_path: NodePath) -> Node3D:
-	var boundary := Node3D.new()
-	boundary.name = name_value
-	boundary.position = position_value
-	boundary.set_script(BOUNDARY_SCRIPT)
-	boundary.set("Radius", PORTAL_RADIUS)
-	boundary.set("ExecutionMode", 1)
-	boundary.set("Behavior", 1)
-	boundary.set("LinkedBoundaryPath", linked_path)
-	boundary.set("SceneTransformExitOffset", EXIT_CLEARANCE)
-	return boundary
 
 
 func _add_box_surface(parent: Node3D, name_value: String, size_value: Vector3, position_value: Vector3, material: Material, authoritative: bool) -> StaticBody3D:
@@ -815,40 +996,6 @@ func _add_pyramid_face_collision(body: StaticBody3D, position_value: Vector3, ro
 	body.add_child(collision)
 
 
-func _add_radial_field_rings(world: Node3D) -> void:
-	var rings := Node3D.new()
-	rings.name = "DecorativeFieldRings"
-	rings.position = PORTAL_CENTER
-	rings.add_to_group("presentation_only")
-	var material := _emissive(Color("35d8ff"), 2.5)
-	for index in 3:
-		var mesh_instance := MeshInstance3D.new()
-		mesh_instance.name = "FieldRing%02d" % index
-		var torus := TorusMesh.new()
-		torus.inner_radius = 1.30 + index * 0.25
-		torus.outer_radius = 1.34 + index * 0.25
-		torus.rings = 64
-		torus.ring_segments = 10
-		torus.material = material
-		mesh_instance.mesh = torus
-		mesh_instance.rotation = Vector3(PI / 2.0, index * 0.35, index * 0.18)
-		rings.add_child(mesh_instance)
-	world.add_child(rings)
-
-
-func _add_calibration_strips(room: Node3D) -> void:
-	var colors := [Color("f13b4f"), Color("45d8ff"), Color("ffe348"), Color("ea4fc3")]
-	for index in colors.size():
-		var mesh_instance := MeshInstance3D.new()
-		mesh_instance.name = "CalibrationStrip%02d" % index
-		mesh_instance.position = Vector3(-7.5 + index * 1.0, 0.08, -9.75)
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.85, 0.12, 0.35)
-		mesh.material = _emissive(colors[index], 0.8)
-		mesh_instance.mesh = mesh
-		room.add_child(mesh_instance)
-
-
 func _add_object_label(parent: Node3D, text_value: String, position_value: Vector3, color_value: Color) -> void:
 	var label := Label3D.new()
 	label.name = text_value.get_slice(" / ", 0).to_pascal_case() + "Label"
@@ -860,16 +1007,6 @@ func _add_object_label(parent: Node3D, text_value: String, position_value: Vecto
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	parent.add_child(label)
 	_diagnostic_labels.append(label)
-
-
-func _add_omni(parent: Node3D, name_value: String, position_value: Vector3, color_value: Color, range_value: float, energy_value: float) -> void:
-	var light := OmniLight3D.new()
-	light.name = name_value
-	light.position = position_value
-	light.light_color = color_value
-	light.omni_range = range_value
-	light.light_energy = energy_value
-	parent.add_child(light)
 
 
 func _checker(first: Color, second: Color, scale_value: float) -> ShaderMaterial:
@@ -887,6 +1024,85 @@ func _solid(color_value: Color, roughness_value: float, metallic_value := 0.0) -
 	material.roughness = roughness_value
 	material.metallic = metallic_value
 	return material
+
+
+func _make_portal(name_value: String, position_value: Vector3, linked_path: NodePath, source_id: String, target_id: String) -> Node3D:
+	var portal := Node3D.new()
+	portal.name = name_value
+	portal.position = position_value
+	portal.set_script(PORTAL_SCRIPT)
+	portal.set("LinkedPortalPath", linked_path)
+	portal.set("WormholeId", source_id)
+	portal.set("LinkedWormholeId", target_id)
+	portal.set("ParentRegionId", source_id)
+	portal.set("ChildRegionId", target_id)
+	portal.set("GeometryLayerNumber", 1)
+	portal.set("PortalLayerNumber", 2)
+	portal.set("ThroatRadius", PORTAL_RADIUS)
+	portal.set("Radius", PORTAL_RADIUS)
+	portal.set("ExitOffset", EXIT_CLEARANCE)
+	portal.set("EnablePhaseLockedRemap", false)
+	portal.set("PortalSurfacePath", NodePath("PortalSurface"))
+	portal.set("PortalViewportPath", NodePath("PortalViewport"))
+	portal.set("PortalCameraPath", NodePath("PortalViewport/PortalCamera"))
+	portal.set("PortalTextureSize", 384)
+
+	var surface := MeshInstance3D.new()
+	surface.name = "PortalSurface"
+	surface.layers = 2
+	var sphere := SphereMesh.new()
+	sphere.radius = PORTAL_RADIUS
+	sphere.height = PORTAL_RADIUS * 2.0
+	sphere.radial_segments = 48
+	sphere.rings = 24
+	surface.mesh = sphere
+	portal.add_child(surface)
+	var viewport := SubViewport.new()
+	viewport.name = "PortalViewport"
+	viewport.size = Vector2i(384, 384)
+	var portal_camera := Camera3D.new()
+	portal_camera.name = "PortalCamera"
+	portal_camera.near = 0.01
+	portal_camera.far = 400.0
+	viewport.add_child(portal_camera)
+	portal.add_child(viewport)
+	return portal
+
+
+func _make_boundary(name_value: String, position_value: Vector3, linked_path: NodePath) -> Node3D:
+	var boundary := Node3D.new()
+	boundary.name = name_value
+	boundary.position = position_value
+	boundary.set_script(BOUNDARY_SCRIPT)
+	boundary.set("Radius", PORTAL_RADIUS)
+	boundary.set("ExecutionMode", 1)
+	boundary.set("Behavior", 1)
+	boundary.set("LinkedBoundaryPath", linked_path)
+	boundary.set("SceneTransformExitOffset", EXIT_CLEARANCE)
+	return boundary
+
+
+func _add_calibration_strips(room: Node3D) -> void:
+	var colors := [Color("f13b4f"), Color("45d8ff"), Color("ffe348"), Color("ea4fc3")]
+	for index in colors.size():
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "CalibrationStrip%02d" % index
+		mesh_instance.position = Vector3(-7.5 + index * 1.0, 0.08, -9.75)
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.85, 0.12, 0.35)
+		mesh.material = _emissive(colors[index], 0.8)
+		mesh_instance.mesh = mesh
+		room.add_child(mesh_instance)
+
+
+func _add_omni(parent: Node3D, name_value: String, position_value: Vector3, color_value: Color, range_value: float, energy_value: float) -> void:
+	var light := OmniLight3D.new()
+	light.name = name_value
+	light.position = position_value
+	light.light_color = color_value
+	light.omni_range = range_value
+	light.light_energy = energy_value
+	parent.add_child(light)
 
 
 func _emissive(color_value: Color, energy_value: float) -> StandardMaterial3D:

@@ -1,0 +1,81 @@
+--- a/Experiences/SuspendedPortalGalleryController.gd
++++ b/Experiences/SuspendedPortalGalleryController.gd
+@@ -44,6 +44,7 @@
+ var _rings_visible := true
+ var _labels_visible := true
+ var _full_hud := false
++var _optics_hud: Control
+ var _hud_visible := true
+ var _capture_in_progress := false
+ var _capture_thread: Thread
+@@ -85,9 +86,40 @@
+ 	_decorative_rings = world.get_node("DecorativeFieldRings") as Node3D
+ 	_camera.current = true
+ 	_prime_portal_deltas()
++	_compose_optics_hud()
+ 	call_deferred("_configure_presentation_hud")
+ 
+ 
++## The shared Optics HUD is composed here, after every protected node exists (same rule as the Workbench).
++## It binds only by NodePath to the one GrinFilmCamera, RayBeamRenderer and FilmController already in this world;
++## the Gallery owns no second acquisition authority. The Gallery has no FieldDialController (the HUD treats it as optional).
++const OPTICS_HUD_SCENE_PATH := "res://UI/OpticalWorkbenchHud.tscn"
++
++
++func _compose_optics_hud() -> void:
++	var scene := load(OPTICS_HUD_SCENE_PATH) as PackedScene
++	if scene == null:
++		push_error("SuspendedPortalGallery: cannot load %s" % OPTICS_HUD_SCENE_PATH)
++		return
++	_optics_hud = scene.instantiate() as Control
++	_optics_hud.name = "OpticalWorkbenchHud"
++	# Relative to CanvasLayer/HUDRoot/OpticalWorkbenchHud.
++	_optics_hud.set("film_camera_path", NodePath("../../../GrinFilmCamera"))
++	_optics_hud.set("ray_beam_renderer_path", NodePath("../../../RayBeamRenderer"))
++	_optics_hud.set("film_controller_path", NodePath("../../../FilmController"))
++	_optics_hud.visible = _full_hud
++	_scene_hud_canvas.get_node("HUDRoot").add_child(_optics_hud)
++	# Bottom-right, growing upward, so the HUD's own minimum height decides its size. The top-left panels, the
++	# instrument card and the top-right film plate never reach this corner at the supported window sizes.
++	_optics_hud.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
++	_optics_hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
++	_optics_hud.grow_horizontal = Control.GROW_DIRECTION_BEGIN
++	_optics_hud.offset_left = -318.0
++	_optics_hud.offset_right = -18.0
++	_optics_hud.offset_bottom = -18.0
++	_optics_hud.offset_top = -18.0
++
++
+ func _process(delta: float) -> void:
+ 	_update_presentation_hud()
+ 	if _source_portal == null or _arrival_portal == null or _camera == null:
+@@ -229,6 +261,8 @@
+ 		_instrument_card.reset_size()
+ 	if _film_presentation != null:
+ 		_film_presentation.visible = _full_hud
++	if _optics_hud != null:
++		_optics_hud.visible = _full_hud
+ 	if _legacy_probe_hud_canvas != null:
+ 		_legacy_probe_hud_canvas.visible = false
+ 
+--- a/Tests/PortalQualification/HangingPortalAuthoringAcceptance.gd
++++ b/Tests/PortalQualification/HangingPortalAuthoringAcceptance.gd
+@@ -163,6 +163,15 @@
+ 	_assert(String(controller.call("GetModeName")) == "OFF", "a fresh Gallery starts in OFF, not LIVE or SNAPSHOT")
+ 	_assert(not bool(film.get("CathedralSnapshotLifecycleActive")), "no Formal lifecycle at start")
+ 	_assert(not bool(film.get("ProbeViewAvailable")), "no seal at start")
+-	# The shared Optics HUD is bound to the Observatory controller only after Visual R0
+-	# is promoted; until then the Gallery must not host a second acquisition surface.
+-	_assert(gallery.find_children("OpticalWorkbenchHud", "", true, false).is_empty(), "no shared optics HUD instance yet (deferred binding)")
++	# One shared Optics HUD (Visual R0), composed by the Gallery after protected construction, bound by NodePath to the
++	# existing camera, renderer and FilmController. It must not own a second acquisition surface.
++	var huds := gallery.find_children("OpticalWorkbenchHud", "", true, false)
++	_assert(huds.size() == 1, "exactly one shared optics HUD instance")
++	if huds.size() == 1:
++		var hud: Control = huds[0]
++		var hud_script := hud.get_script() as Script
++		_assert(hud_script != null and hud_script.resource_path == "res://UI/OpticalWorkbenchHud.gd", "HUD uses the shared script")
++		_assert(hud.get("_film") == film, "HUD binds the Gallery GrinFilmCamera")
++		_assert(hud.get("_controller") == controller, "HUD binds the Gallery FilmController")
++		_assert(hud.get("_rbr") == world.get_node("RayBeamRenderer"), "HUD binds the Gallery RayBeamRenderer")
++		_assert(not hud.visible, "HUD hidden at the explore presentation level")

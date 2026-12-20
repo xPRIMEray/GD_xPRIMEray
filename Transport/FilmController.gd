@@ -39,6 +39,9 @@ const SHADING_SEQUENCE := [
 @export var boundary_label_path: NodePath
 @export var player_path: NodePath
 
+## A scene whose evidence identity Formal acquisition cannot retain (M3 authored Gallery world) sets this to a
+## non-empty reason. Formal/SNAPSHOT is then refused; LIVE and OFF are unaffected. Empty by default (canonical).
+var formal_refusal_reason := ""
 var _mode: FilmMode = FilmMode.OFF
 var _quality_name := "Preview"
 var _opacity := 0.30
@@ -263,6 +266,9 @@ func cycle_shading_mode() -> void:
 
 
 func set_mode(mode: FilmMode) -> void:
+	if mode == FilmMode.SNAPSHOT and _mode != FilmMode.SNAPSHOT and not formal_refusal_reason.is_empty():
+		_set_input_disposition("formal_refused_" + formal_refusal_reason)
+		return
 	if mode == _mode and mode == FilmMode.SNAPSHOT:
 		return
 	var entering_snapshot := mode == FilmMode.SNAPSHOT and _mode != FilmMode.SNAPSHOT
@@ -319,6 +325,9 @@ func set_mode(mode: FilmMode) -> void:
 
 
 func _begin_formal_snapshot_request(disposition: String) -> bool:
+	if not formal_refusal_reason.is_empty():
+		_set_input_disposition("formal_refused_" + formal_refusal_reason)
+		return false
 	if _film_camera == null or not _film_camera.has_method("RequestCathedralProbeSnapshot"):
 		_set_input_disposition("formal_request_unavailable")
 		return false

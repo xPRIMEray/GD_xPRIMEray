@@ -1,0 +1,114 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Shader" path="res://Experiences/checkerboard_3d.gdshader" id="1_2ik7j"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_itxdv"]
+render_priority = 0
+shader = ExtResource("1_2ik7j")
+shader_parameter/color_a = Color(0.0627451, 0.09019608, 0.13333334, 1)
+shader_parameter/color_b = Color(0.62352943, 0.78039217, 0.8509804, 1)
+shader_parameter/checker_scale = 0.8
+shader_parameter/roughness_value = 0.72
+shader_parameter/metallic_value = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_87kb5"]
+material = SubResource("ShaderMaterial_itxdv")
+size = Vector3(16, 0.25, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jadm3"]
+size = Vector3(16, 0.25, 16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tuhk8"]
+albedo_color = Color(0.14901961, 0.1882353, 0.2784314, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="BoxMesh_yxrs8"]
+material = SubResource("StandardMaterial3D_tuhk8")
+size = Vector3(16, 0.25, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y3b3y"]
+size = Vector3(16, 0.25, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wo3kx"]
+material = SubResource("StandardMaterial3D_tuhk8")
+size = Vector3(16, 7, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1sicv"]
+size = Vector3(16, 7, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bhxxi"]
+material = SubResource("StandardMaterial3D_tuhk8")
+size = Vector3(16, 7, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ab5x5"]
+size = Vector3(16, 7, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2gxvb"]
+material = SubResource("StandardMaterial3D_tuhk8")
+size = Vector3(0.3, 7, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t8cvs"]
+size = Vector3(0.3, 7, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_voleb"]
+material = SubResource("StandardMaterial3D_tuhk8")
+size = Vector3(0.3, 7, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_31plu"]
+size = Vector3(0.3, 7, 16)
+
+[node name="DestinationChamber" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="." groups=["fixture_geometry", "raytrace_geometry"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, -60)
+
+[node name="PresentationMesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_87kb5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_jadm3")
+
+[node name="Ceiling" type="StaticBody3D" parent="." groups=["fixture_geometry", "raytrace_geometry"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.125, -60)
+
+[node name="PresentationMesh" type="MeshInstance3D" parent="Ceiling"]
+mesh = SubResource("BoxMesh_yxrs8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ceiling"]
+shape = SubResource("BoxShape3D_y3b3y")
+
+[node name="BackWall" type="StaticBody3D" parent="." groups=["fixture_geometry", "raytrace_geometry"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -68)
+
+[node name="PresentationMesh" type="MeshInstance3D" parent="BackWall"]
+mesh = SubResource("BoxMesh_wo3kx")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BackWall"]
+shape = SubResource("BoxShape3D_1sicv")
+
+[node name="FrontWall" type="StaticBody3D" parent="." groups=["fixture_geometry", "raytrace_geometry"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -52)
+
+[node name="PresentationMesh" type="MeshInstance3D" parent="FrontWall"]
+mesh = SubResource("BoxMesh_bhxxi")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FrontWall"]
+shape = SubResource("BoxShape3D_ab5x5")
+
+[node name="LeftWall" type="StaticBody3D" parent="." groups=["fixture_geometry", "raytrace_geometry"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.5, -60)
+
+[node name="PresentationMesh" type="MeshInstance3D" parent="LeftWall"]
+mesh = SubResource("BoxMesh_2gxvb")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftWall"]
+shape = SubResource("BoxShape3D_t8cvs")
+
+[node name="RightWall" type="StaticBody3D" parent="." groups=["fixture_geometry", "raytrace_geometry"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.5, -60)
+
+[node name="PresentationMesh" type="MeshInstance3D" parent="RightWall"]
+mesh = SubResource("BoxMesh_voleb")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightWall"]
+shape = SubResource("BoxShape3D_31plu")
