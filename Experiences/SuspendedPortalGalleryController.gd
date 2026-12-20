@@ -266,7 +266,7 @@ func sealed_ledger_state() -> String:
 
 
 func recorder_status_text() -> String:
-	return "Recorder (Shift+L): %s · sealed ledger: %s" % ["ON" if recorder_configured() else "OFF", sealed_ledger_state()]
+	return "Recorder (Shift+L): %s\nsealed ledger: %s" % ["ON" if recorder_configured() else "OFF", sealed_ledger_state()]
 
 
 func get_player() -> CharacterBody3D:
@@ -363,7 +363,7 @@ func _apply_hud_layout() -> void:
 	_truth_panel.custom_minimum_size = Vector2.ZERO
 	_truth_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if _full_hud:
-		_truth_panel.size = Vector2(400.0, 323.0 if authored_world else 305.0)
+		_truth_panel.size = Vector2(400.0, 340.0 if authored_world else 322.0)
 		_truth_label.add_theme_font_size_override("font_size", 13)
 	else:
 		_truth_panel.size = Vector2(350.0, 132.0 if authored_world else 116.0)
