@@ -43,6 +43,9 @@ var _normal_observer_cull_mask: int = 0
 var _demo_presentation_enabled := false
 var _demo_restore_advanced_telemetry := false
 var _demo_restore_optical_only := false
+# Visual R1: the Workbench operator UI (Inspect dock, film panel) owns the viewport and the 2D render-health text from
+# DebugOverlayBus would paint behind it. Presentation only: collection into the bus is unchanged.
+var _operator_ui_owns_viewport := false
 var _presentation_level := 0
 
 const FIELD_PRESENTATION_LAYER_MASK := 1 << 19
@@ -277,9 +280,26 @@ func SetDemoPresentationMode(enabled: bool) -> void:
 		_advanced_telemetry_visible = _demo_restore_advanced_telemetry
 	_apply_presentation_visibility()
 	_update_telemetry_label()
-	if _film_overlay != null:
-		_film_overlay.set("SuppressDebugOverlayBusPresentation", enabled)
+	_apply_overlay_bus_suppression()
 	SetOpticalOnlyPresentation(true if enabled else _demo_restore_optical_only)
+
+
+## Called by the Workbench while its operator UI owns the viewport. Leaving restores the prior state: suppression
+## then follows demo mode alone, exactly as before the Workbench took ownership.
+func SetOperatorUiOwnsViewport(owned: bool) -> void:
+	if owned == _operator_ui_owns_viewport:
+		return
+	_operator_ui_owns_viewport = owned
+	_apply_overlay_bus_suppression()
+
+
+func IsOperatorUiOwningViewport() -> bool:
+	return _operator_ui_owns_viewport
+
+
+func _apply_overlay_bus_suppression() -> void:
+	if _film_overlay != null:
+		_film_overlay.set("SuppressDebugOverlayBusPresentation", _demo_presentation_enabled or _operator_ui_owns_viewport)
 
 
 func SetInputEnabled(enabled: bool, release_mouse := true) -> void:

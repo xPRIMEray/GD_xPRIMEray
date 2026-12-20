@@ -39,6 +39,19 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_workbench_layout)
 	_apply_workbench_layout()
 	_set_workbench_open(false)
+	_set_overlay_bus_presentation_owned(true)
+
+
+func _exit_tree() -> void:
+	_set_overlay_bus_presentation_owned(false)
+
+
+## While the Workbench UI owns the viewport the 2D render-health text (DebugOverlayBus) is not presented: it paints
+## in unclipped screen coordinates behind the Inspect dock and film panel. Presentation only; leaving restores it.
+func _set_overlay_bus_presentation_owned(owned: bool) -> void:
+	var chamber := get_node_or_null("PlayableWorld/TransportChamberWorld")
+	if chamber != null and chamber.has_method("SetOperatorUiOwnsViewport"):
+		chamber.call("SetOperatorUiOwnsViewport", owned)
 
 
 func _compose_optics_hud() -> void:
