@@ -424,7 +424,7 @@ class TestConformance(unittest.TestCase):
     def test_nc_pixel_life_title(self):
         s = next(x for x in self.spec()["surfaces"] if x["id"] == "pl.title")
         good = ("PIXEL LIFE · INSPECT · recorded transport events (provisional observation) · I / Esc close\n"
-                "Scene shortcuts stay active: P F Tab O F1/F2\nP: selected profile for LIVE + next acquisition · this seal unchanged")
+                "Scene shortcuts stay active: P F Tab O L F1/F2\nP: selected profile for LIVE + next acquisition · this seal unchanged")
         chk = lambda t: {f[0] for f in conformance.check_surface(s, t, registry(), self.spec())[0]}
         self.assertEqual(chk(good), set())
         self.assertIn("CONF-COMPLETE", chk(good.replace(" Tab", "")))
@@ -433,7 +433,7 @@ class TestConformance(unittest.TestCase):
         self.assertIn("CONF-TRUTH", chk(good.replace("F1/F2", "F1/F2 G")))
 
     def test_nc_card(self):
-        good = ("Inspect · still active: P Profile · F Field · Tab · O · F1/F2\nI Pixel Life · P: LIVE + next acquisition · seal kept\n"
+        good = ("Inspect · still active: P Profile · F Field · Tab · O · L · F1/F2\nI Pixel Life · P: LIVE + next acquisition · seal kept\n"
                 "Suspended until Esc: G · Q · N · [ / ] · H · V · WASD · Mouse\nShift · , . 0 1")
         self.assertEqual(self._card(good), set())
         self.assertIn("CONF-COMPLETE", self._card(good.replace(" · Tab", "")))
