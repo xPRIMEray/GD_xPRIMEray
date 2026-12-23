@@ -331,6 +331,77 @@ class GenerationIntegrity(unittest.TestCase):
                     verify_capture(self.cap)
 
 
+class CaptureMetadataTypes(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.cap = make_capture(Path(self.tmp.name) / "cap", "reference")
+        self.clean = {path: path.read_bytes() for path in self.cap.rglob("*.json")}
+
+    def restore(self):
+        for path, data in self.clean.items():
+            path.write_bytes(data)
+
+    def test_dimension_and_pixel_count_types(self):
+        fields = [("meta.json", ("pixel_domain",), "width", 3),
+                  ("meta.json", ("pixel_domain",), "height", 2),
+                  ("meta.json", ("formal",), "processed_pixels", 6),
+                  ("meta.json", ("formal",), "total_pixels", 6),
+                  (PORTABLE, ("acquisition",), "width", 3),
+                  (PORTABLE, ("acquisition",), "height", 2),
+                  (PORTABLE, ("acquisition",), "total_pixels", 6),
+                  (DISPOSITION, ("acquisition",), "width", 3),
+                  (DISPOSITION, ("acquisition",), "height", 2)]
+        for name, where, key, expected in fields:
+            for value in (float(expected), str(expected), True, None, 0, expected + 1):
+                self.restore()
+                put(self.cap, name, where, key, value)
+                with self.subTest(file=name, where=where, key=key, value=value), \
+                        self.assertRaisesRegex(ValueError, "dimensions|pixel-domain|acquisition"):
+                    verify_capture(self.cap)
+
+    def test_auxiliary_shape_components_are_integers(self):
+        for plane in AUX_PLANES:
+            shape = self.clean[self.cap / "meta.json"]
+            shape = json.loads(shape)["aux_planes"][plane]["shape"]
+            for index, expected in enumerate(shape):
+                self.restore()
+                wrong = shape.copy()
+                wrong[index] = float(expected)
+                put(self.cap, "meta.json", ("aux_planes", plane), "shape", wrong)
+                with self.subTest(plane=plane, index=index), self.assertRaisesRegex(ValueError, "shape"):
+                    verify_capture(self.cap)
+
+    def test_completion_flags_require_true(self):
+        for key in ("contact_replay_complete", "probe_view_available"):
+            for value in (1, 1.0, "true", "false", [True], False, None):
+                self.restore()
+                put(self.cap, "meta.json", ("formal",), key, value)
+                with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, "sealed contact/probe"):
+                    verify_capture(self.cap)
+
+    def test_recorder_requires_explicit_boolean(self):
+        for value in (1, 1.0, "true", "false", [True], 0, 0.0, None):
+            self.restore()
+            put(self.cap, "meta.json", ("requested",), "RecordFormalTransportLedger", value)
+            # Falsey non-booleans used to bypass disposition verification.
+            if not value:
+                rewrite(self.cap / "meta.json", lambda m: m.update(disposition_bundle="recorder_disabled"))
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "RecordFormalTransportLedger"):
+                verify_capture(self.cap)
+        self.restore()
+        rewrite(self.cap / "meta.json", lambda m: (m["requested"].pop("RecordFormalTransportLedger"),
+                                                    m.update(disposition_bundle="recorder_disabled")))
+        with self.assertRaisesRegex(ValueError, "RecordFormalTransportLedger"):
+            verify_capture(self.cap)
+
+    def test_both_explicit_recorder_modes_are_supported(self):
+        verify_capture(self.cap)
+        put(self.cap, "meta.json", ("requested",), "RecordFormalTransportLedger", False)
+        rewrite(self.cap / "meta.json", lambda m: m.update(disposition_bundle="recorder_disabled"))
+        verify_capture(self.cap)
+
+
 def applied_fixture():
     """A frozen cell and the capture metadata that matches it exactly."""
     settings = {"steps": 2000000, "step_length": 0.05, "min_step": 0.05, "max_step": 0.2, "max_distance": 50.0,

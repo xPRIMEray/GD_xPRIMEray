@@ -46,6 +46,8 @@ Capture contract v2 records dtype, shape, byte count, index order, SHA-256 and a
 
 `verify_capture.py` parses JSON with duplicate-key refusal, hashes all five portable authority planes, checks acquisition generation/dimensions and same-generation proof (every linked generation must be the same positive JSON integer, and every zero counter an integer zero), validates source/commit/policy identity, and requires and verifies the recorder disposition bundle. A PASS therefore describes content verification, not merely file presence.
 
+Film dimensions, pixel counts and auxiliary shape components must be JSON integers matching the film domain. Completion flags must be JSON `true`. `RecordFormalTransportLedger` must explicitly be a JSON boolean even when verifying a capture outside a preregistered campaign. A true value requires a verified disposition bundle; a false value requires the `recorder_disabled` status.
+
 `analyze_pilot.py`, `analyze_three_rungs.py`, and `make_comparison_images.py` require each rung's `SHA256SUMS.txt` and refuse captures that differ in commit, source fingerprint, DLL, scene or film size. Captures made under contract v1 or earlier are refused; there is no legacy mode. No analyzer for preregistered contrasts exists yet. Historical expected values are not embedded. A comparison may use an explicit versioned diagnostic expectation fixture via `--expected-json`.
 
 Run offline acceptance with:
