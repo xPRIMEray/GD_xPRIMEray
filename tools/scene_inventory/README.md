@@ -102,8 +102,9 @@ Only the standard library and `jsonschema` (4.25.1 was used) are needed. Python'
 
 - **Curve** in any form: R1 capability `curve_resource = unsupported`, code `UNSUPPORTED_RESOURCE`.
 - **External resources** other than `Script` and `PackedScene`: text `.tres`, images, meshes, shaders, `external_raw`.
-  Script declarations with a nonempty `uid` are accepted only when the tracked `<script>.uid` sidecar matches;
-  mismatches and unavailable bindings are refused. PackedScene declarations with a nonempty `uid` remain refused.
+  Script declarations with a nonempty `uid` are accepted only when the project-local `<script>.uid` sidecar matches;
+  Git tracked status is not part of this offline binding check. Mismatches and unavailable bindings are refused.
+  PackedScene declarations with a nonempty `uid` remain refused.
 - **Value forms and types:**
   - arrays, dictionaries, `StringName`, `Vector2` and every `Packed*Array`;
   - `double` properties;
@@ -125,4 +126,5 @@ Only the standard library and `jsonschema` (4.25.1 was used) are needed. Python'
 - Roles mirror the contract's predicates for this narrow profile.
   - The collision owner must be the direct parent body.
   - Properties read by transport or observation remain classed `instrument` conservatively. The independently reviewed diagnostic/input-only RayBeamRenderer properties and Camera3D `doppler_tracking` are classed `integration`; this does not establish runtime identity neutrality.
+  - All other RayBeamRenderer and Camera3D properties, including raster and debug controls, stay instrument conservatively; a scientific-digest change may be caused only by raster/debug state and does not establish changed effective transport.
 - R1 emits no legacy projection: `legacy_projection.status` is always `not_computable_offline`, and no `asi1.effective.*` digest is ever produced.
