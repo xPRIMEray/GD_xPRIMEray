@@ -69,6 +69,11 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _is_generation(value, expected: int) -> bool:
+    """A linked generation is the same positive JSON integer. True and 1.0 would otherwise compare equal to 1."""
+    return type(value) is int and value == expected
+
+
 def _png_dimensions(path: Path) -> tuple[int, int]:
     _require_file(path)
     with path.open("rb") as stream:
@@ -111,7 +116,7 @@ def _verify_aux(cap_dir: Path, meta: dict, width: int, height: int) -> None:
             raise ValueError(f"auxiliary shape mismatch: {name}")
         if record["index_order"] != order:
             raise ValueError(f"auxiliary index order mismatch: {name}")
-        if record["acquisition_generation"] != meta["formal"]["generation"]:
+        if not _is_generation(record["acquisition_generation"], meta["formal"]["generation"]):
             raise ValueError(f"auxiliary acquisition generation mismatch: {name}")
         _require_hash_record(cap_dir, name, {"bytes": record["byte_count"], "sha256": record["sha256"]},
                              None if bytes_per_pixel is None else width * height * bytes_per_pixel)
@@ -149,22 +154,23 @@ def _verify_portable(portable: Path, meta: dict, width: int, height: int) -> Non
     manifest = load_json(manifest_path)
     pixels = width * height
     acquisition = manifest.get("acquisition", {})
+    unprocessed = acquisition.get("unprocessed")
     if (str(acquisition.get("state", "")).lower() != "complete" or
             acquisition.get("width") != width or acquisition.get("height") != height or
-            acquisition.get("total_pixels") != pixels or acquisition.get("unprocessed") != 0):
+            acquisition.get("total_pixels") != pixels or type(unprocessed) is not int or unprocessed != 0):
         raise ValueError("portable acquisition dimensions/completion mismatch")
     generation = meta["formal"]["generation"]
-    if acquisition.get("generation") != generation:
+    if not _is_generation(acquisition.get("generation"), generation):
         raise ValueError("portable acquisition generation mismatch")
     proof = manifest.get("same_generation_proof", {})
     if (proof.get("assert_same_generation") is not True or
-            proof.get("generation_at_export_start") != generation or
-            proof.get("generation_at_export_end") != generation or
+            not _is_generation(proof.get("generation_at_export_start"), generation) or
+            not _is_generation(proof.get("generation_at_export_end"), generation) or
             proof.get("source_hashes_equal_before_after_mapping") is not True):
         raise ValueError("portable same-generation proof mismatch")
     for key in ("transport_requests_during_export", "render_steps_during_export",
                 "selected_transport_during_export", "refinements_during_export", "resets_during_export"):
-        if proof.get(key) != 0:
+        if type(proof.get(key)) is not int or proof[key] != 0:
             raise ValueError(f"portable same-generation mutation count mismatch: {key}")
     engine = manifest.get("engine", {})
     scene = manifest.get("scene", {})
@@ -201,10 +207,11 @@ def _verify_disposition(directory: Path, meta: dict, width: int, height: int) ->
     acquisition = manifest.get("acquisition", {})
     formal = meta["formal"]
     if (acquisition.get("width") != width or acquisition.get("height") != height or
-            acquisition.get("capture_generation") != formal["generation"] or
             acquisition.get("formal_policy_sha256") != formal["formal_policy_sha256"] or
             acquisition.get("canonical_query_dataset_sha256") != formal["query_dataset_sha256"]):
         raise ValueError("disposition acquisition identity mismatch")
+    if not _is_generation(acquisition.get("capture_generation"), formal["generation"]):
+        raise ValueError("disposition capture generation mismatch")
     artifacts = manifest.get("artifacts", {})
     if not isinstance(artifacts, dict) or not artifacts:
         raise ValueError("disposition artifact hashes unavailable")
@@ -285,7 +292,10 @@ def verify_capture(cap_dir: Path, *, expected_commit: str | None = None,
         raise ValueError("incomplete Formal acquisition")
     if not formal.get("contact_replay_complete") or not formal.get("probe_view_available"):
         raise ValueError("sealed contact/probe evidence unavailable")
-    if formal.get("generation") != formal.get("sealed_generation"):
+    generation = formal.get("generation")
+    if type(generation) is not int or generation <= 0:
+        raise ValueError("formal generation is not a positive integer")
+    if not _is_generation(formal.get("sealed_generation"), generation):
         raise ValueError("generation/seal mismatch")
     if not HEX64.fullmatch(str(formal.get("formal_policy_sha256", ""))) or not HEX64.fullmatch(str(formal.get("query_dataset_sha256", ""))):
         raise ValueError("formal policy or query dataset identity unavailable")

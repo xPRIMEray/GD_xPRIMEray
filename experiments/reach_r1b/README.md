@@ -34,7 +34,7 @@ This repository ships no filled preregistration and supplies no values. Members,
 
 `fixed` plus `deliberate` must name each of `steps`, `step_length`, `min_step`, `max_step`, `max_distance`, `auto_range`, `field` exactly once. `method`, `seed`, `abort_rules`, `metrics` and `contrasts` are recorded, not executed: the runner follows `sequence`.
 
-A capture is refused unless its requested settings equal the cell exactly, type included. Effective values must match exactly too, except the four C# `float` settings (`step_length`, `min_step`, `max_step`, `max_distance`), which must equal the frozen value rounded to 32 bits.
+A capture is refused unless its requested settings equal the cell exactly, JSON type included (`50` is not `50.0`). Effective values must match in type and value too, except the four C# `float` settings (`step_length`, `min_step`, `max_step`, `max_distance`), which must equal the frozen value rounded to 32 bits.
 
 Keep the file outside the worktree (inside, it would change the fingerprint it names). One invocation runs one run, and only the next one in `sequence`. A failed run stays on disk and blocks the sequence; continuing needs a new preregistration and root.
 
@@ -44,7 +44,7 @@ The runner refuses a DLL older than any tracked C#/project build input. Alternat
 
 Capture contract v2 records dtype, shape, byte count, index order, SHA-256 and acquisition generation for `film.png`, `film_hit_target.bin` and `film_hit_position_f32x3.bin`. These prove byte integrity only. `film_hit_target.bin` is diagnostic fixture classification, not contact authority. Contact classification comes from the sealed portable `contact_counts.bin` plane. All planes use row-major `y*width+x`; dimensions are read from authenticated capture metadata and may be rectangular.
 
-`verify_capture.py` parses JSON with duplicate-key refusal, hashes all five portable authority planes, checks acquisition generation/dimensions and same-generation proof, validates source/commit/policy identity, and requires and verifies the recorder disposition bundle. A PASS therefore describes content verification, not merely file presence.
+`verify_capture.py` parses JSON with duplicate-key refusal, hashes all five portable authority planes, checks acquisition generation/dimensions and same-generation proof (every linked generation must be the same positive JSON integer, and every zero counter an integer zero), validates source/commit/policy identity, and requires and verifies the recorder disposition bundle. A PASS therefore describes content verification, not merely file presence.
 
 `analyze_pilot.py`, `analyze_three_rungs.py`, and `make_comparison_images.py` require each rung's `SHA256SUMS.txt` and refuse captures that differ in commit, source fingerprint, DLL, scene or film size. Captures made under contract v1 or earlier are refused; there is no legacy mode. No analyzer for preregistered contrasts exists yet. Historical expected values are not embedded. A comparison may use an explicit versioned diagnostic expectation fixture via `--expected-json`.
 

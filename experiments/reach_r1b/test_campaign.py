@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import campaign
 from test_tools import COMMIT, DLL_SHA, FINGERPRINT, make_capture, seal
-from verify_capture import SCENE_ID, SCENE_PATH, comparison_identity, load_json, verify_capture, verify_rung
+from verify_capture import AUX_PLANES, SCENE_ID, SCENE_PATH, comparison_identity, load_json, verify_capture, verify_rung
 
 SHARED_DRIVE = os.path.isdir("W:\\")
 REQUESTED = {"steps": "StepsPerRay", "step_length": "StepLength", "min_step": "MinStepLength",
@@ -264,6 +264,73 @@ class Preregistration(unittest.TestCase):
                 campaign.load_prereg(path, "0" * 64)
 
 
+# Every place a capture states the Formal acquisition generation: (file, path to the object, key).
+PORTABLE = "portable/manifest.json"
+DISPOSITION = "disposition/transport_disposition_manifest.json"
+LINKED_GENERATIONS = [("meta.json", ("formal",), "generation"), ("meta.json", ("formal",), "sealed_generation"),
+                      *[("meta.json", ("aux_planes", plane), "acquisition_generation") for plane in AUX_PLANES],
+                      (PORTABLE, ("acquisition",), "generation"),
+                      (PORTABLE, ("same_generation_proof",), "generation_at_export_start"),
+                      (PORTABLE, ("same_generation_proof",), "generation_at_export_end"),
+                      (DISPOSITION, ("acquisition",), "capture_generation")]
+ZERO_COUNTERS = [(("acquisition",), "unprocessed"),
+                 *[(("same_generation_proof",), f"{name}_during_export") for name in
+                   ("transport_requests", "render_steps", "selected_transport", "refinements", "resets")]]
+
+
+def put(cap: Path, name: str, where: tuple, key: str, value) -> None:
+    def change(document):
+        for part in where:
+            document = document[part]
+        assert key in document
+        document[key] = value
+    rewrite(cap / name, change)
+
+
+class GenerationIntegrity(unittest.TestCase):
+    """Generation 1 is used throughout because True == 1 == 1.0 in Python."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.cap = make_capture(Path(self.tmp.name) / "cap", "reference")
+        for name, where, key in LINKED_GENERATIONS:
+            put(self.cap, name, where, key, 1)
+        self.clean = {path: path.read_bytes() for path in self.cap.rglob("*.json")}
+
+    def restore(self):
+        for path, data in self.clean.items():
+            path.write_bytes(data)
+
+    def test_consistent_positive_integer_generation_accepted(self):
+        verify_capture(self.cap)
+
+    def test_each_linked_generation_field_must_be_the_same_positive_integer(self):
+        for name, where, key in LINKED_GENERATIONS:
+            for value in (True, False, 1.0, "1", 0, -1, 2, None):
+                self.restore()
+                put(self.cap, name, where, key, value)
+                with self.subTest(file=name, key=key, where=where, value=value), \
+                        self.assertRaisesRegex(ValueError, "generation"):
+                    verify_capture(self.cap)
+
+    def test_consistently_wrong_type_everywhere_refused(self):
+        for value in (True, 1.0, "1", 0, -1):
+            self.restore()
+            for name, where, key in LINKED_GENERATIONS:
+                put(self.cap, name, where, key, value)
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "generation"):
+                verify_capture(self.cap)
+
+    def test_zero_counters_must_be_integer_zero(self):
+        for where, key in ZERO_COUNTERS:
+            for value in (False, 0.0, "0", 1, None):
+                self.restore()
+                put(self.cap, PORTABLE, where, key, value)
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    verify_capture(self.cap)
+
+
 def applied_fixture():
     """A frozen cell and the capture metadata that matches it exactly."""
     settings = {"steps": 2000000, "step_length": 0.05, "min_step": 0.05, "max_step": 0.2, "max_distance": 50.0,
@@ -273,7 +340,7 @@ def applied_fixture():
     f32 = lambda v: struct.unpack("<f", struct.pack("<f", v))[0]
     effective = {"rbr": {"StepsPerRay": 2000000, "StepLength": f32(0.05), "MinStepLength": f32(0.05),
                          "MaxStepLength": f32(0.2)},
-                 "film": {"MaxDistance": 50, "AutoRangeDepth": True}, "field": {"Enabled": False}}
+                 "film": {"MaxDistance": 50.0, "AutoRangeDepth": True}, "field": {"Enabled": False}}
     return settings, {"requested": requested, "effective_after_formal": effective}
 
 
@@ -319,6 +386,27 @@ class AppliedSettings(unittest.TestCase):
         meta["requested"]["StepsPerRay"] = meta["effective_after_formal"]["rbr"]["StepsPerRay"] = True
         with self.assertRaisesRegex(ValueError, "overridden"):
             campaign.check_applied(meta, settings)
+
+    def test_float_settings_require_a_json_float(self):
+        for key, section, wanted in (("StepLength", "rbr", 1.0), ("MinStepLength", "rbr", 1.0),
+                                     ("MaxStepLength", "rbr", 2.0), ("MaxDistance", "film", 50.0)):
+            for target in ("requested", section):
+                settings, meta = applied_fixture()
+                name = {v: k for k, v in REQUESTED.items()}[key]
+                settings[name] = wanted
+                meta["requested"][key] = meta["effective_after_formal"][section][key] = wanted
+                campaign.check_applied(meta, settings)
+                box = meta["requested"] if target == "requested" else meta["effective_after_formal"][target]
+                for value in (int(wanted), str(wanted), True):
+                    box[key] = value
+                    with self.subTest(target=target, key=key, value=value), \
+                            self.assertRaisesRegex(ValueError, "overridden"):
+                        campaign.check_applied(meta, settings)
+
+    def test_requested_float32_image_is_not_accepted(self):
+        for key, section in (("StepLength", "rbr"), ("MinStepLength", "rbr"), ("MaxStepLength", "rbr")):
+            settings, meta = applied_fixture()
+            self.refused("requested", key, meta["effective_after_formal"][section][key])
 
 
 @unittest.skipUnless(SHARED_DRIVE, "W: is not available")

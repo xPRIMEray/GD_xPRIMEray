@@ -273,7 +273,7 @@ def harness_args(settings: dict, budget_frames: int) -> list[str]:
 
 
 # Effective values that the engine holds as C# `float`. Only these may differ from the frozen value, and only by the
-# rounding to 32 bits. Every requested value, and every integer or boolean, must match exactly in type and value.
+# rounding to 32 bits. Every value, requested or effective, must also have the same JSON type as the frozen one.
 EFFECTIVE_FLOAT32 = frozenset({"step_length", "min_step", "max_step", "max_distance"})
 HARNESS_FIXED = {"RecordFormalTransportLedger": True, "RenderStepMaxMs": 600000, "UpdateEveryFrame_LIVE": False}
 
@@ -283,11 +283,9 @@ def _float32(value: float) -> bytes:
 
 
 def _matches(observed, wanted, float32: bool) -> bool:
-    if type(wanted) is float:
-        if type(observed) not in (int, float):  # JSON may write 3.0 as 3; bool is not accepted
-            return False
-        return _float32(observed) == _float32(wanted) if float32 else observed == wanted
-    return type(observed) is type(wanted) and observed == wanted
+    if type(observed) is not type(wanted):  # Godot writes a float 3.0 as "3.0", so an integer 3 is not the same record
+        return False
+    return _float32(observed) == _float32(wanted) if float32 else observed == wanted
 
 
 def check_applied(meta: dict, settings: dict) -> None:
