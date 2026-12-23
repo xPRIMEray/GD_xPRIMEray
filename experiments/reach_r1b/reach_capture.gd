@@ -13,11 +13,12 @@ extends SceneTree
 ##   [--max-distance=F] [--auto-range=true|false] [--field=on|off] [--recorder=true|false]
 ##   [--budget-frames=N] [--settle-frames=N] [--commit=<sha>] [--source-state=clean|dirty]
 ##   [--diff-sha=<empty-or-sha>] --source-fingerprint=<sha> --dll-sha=<sha>
+##   --campaign-root=<abs dir> --run-id=<id> [--prereg-sha=<sha> --cell-id=<id> --replicate-id=<id>]
 ## Prints exactly one "REACH_CAPTURE PASS ..." or "REACH_CAPTURE FAIL ..." line.
 
 const SCENE_PATH := "res://test-grin-basic-visual.tscn"
 const SCENE_ID := "xprimeray.fixtures.grin_basic_visual.test_harness"
-const CONTRACT_ID := "xprimeray.reach-r1b.diagnostic-capture.v1"
+const CONTRACT_ID := "xprimeray.reach-r1b.diagnostic-capture.v2"
 
 var opts := {}
 
@@ -210,6 +211,11 @@ func _initialize() -> void:
 		"authority": "diagnostic-only",
 		"label": label, "scene_path": SCENE_PATH, "semantic_scene_id": SCENE_ID,
 		"campaign": "reach_r1b",
+		"campaign_binding": {
+			"root": str(opts.get("campaign-root", "")), "run_id": str(opts.get("run-id", "")),
+			"prereg_sha256": str(opts.get("prereg-sha", "")), "cell_id": str(opts.get("cell-id", "")),
+			"replicate_id": str(opts.get("replicate-id", "")),
+		},
 		"engine_commit": commit, "source_tree_state": source_state, "authored_diff_sha256": diff_sha,
 		"source_fingerprint_sha256": source_fingerprint,
 		"source_fingerprint_algorithm": source_fingerprint_algorithm,
@@ -315,6 +321,24 @@ func _initialize() -> void:
 		return
 	f.store_buffer(hitpos.to_byte_array()); f.close()
 	meta["unknown_collider_ids"] = unknown_ids.keys()
+
+	# Authenticate the diagnostic planes. The generation must not have moved during export and readback.
+	var generation := int(meta["formal"]["generation"])
+	if int(film.get("CathedralSnapshotGeneration")) != generation:
+		_fail("aux_generation_changed")
+		return
+	var aux := {}
+	for plane in [["film.png", "png", [h, w], "png-scanline"],
+			["film_hit_target.bin", "uint8", [h, w], "row-major:y*width+x"],
+			["film_hit_position_f32x3.bin", "float32le", [h, w, 3], "row-major:(y*width+x)*3+component"]]:
+		var path := out.path_join(plane[0])
+		aux[plane[0]] = {
+			"dtype": plane[1], "shape": plane[2], "index_order": plane[3],
+			"byte_count": FileAccess.get_file_as_bytes(path).size(),
+			"sha256": FileAccess.get_sha256(path),
+			"acquisition_generation": generation,
+		}
+	meta["aux_planes"] = aux
 	if not _write_json(out.path_join("meta.json"), meta):
 		return
 	if r1 != "" or (recorder and r2 != "ok"):

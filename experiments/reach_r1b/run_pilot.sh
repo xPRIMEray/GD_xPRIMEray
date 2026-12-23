@@ -10,13 +10,26 @@ if [[ -n "${XPRIME_PYTHON:-}" ]]; then PYTHON="$XPRIME_PYTHON"
 elif command -v python.exe >/dev/null 2>&1; then PYTHON=python.exe
 else PYTHON=python3
 fi
-ROOT="${1:?usage: run_pilot.sh <output-relative-to-worktree> <run-id> [rungs]}"
-RID="${2:?missing run-id}"
-RUNG_CSV="${3:-reference,extended}"
+usage() {
+  echo "usage: run_pilot.sh <W:-campaign-root> <run-id> [rungs]"
+  echo "       run_pilot.sh <W:-campaign-root> --prereg <file> --prereg-sha256 <sha> --run-id <id>"
+  echo "       run_pilot.sh --print-identity"
+  exit 2
+}
+PREREG=""; PREREG_SHA=""; RID=""; RUNG_CSV=""; CAMPAIGN_ROOT=""; PRINT_IDENTITY=0
+if [[ "${1:-}" == --print-identity ]]; then
+  [[ $# -eq 1 ]] || usage
+  PRINT_IDENTITY=1
+elif [[ "${2:-}" == --prereg ]]; then
+  # The preregistration is the only source of settings: no rung list and no other argument is accepted.
+  [[ $# -eq 7 && "$4" == --prereg-sha256 && "$6" == --run-id ]] || usage
+  CAMPAIGN_ROOT="$1"; PREREG="$3"; PREREG_SHA="$5"; RID="$7"
+else
+  [[ $# -ge 2 && $# -le 3 && "$1" != --* && "$2" != --* ]] || usage
+  CAMPAIGN_ROOT="$1"; RID="$2"; RUNG_CSV="${3:-reference,extended}"
+fi
 
 [[ -n "$G" && -x "$G" ]] || { echo "STOP: set XPRIME_GODOT to the Godot 4.5.1 Mono console executable"; exit 3; }
-[[ "$ROOT" != /* && "$ROOT" != *..* ]] || { echo "STOP: output path must be relative and traversal-free"; exit 2; }
-
 native_path() {
   if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1"
   elif command -v wslpath >/dev/null 2>&1; then wslpath -w "$1"
@@ -29,9 +42,6 @@ else
   GIT=(git -c core.autocrlf=false -c core.eol=lf -C "$W" --no-optional-locks)
 fi
 
-OUT="$W/$ROOT/$RID"
-[[ ! -e "$OUT" ]] || { echo "STOP: $OUT exists"; exit 2; }
-
 DLL="$W/.godot/mono/temp/bin/Debug/Physical Light and Camera Units.dll"
 [[ -f "$W/.godot/mono/temp/bin/Debug/GodotSharp.dll" && -f "$DLL" ]] || {
   echo "STOP: qualified game build is unavailable"; exit 3;
@@ -39,12 +49,12 @@ DLL="$W/.godot/mono/temp/bin/Debug/Physical Light and Camera Units.dll"
 
 SOURCE_FINGERPRINT_ALGORITHM=reach-r1b-source-state-v2
 AUTHORED_DIFF_ALGORITHM=reach-r1b-authored-diff-v1
-SOURCE_PATHS=(-- . ":(exclude)$ROOT/$RID")
+SOURCE_PATHS=(-- .)
 
 # Exact v2 serialization: algorithm id, commit, porcelain status, sorted
 # untracked path+byte hashes and Git binary diff, each section NUL-delimited.
-# Only this run's generated output path is excluded. UID sidecars remain source
-# state and therefore make the tree dirty, per repository policy.
+# Nothing is excluded: campaign output lives outside every worktree. UID sidecars
+# remain source state and therefore make the tree dirty, per repository policy.
 measure_source() {
   COMMIT="$("${GIT[@]}" rev-parse HEAD)"
   STATUS="$("${GIT[@]}" status --porcelain=v1 -uall "${SOURCE_PATHS[@]}")"
@@ -85,13 +95,50 @@ else
   DLL_VALIDATION=tracked_inputs_not_newer
 fi
 
+if [[ $PRINT_IDENTITY -eq 1 ]]; then
+  printf 'commit=%s\nsource_state=%s\nsource_fingerprint_sha256=%s\ndll_sha256=%s\n' \
+    "$COMMIT" "$SOURCE_STATE" "$SOURCE_FINGERPRINT" "$DLL_SHA"
+  exit 0
+fi
+
+campaign() { "$PYTHON" -I "$(native_path "$SCRIPT_DIR/campaign.py")" "$@"; }
+PREREG_ARGS=()
+[[ -z "$PREREG" ]] || PREREG_ARGS=(--prereg "$(native_path "$PREREG")" --prereg-sha256 "$PREREG_SHA")
+ROOT_NATIVE="$(campaign open --root "$CAMPAIGN_ROOT" --worktree "$(native_path "$W")" "${PREREG_ARGS[@]}" | tr -d '\r')"
+
+CELL=""; REPLICATE=""; CELL_ARGS=""; WALL=5400
+if [[ -n "$PREREG" ]]; then
+  PLAN="$(campaign plan --root "$ROOT_NATIVE" --run-id "$RID" "${PREREG_ARGS[@]}" | tr -d '\r')"
+  field() { printf '%s\n' "$PLAN" | sed -n "s/^$1=//p"; }
+  CELL="$(field CELL)"; REPLICATE="$(field REPLICATE)"; WALL="$(field WALL)"; CELL_ARGS="$(field ARGS)"
+  [[ "$(field COMMIT)" == "$COMMIT" ]] || { echo "STOP: commit differs from preregistration"; exit 4; }
+  [[ "$(field FINGERPRINT)" == "$SOURCE_FINGERPRINT" ]] || { echo "STOP: source fingerprint differs from preregistration"; exit 4; }
+  [[ "$(field DLL)" == "$DLL_SHA" ]] || { echo "STOP: DLL differs from preregistration"; exit 4; }
+  RUNG_CSV="$CELL"
+else
+  IFS=',' read -r -a RUNGS <<< "$RUNG_CSV"
+  declare -A SEEN=()
+  LAST_RANK=-1
+  for P in "${RUNGS[@]}"; do
+    [[ -z "${SEEN[$P]:-}" ]] || { echo "STOP: duplicate rung $P"; exit 2; }
+    SEEN[$P]=1
+    case "$P" in smoke) RANK=0;; reference) RANK=350;; intermediate) RANK=525;; extended) RANK=700;; *) echo "STOP: unsupported rung $P"; exit 2;; esac
+    [[ ${#RUNGS[@]} -eq 1 || "$P" != smoke ]] || { echo "STOP: smoke cannot be mixed with measurement rungs"; exit 2; }
+    [[ $RANK -gt $LAST_RANK ]] || { echo "STOP: rungs must be strictly ordered by step budget"; exit 2; }
+    LAST_RANK=$RANK
+  done
+fi
+
 if powershell.exe -NoProfile -Command \
     '$p = Get-CimInstance Win32_Process | Where-Object { $_.Name -like "Godot*" -and $_.CommandLine -notmatch "--editor" }; if ($p) { exit 0 } else { exit 1 }' \
     >/dev/null 2>&1; then
   echo "STOP: another Godot process is running"; exit 6
 fi
 
-mkdir -p "$OUT"
+campaign claim --root "$ROOT_NATIVE" --worktree "$(native_path "$W")" --run-id "$RID" "${PREREG_ARGS[@]}"
+if command -v cygpath >/dev/null 2>&1; then OUT="$(cygpath -u "$ROOT_NATIVE")/$RID"
+else OUT="$(wslpath -u "$ROOT_NATIVE")/$RID"
+fi
 printf '%s\n' "$DLL_SHA" > "$OUT/dll_sha256.txt"
 printf '%s\n' "$COMMIT" > "$OUT/commit.txt"
 printf '%s\n' "$SOURCE_STATE" > "$OUT/source_state.txt"
@@ -114,16 +161,6 @@ policy_args() {
 }
 
 IFS=',' read -r -a RUNGS <<< "$RUNG_CSV"
-declare -A SEEN=()
-LAST_RANK=-1
-for P in "${RUNGS[@]}"; do
-  [[ -z "${SEEN[$P]:-}" ]] || { echo "STOP: duplicate rung $P"; exit 2; }
-  SEEN[$P]=1
-  case "$P" in smoke) RANK=0;; reference) RANK=350;; intermediate) RANK=525;; extended) RANK=700;; *) echo "STOP: unsupported rung $P"; exit 2;; esac
-  [[ ${#RUNGS[@]} -eq 1 || "$P" != smoke ]] || { echo "STOP: smoke cannot be mixed with measurement rungs"; exit 2; }
-  [[ $RANK -gt $LAST_RANK ]] || { echo "STOP: rungs must be strictly ordered by step budget"; exit 2; }
-  LAST_RANK=$RANK
-done
 for P in "${RUNGS[@]}"; do
   measure_source
   [[ "$COMMIT" == "$INITIAL_COMMIT" && "$SOURCE_STATE" == "$INITIAL_SOURCE_STATE" &&
@@ -131,17 +168,19 @@ for P in "${RUNGS[@]}"; do
     echo "STOP: source state changed before rung $P"; exit 8;
   }
   [[ "$(sha256sum "$DLL" | cut -c1-64)" == "$DLL_SHA" ]] || { echo "STOP: DLL changed before rung $P"; exit 8; }
-  A="$(policy_args "$P")"
+  if [[ -n "$PREREG" ]]; then A="$CELL_ARGS"; else A="$(policy_args "$P")"; fi
   FINAL="$OUT/$P"
   STAGE="$OUT/.${P}.staging"
   [[ ! -e "$FINAL" && ! -e "$STAGE" ]] || { echo "STOP: rung destination collision: $P"; exit 2; }
   mkdir "$STAGE"
 
   set +e
-  ( cd "$STAGE" && APPDATA="$(native_path "$STAGE/appdata")" timeout 5400 "$G" --headless \
+  ( cd "$STAGE" && APPDATA="$(native_path "$STAGE/appdata")" timeout "$WALL" "$G" --headless \
       --path "$(native_path "$W")" \
       --script res://experiments/reach_r1b/reach_capture.gd -- \
       "--out=$(native_path "$STAGE/cap")" "--label=$P" $A \
+      "--campaign-root=$ROOT_NATIVE" "--run-id=$RID" \
+      "--prereg-sha=$PREREG_SHA" "--cell-id=$CELL" "--replicate-id=$REPLICATE" \
       --live=off --render-step-max-ms=600000 --recorder=true \
       "--commit=$COMMIT" "--source-state=$SOURCE_STATE" "--diff-sha=$AUTHORED_DIFF_SHA" \
       "--source-fingerprint=$SOURCE_FINGERPRINT" "--source-fingerprint-algorithm=$SOURCE_FINGERPRINT_ALGORITHM" \
@@ -169,12 +208,16 @@ for P in "${RUNGS[@]}"; do
     --expected-commit "$COMMIT" --expected-label "$P" \
     --expected-source-fingerprint "$SOURCE_FINGERPRINT" --expected-dll-sha256 "$DLL_SHA" \
     --expected-source-state "$SOURCE_STATE"
-  printf '{"authority":"diagnostic-only","label":"%s","commit":"%s","source_state":"%s","source_fingerprint_sha256":"%s","source_fingerprint_algorithm":"%s","authored_diff_sha256":"%s","authored_diff_algorithm":"%s","dll_sha256":"%s","dll_validation":"%s"}\n' \
-    "$P" "$COMMIT" "$SOURCE_STATE" "$SOURCE_FINGERPRINT" "$SOURCE_FINGERPRINT_ALGORITHM" "$AUTHORED_DIFF_SHA" "$AUTHORED_DIFF_ALGORITHM" "$DLL_SHA" "$DLL_VALIDATION" > "$STAGE/COMPLETE.json"
+  if [[ -n "$PREREG" ]]; then
+    campaign check --run-id "$RID" --rung "$(native_path "$STAGE")" "${PREREG_ARGS[@]}" || {
+      echo "STOP: $P violates the preregistration; retained $STAGE"; exit 9; }
+  fi
+  printf '{"authority":"diagnostic-only","label":"%s","commit":"%s","source_state":"%s","source_fingerprint_sha256":"%s","source_fingerprint_algorithm":"%s","authored_diff_sha256":"%s","authored_diff_algorithm":"%s","dll_sha256":"%s","dll_validation":"%s","run_id":"%s","prereg_sha256":"%s","cell_id":"%s","replicate_id":"%s"}\n' \
+    "$P" "$COMMIT" "$SOURCE_STATE" "$SOURCE_FINGERPRINT" "$SOURCE_FINGERPRINT_ALGORITHM" "$AUTHORED_DIFF_SHA" "$AUTHORED_DIFF_ALGORITHM" "$DLL_SHA" "$DLL_VALIDATION" "$RID" "$PREREG_SHA" "$CELL" "$REPLICATE" > "$STAGE/COMPLETE.json"
   ( cd "$STAGE" && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt )
   mv "$STAGE" "$FINAL"
   ( cd "$FINAL" && sha256sum -c SHA256SUMS.txt )
-  "$PYTHON" -I "$(native_path "$SCRIPT_DIR/verify_capture.py")" "$(native_path "$FINAL/cap")" \
+  "$PYTHON" -I "$(native_path "$SCRIPT_DIR/verify_capture.py")" "$(native_path "$FINAL/cap")" --require-rung-checksums \
     --expected-commit "$COMMIT" --expected-label "$P" \
     --expected-source-fingerprint "$SOURCE_FINGERPRINT" --expected-dll-sha256 "$DLL_SHA" \
     --expected-source-state "$SOURCE_STATE"

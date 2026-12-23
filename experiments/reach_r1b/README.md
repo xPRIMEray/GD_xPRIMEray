@@ -2,17 +2,49 @@
 
 These tools perform bounded optical-reach diagnostics. They do not alter transport, do not publish Formal scientific evidence, and do not establish causal or production claims.
 
-`run_pilot.sh` measures the actual Git source state before creating output, remeasures it around every rung, and binds every rung to the commit, source fingerprint and DLL hash. It stages each capture, runs `verify_capture.py`, hashes it, renames it to its final rung path, and then re-verifies both the checksums and capture at that published path. `run_intermediate.sh` is a compatibility wrapper. Set `XPRIME_GODOT` to the Godot 4.5.1 Mono console executable; optionally set `XPRIME_WORKTREE`.
+`run_pilot.sh` measures the actual Git source state, remeasures it around every rung, and binds every rung to the commit, source fingerprint and DLL hash. It stages each capture, runs `verify_capture.py`, hashes it, renames it to its final rung path, and then re-verifies both the checksums and capture at that published path. Set `XPRIME_GODOT` to the Godot 4.5.1 Mono console executable; optionally set `XPRIME_WORKTREE`.
 
-The always-present `source_fingerprint_sha256` uses algorithm id `reach-r1b-source-state-v2`: SHA-256 over NUL-delimited algorithm id, Git commit, porcelain status, sorted untracked path/byte hashes, then `git diff --binary`. Git is pinned to LF (`core.autocrlf=false`, `core.eol=lf`), and only the current run output is excluded. The API-facing `authored_diff_sha256` is empty for a clean tree; for a dirty tree it uses `reach-r1b-authored-diff-v1`, the same serialization without the commit. Portable bundle manifests retain the production API's broader legacy human-readable algorithm label; `meta.json` records the exact diagnostic algorithm ids.
+```text
+run_pilot.sh <W:-campaign-root> <run-id> [rungs]
+run_pilot.sh <W:-campaign-root> --prereg <file> --prereg-sha256 <sha> --run-id <id>
+run_pilot.sh --print-identity
+python -I campaign.py validate --prereg <file> --prereg-sha256 <sha>
+```
+
+## Campaign root
+
+Output never goes into a worktree. The root must be an absolute directory that resolves to `W:`, is outside every Git worktree and contains none. A new root must be empty; the runner writes `CAMPAIGN.json` and later refuses any entry it did not create, a different preregistration, or a reused run id (case-insensitive). Nothing is excluded from the source fingerprint.
+
+## Preregistration (`xprimeray.reach-r1b.prereg.v1`)
+
+This repository ships no filled preregistration and supplies no values. Members, all required, no others:
+
+| Member | Content |
+|---|---|
+| `schema`, `campaign_id` | schema id; identifier |
+| `expected` | `commit`, `source_fingerprint_sha256`, `dll_sha256` (from `--print-identity`) |
+| `scene` | `path`, `semantic_scene_id` of the harness scene |
+| `film_size` | `[width, height]` the capture must produce; the harness cannot change resolution |
+| `fixed` | parameters shared by all cells |
+| `cells` | exactly 7 of `{cell_id, deliberate}`; the same deliberate names in each; no two with equal settings |
+| `replicates` | exactly 3 ids |
+| `order` | `method`, `seed`, `sequence`: 21 of `{run_id, cell_id, replicate_id}` |
+| `resources` | `max_wall_seconds_per_run`, `max_output_bytes_per_run`, `min_free_bytes_before_run` (>= 10e9), `budget_frames` |
+| `abort_rules`, `metrics`, `contrasts` | non-empty lists of text |
+
+`fixed` plus `deliberate` must name each of `steps`, `step_length`, `min_step`, `max_step`, `max_distance`, `auto_range`, `field` exactly once. `method`, `seed`, `abort_rules`, `metrics` and `contrasts` are recorded, not executed: the runner follows `sequence`.
+
+Keep the file outside the worktree (inside, it would change the fingerprint it names). One invocation runs one run, and only the next one in `sequence`. A failed run stays on disk and blocks the sequence; continuing needs a new preregistration and root.
+
+The always-present `source_fingerprint_sha256` uses algorithm id `reach-r1b-source-state-v2`: SHA-256 over NUL-delimited algorithm id, Git commit, porcelain status, sorted untracked path/byte hashes, then `git diff --binary`. Git is pinned to LF (`core.autocrlf=false`, `core.eol=lf`), and nothing is excluded. The API-facing `authored_diff_sha256` is empty for a clean tree; for a dirty tree it uses `reach-r1b-authored-diff-v1`, the same serialization without the commit. Portable bundle manifests retain the production API's broader legacy human-readable algorithm label; `meta.json` records the exact diagnostic algorithm ids.
 
 The runner refuses a DLL older than any tracked C#/project build input. Alternatively, an operator may set `XPRIME_EXPECTED_DLL_SHA256` to an independently qualified exact hash. The DLL hash and validation mode are recorded in every `meta.json` and `COMPLETE.json`. These checks do **not** claim a deterministic PathMap build.
 
-`film_hit_target.bin` is diagnostic fixture classification, not contact authority. Contact classification comes from the sealed portable `contact_counts.bin` plane. All planes use row-major `y*width+x`; dimensions are read from authenticated capture metadata and may be rectangular.
+Capture contract v2 records dtype, shape, byte count, index order, SHA-256 and acquisition generation for `film.png`, `film_hit_target.bin` and `film_hit_position_f32x3.bin`. These prove byte integrity only. `film_hit_target.bin` is diagnostic fixture classification, not contact authority. Contact classification comes from the sealed portable `contact_counts.bin` plane. All planes use row-major `y*width+x`; dimensions are read from authenticated capture metadata and may be rectangular.
 
 `verify_capture.py` parses JSON with duplicate-key refusal, hashes all five portable authority planes, checks acquisition generation/dimensions and same-generation proof, validates source/commit/policy identity, and requires and verifies the recorder disposition bundle. A PASS therefore describes content verification, not merely file presence.
 
-`analyze_pilot.py`, `analyze_three_rungs.py`, and `make_comparison_images.py` refuse mismatched source identities or dimensions. Historical expected values are not embedded. A comparison may use an explicit versioned diagnostic expectation fixture via `--expected-json`.
+`analyze_pilot.py`, `analyze_three_rungs.py`, and `make_comparison_images.py` require each rung's `SHA256SUMS.txt` and refuse captures that differ in commit, source fingerprint, DLL, scene or film size. Captures made under contract v1 or earlier are refused; there is no legacy mode. No analyzer for preregistered contrasts exists yet. Historical expected values are not embedded. A comparison may use an explicit versioned diagnostic expectation fixture via `--expected-json`.
 
 Run offline acceptance with:
 

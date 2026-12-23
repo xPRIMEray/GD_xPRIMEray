@@ -12,7 +12,8 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analyze_three_rungs import analyze_cap, transitions
-from verify_capture import AUTHORED_DIFF_ALGORITHM, SOURCE_FINGERPRINT_ALGORITHM, verify_capture
+from verify_capture import (AUTHORED_DIFF_ALGORITHM, AUX_PLANES, CONTRACT_ID, SOURCE_FINGERPRINT_ALGORITHM,
+                            verify_capture, verify_rung)
 
 
 COMMIT = "1" * 40
@@ -38,6 +39,24 @@ def hash_record(path: Path) -> dict:
     return {"bytes": path.stat().st_size, "sha256": sha(path)}
 
 
+def aux_records(root: Path, width: int, height: int, generation: int) -> dict:
+    records = {}
+    for name, (dtype, suffix, _, order) in AUX_PLANES.items():
+        records[name] = {"dtype": dtype, "shape": [height, width, *suffix], "index_order": order,
+                         "byte_count": (root / name).stat().st_size, "sha256": sha(root / name),
+                         "acquisition_generation": generation}
+    return records
+
+
+def seal(cap: Path) -> Path:
+    """Write the rung checksum list the way run_pilot.sh does."""
+    rung = cap.parent
+    lines = [f"{sha(p)}  ./{p.relative_to(rung).as_posix()}" for p in sorted(rung.rglob("*"))
+             if p.is_file() and p.name != "SHA256SUMS.txt"]
+    (rung / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return cap
+
+
 def make_capture(root: Path, label: str, width: int = 3, height: int = 2,
                  target: bytes | None = None, contacts: tuple[int, ...] | None = None,
                  source_state: str = "clean") -> Path:
@@ -51,7 +70,7 @@ def make_capture(root: Path, label: str, width: int = 3, height: int = 2,
     contacts = contacts if contacts is not None else (1, 0, 0, 0, 2, 0)
     authored_diff = "" if source_state == "clean" else "6" * 64
     meta = {
-        "contract_id": "xprimeray.reach-r1b.diagnostic-capture.v1",
+        "contract_id": CONTRACT_ID,
         "authority": "diagnostic-only", "label": label,
         "engine_commit": COMMIT, "source_tree_state": source_state,
         "authored_diff_sha256": authored_diff,
@@ -66,6 +85,8 @@ def make_capture(root: Path, label: str, width: int = 3, height: int = 2,
         "effective_after_formal": {"rbr": {"StepsPerRay": 350, "StepLength": 0.05}},
         "requested": {"RecordFormalTransportLedger": True},
         "portable_bundle": "ok", "disposition_bundle": "ok",
+        "campaign_binding": {"root": "W:\\test-root", "run_id": "test-run", "prereg_sha256": "",
+                             "cell_id": "", "replicate_id": ""},
         "formal": {
             "state": "complete", "processed_pixels": pixels, "total_pixels": pixels,
             "contact_replay_complete": True, "probe_view_available": True,
@@ -77,6 +98,7 @@ def make_capture(root: Path, label: str, width: int = 3, height: int = 2,
     (root / "film.png").write_bytes(png(width, height))
     (root / "film_hit_target.bin").write_bytes(target)
     (root / "film_hit_position_f32x3.bin").write_bytes(bytes(pixels * 12))
+    meta["aux_planes"] = aux_records(root, width, height, 3)
     plane_data = {
         "contact_counts.bin": b"".join(struct.pack("<i", x) for x in contacts),
         "outcomes.bin": bytes([1, 2, 2, 2, 1, 2]),
@@ -141,7 +163,7 @@ class ReachR1bToolsTest(unittest.TestCase):
 
     def test_rectangular_capture_and_contact_authority(self):
         with tempfile.TemporaryDirectory() as tmp:
-            cap = make_capture(Path(tmp) / "cap", "reference")
+            cap = seal(make_capture(Path(tmp) / "a" / "cap", "reference"))
             result = analyze_cap(cap)
             self.assertEqual(result["film_size"], [3, 2])
             self.assertEqual((result["dot_px_contact"], result["backdrop_px_contact"]), (1, 1))
@@ -220,9 +242,9 @@ class ReachR1bToolsTest(unittest.TestCase):
 
     def test_transition_dimension_mismatch_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
-            left = analyze_cap(make_capture(Path(tmp) / "a", "a"))
-            right = analyze_cap(make_capture(Path(tmp) / "b", "b", width=2, height=3,
-                                             target=bytes([0, 15, 255, 1, 15, 255])))
+            left = analyze_cap(seal(make_capture(Path(tmp) / "a" / "cap", "a")))
+            right = analyze_cap(seal(make_capture(Path(tmp) / "b" / "cap", "b", width=2, height=3,
+                                                  target=bytes([0, 15, 255, 1, 15, 255]))))
             with self.assertRaisesRegex(ValueError, "different film dimensions"):
                 transitions(left, right)
 

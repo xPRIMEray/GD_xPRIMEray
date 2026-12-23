@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify_capture import load_json, verify_capture
+from verify_capture import comparison_identity, load_json, verify_rung
 
 BACKDROP_CODE = 15
 DOT_CODES = set(range(15))
@@ -26,7 +26,7 @@ def read_i32_array(path: Path, count: int) -> tuple[int, ...]:
 
 
 def analyze_cap(cap_dir: Path) -> dict:
-    meta = verify_capture(cap_dir)
+    meta = verify_rung(cap_dir)
     width, height = meta["film_size"]
     pixels = width * height
     target = (cap_dir / "film_hit_target.bin").read_bytes()
@@ -44,6 +44,7 @@ def analyze_cap(cap_dir: Path) -> dict:
         outcome_counts[name] = outcome_counts.get(name, 0) + 1
 
     return {
+        "_identity": comparison_identity(meta),
         "authority": "diagnostic-only",
         "label": meta["label"],
         "film_size": [width, height],
@@ -132,9 +133,7 @@ def main() -> int:
                 raise ValueError(f"rung step ordering mismatch: {label}={result['steps']}")
             if len(result["query_dataset_sha256"]) != 64:
                 raise ValueError(f"rung query dataset identity unavailable: {label}")
-        identities = {(v["commit"], v["source_fingerprint_sha256"], v["dll_sha256"],
-                       v["scene_path"], tuple(v["film_size"]))
-                      for v in results.values()}
+        identities = {v["_identity"] for v in results.values()}
         if len(identities) != 1:
             raise ValueError("rungs do not share source, DLL, scene, and film identity")
         results["transitions_reference_to_intermediate"] = transitions(results["reference"], results["intermediate"])
@@ -155,6 +154,7 @@ def main() -> int:
             if isinstance(value, dict):
                 value.pop("_target", None)
                 value.pop("_contacts", None)
+                value.pop("_identity", None)
         if args.out_json:
             Path(args.out_json).write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print("REACH_R1B_ANALYSIS PASS authority=diagnostic-only")
