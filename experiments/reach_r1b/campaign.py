@@ -8,6 +8,7 @@ import math
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -271,28 +272,45 @@ def harness_args(settings: dict, budget_frames: int) -> list[str]:
     return args
 
 
+# Effective values that the engine holds as C# `float`. Only these may differ from the frozen value, and only by the
+# rounding to 32 bits. Every requested value, and every integer or boolean, must match exactly in type and value.
+EFFECTIVE_FLOAT32 = frozenset({"step_length", "min_step", "max_step", "max_distance"})
+HARNESS_FIXED = {"RecordFormalTransportLedger": True, "RenderStepMaxMs": 600000, "UpdateEveryFrame_LIVE": False}
+
+
+def _float32(value: float) -> bytes:
+    return struct.pack("<f", value)
+
+
+def _matches(observed, wanted, float32: bool) -> bool:
+    if type(wanted) is float:
+        if type(observed) not in (int, float):  # JSON may write 3.0 as 3; bool is not accepted
+            return False
+        return _float32(observed) == _float32(wanted) if float32 else observed == wanted
+    return type(observed) is type(wanted) and observed == wanted
+
+
 def check_applied(meta: dict, settings: dict) -> None:
     """Refuse a capture whose requested or effective settings differ from the frozen cell."""
     requested = meta.get("requested", {})
     names = {"steps": "StepsPerRay", "step_length": "StepLength", "min_step": "MinStepLength",
              "max_step": "MaxStepLength", "max_distance": "MaxDistance", "auto_range": "AutoRangeDepth",
              "field": "FieldEnabled"}
-    harness_fixed = {"RecordFormalTransportLedger", "RenderStepMaxMs", "UpdateEveryFrame_LIVE"}
-    if set(requested) != set(names.values()) | harness_fixed:
+    if set(requested) != set(names.values()) | set(HARNESS_FIXED):
         raise ValueError("capture requested settings differ from the preregistered set")
+    for key, wanted in HARNESS_FIXED.items():
+        if not _matches(requested[key], wanted, False):
+            raise ValueError(f"overridden harness setting {key}: expected={wanted!r} observed={requested[key]!r}")
     effective = meta.get("effective_after_formal", {})
     where = {"steps": "rbr", "step_length": "rbr", "min_step": "rbr", "max_step": "rbr",
              "max_distance": "film", "auto_range": "film", "field": "field"}
     for name, key in names.items():
         wanted = settings[name]
         applied = effective.get(where[name], {}).get("Enabled" if name == "field" else key)
-        for observed in (requested.get(key), applied):
-            if type(wanted) is bool:
-                same = observed is wanted
-            else:
-                same = type(observed) in (int, float) and math.isclose(observed, wanted, rel_tol=1e-6)
-            if not same:
-                raise ValueError(f"overridden setting {name}: preregistered={wanted} observed={observed}")
+        for source, observed, float32 in (("requested", requested.get(key), False),
+                                          ("effective", applied, name in EFFECTIVE_FLOAT32)):
+            if not _matches(observed, wanted, float32):
+                raise ValueError(f"overridden setting {name} ({source}): preregistered={wanted!r} observed={observed!r}")
 
 
 def check_run(rung: Path, meta: dict, doc: dict, settings: dict, prereg_sha256: str, run: dict) -> None:

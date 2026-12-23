@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -261,6 +262,63 @@ class Preregistration(unittest.TestCase):
             path.write_text(text, encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "supplied SHA-256"):
                 campaign.load_prereg(path, "0" * 64)
+
+
+def applied_fixture():
+    """A frozen cell and the capture metadata that matches it exactly."""
+    settings = {"steps": 2000000, "step_length": 0.05, "min_step": 0.05, "max_step": 0.2, "max_distance": 50.0,
+                "auto_range": True, "field": False}
+    requested = {REQUESTED[k]: v for k, v in settings.items()}
+    requested.update(RecordFormalTransportLedger=True, RenderStepMaxMs=600000, UpdateEveryFrame_LIVE=False)
+    f32 = lambda v: struct.unpack("<f", struct.pack("<f", v))[0]
+    effective = {"rbr": {"StepsPerRay": 2000000, "StepLength": f32(0.05), "MinStepLength": f32(0.05),
+                         "MaxStepLength": f32(0.2)},
+                 "film": {"MaxDistance": 50, "AutoRangeDepth": True}, "field": {"Enabled": False}}
+    return settings, {"requested": requested, "effective_after_formal": effective}
+
+
+class AppliedSettings(unittest.TestCase):
+    def refused(self, section, key, value):
+        settings, meta = applied_fixture()
+        target = meta["requested"] if section == "requested" else meta["effective_after_formal"][section]
+        target[key] = value
+        with self.subTest(section=section, key=key, value=value), \
+                self.assertRaisesRegex(ValueError, "overridden"):
+            campaign.check_applied(meta, settings)
+
+    def test_exact_match_and_float32_readback_accepted(self):
+        settings, meta = applied_fixture()
+        campaign.check_applied(meta, settings)
+        self.assertNotEqual(meta["effective_after_formal"]["rbr"]["MaxStepLength"], 0.2)
+
+    def test_large_integer_off_by_one_refused(self):
+        for section in ("requested", "rbr"):
+            self.refused(section, "StepsPerRay", 2000001)
+            self.refused(section, "StepsPerRay", 1999999)
+        self.refused("requested", "RenderStepMaxMs", 600001)
+
+    def test_near_tolerance_float_override_refused(self):
+        for name, section, key in (("step_length", "rbr", "StepLength"), ("min_step", "rbr", "MinStepLength"),
+                                   ("max_step", "rbr", "MaxStepLength"), ("max_distance", "film", "MaxDistance")):
+            settings, meta = applied_fixture()
+            near = settings[name] * (1 + 9e-7)  # inside the former 1e-6 relative tolerance
+            self.refused(section, key, near)
+            self.refused("requested", key, near)
+            # even the float32 image of the value is not acceptable where the harness recorded its request
+            self.refused("requested", key, meta["effective_after_formal"][section][key] * (1 + 1e-12))
+
+    def test_booleans_and_integers_never_compare_equal(self):
+        for section, key, value in (
+                ("requested", "AutoRangeDepth", 1), ("film", "AutoRangeDepth", 1), ("requested", "FieldEnabled", 0),
+                ("field", "Enabled", 0), ("requested", "RecordFormalTransportLedger", 1),
+                ("requested", "UpdateEveryFrame_LIVE", 0), ("requested", "StepsPerRay", 2000000.0),
+                ("rbr", "StepsPerRay", "2000000"), ("rbr", "StepLength", True), ("film", "MaxDistance", None)):
+            self.refused(section, key, value)
+        settings, meta = applied_fixture()
+        settings["steps"] = 1
+        meta["requested"]["StepsPerRay"] = meta["effective_after_formal"]["rbr"]["StepsPerRay"] = True
+        with self.assertRaisesRegex(ValueError, "overridden"):
+            campaign.check_applied(meta, settings)
 
 
 @unittest.skipUnless(SHARED_DRIVE, "W: is not available")

@@ -34,6 +34,8 @@ This repository ships no filled preregistration and supplies no values. Members,
 
 `fixed` plus `deliberate` must name each of `steps`, `step_length`, `min_step`, `max_step`, `max_distance`, `auto_range`, `field` exactly once. `method`, `seed`, `abort_rules`, `metrics` and `contrasts` are recorded, not executed: the runner follows `sequence`.
 
+A capture is refused unless its requested settings equal the cell exactly, type included. Effective values must match exactly too, except the four C# `float` settings (`step_length`, `min_step`, `max_step`, `max_distance`), which must equal the frozen value rounded to 32 bits.
+
 Keep the file outside the worktree (inside, it would change the fingerprint it names). One invocation runs one run, and only the next one in `sequence`. A failed run stays on disk and blocks the sequence; continuing needs a new preregistration and root.
 
 The always-present `source_fingerprint_sha256` uses algorithm id `reach-r1b-source-state-v2`: SHA-256 over NUL-delimited algorithm id, Git commit, porcelain status, sorted untracked path/byte hashes, then `git diff --binary`. Git is pinned to LF (`core.autocrlf=false`, `core.eol=lf`), and nothing is excluded. The API-facing `authored_diff_sha256` is empty for a clean tree; for a dirty tree it uses `reach-r1b-authored-diff-v1`, the same serialization without the commit. Portable bundle manifests retain the production API's broader legacy human-readable algorithm label; `meta.json` records the exact diagnostic algorithm ids.
