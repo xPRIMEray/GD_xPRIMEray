@@ -1,0 +1,433 @@
+{
+  "contract_revision": "SCENE-ID-R0.1",
+  "digests": {
+    "inventory_document_sha256": "asi1.document:2a6cfcad6f1f2bbb4dce08d7527efeab1cc9d58553eec09a1360446db8fc5a09",
+    "scene_contact_sha256": "asi1.scene.contact:97ac8ce65532590a6b353b4806a15fc8cd42cf68c3ca2f19f84c69c33a45b5ea",
+    "scene_hierarchy_sha256": "asi1.scene.hierarchy:55fa645111d559db6b81c18ea9a06603a95d5b79a5456bc9bec8eb838346ba00",
+    "scene_instrument_sha256": "asi1.scene.instrument:c6c7e02d808227428b235b768899af0260a316d1212ced71ab20a2c326f60221",
+    "scene_integration_sha256": "asi1.scene.integration:d21996aa6535270a30d39c0e7551a43d86be6acad2884a42d92aec9c1aa80a08",
+    "scene_observation_sha256": "asi1.scene.observation:fa6433f0280bcbeebc01d129d527dcc4995d24112a514d9a42b6d98ad946ee12",
+    "scene_presentation_sha256": "asi1.scene.presentation:8860452fd1305f56caa0f0d2dbf1dec8cee0df5aa25ddd947ed16abd20c869a1",
+    "scene_scientific_sha256": "asi1.scene.scientific:f3167d8a24c4d60e85c8ac8e5001e15ce1bcf5d142ba5ed8c1479b937971846a",
+    "scene_transport_sha256": "asi1.scene.transport:1f818aef441071b85d3c8c7ca57ba1dc6349c1849dca62cccea8e192aac26013"
+  },
+  "document_type": "asi.inventory",
+  "entities": [
+    {
+      "asi_id": "xid1_7r53dyzk32e5za9fpx0406za7p",
+      "authored_entity_sha256": "asi1.entity.authored:460a904010bc5117bf3f5dfcc3ccf2bae01525dfcfd93f6707ee06152c0f56ed",
+      "groups": [],
+      "identity_class": "persistent",
+      "implied_groups": [],
+      "key": "xid1_7r53dyzk32e5za9fpx0406za7p",
+      "kind": "group",
+      "label": "MiniParent",
+      "local_transform": null,
+      "locator": {
+        "node_path": ".",
+        "node_type": "Node3D",
+        "section_ordinal": 0
+      },
+      "node_type": "Node3D",
+      "parent": null,
+      "presentation_subtree": false,
+      "properties": {},
+      "roles": {},
+      "sibling_ordinal": 0,
+      "type_profile": "godot45.Node3D"
+    }
+  ],
+  "expanded_entities": [
+    {
+      "inner_key": "xid1_3wktbq8jqf1xdq7drcx66z2tw6",
+      "instance": "xid1_43ktwj1cdve2fqs9m4t3y21evx",
+      "key": "xid1_43ktwj1cdve2fqs9m4t3y21evx/xid1_3wktbq8jqf1xdq7drcx66z2tw6",
+      "kind": "visual",
+      "overridden": [],
+      "roles": {
+        "presentation": "asi1.role.presentation:71fb2fdfa74a98bcf756e46451e5f490c28f71dd1ba66f1d42b19e6534c75c4a"
+      },
+      "unit": "xprimeray.authoring.decorative_field_rings"
+    },
+    {
+      "inner_key": "xid1_4070e2csvt7h4p8gee894bbpak",
+      "instance": "xid1_43ktwj1cdve2fqs9m4t3y21evx",
+      "key": "xid1_43ktwj1cdve2fqs9m4t3y21evx/xid1_4070e2csvt7h4p8gee894bbpak",
+      "kind": "visual",
+      "overridden": [],
+      "roles": {
+        "presentation": "asi1.role.presentation:b1c5c42641df84a6692dc715d3999c45a5fce54655d2d571bea7314f52949962"
+      },
+      "unit": "xprimeray.authoring.decorative_field_rings"
+    },
+    {
+      "inner_key": "xid1_58kczntp1h87v88pymfafb44c0",
+      "instance": "xid1_43ktwj1cdve2fqs9m4t3y21evx",
+      "key": "xid1_43ktwj1cdve2fqs9m4t3y21evx/xid1_58kczntp1h87v88pymfafb44c0",
+      "kind": "visual",
+      "overridden": [],
+      "roles": {
+        "presentation": "asi1.role.presentation:1eaf1f95bc2cb60f9b655d30340e0aff2ec2ed252c56ac7ff3d18c20ee7360d4"
+      },
+      "unit": "xprimeray.authoring.decorative_field_rings"
+    },
+    {
+      "inner_key": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "instance": "xid1_43ktwj1cdve2fqs9m4t3y21evx",
+      "key": "xid1_43ktwj1cdve2fqs9m4t3y21evx/xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "kind": "group",
+      "overridden": [
+        "position"
+      ],
+      "roles": {
+        "presentation": "asi1.role.presentation:3d71b3fdcdbd4d9978454da374cd2e182e476a9db9c26c4115918ee08a5c000b"
+      },
+      "unit": "xprimeray.authoring.decorative_field_rings"
+    },
+    {
+      "inner_key": "xid1_3wktbq8jqf1xdq7drcx66z2tw6",
+      "instance": "xid1_7d6xrk9bs099fxv98my24z5xxg",
+      "key": "xid1_7d6xrk9bs099fxv98my24z5xxg/xid1_3wktbq8jqf1xdq7drcx66z2tw6",
+      "kind": "visual",
+      "overridden": [
+        "rotation"
+      ],
+      "roles": {
+        "presentation": "asi1.role.presentation:b41ffa90ac30812cf39fb3ba60321bd785a83639d44946da245852d22cb9c4ad"
+      },
+      "unit": "xprimeray.authoring.decorative_field_rings"
+    },
+    {
+      "inner_key": "xid1_4070e2csvt7h4p8gee894bbpak",
+      "instance": "xid1_7d6xrk9bs099fxv98my24z5xxg",
+      "key": "xid1_7d6xrk9bs099fxv98my24z5xxg/xid1_4070e2csvt7h4p8gee894bbpak",
+      "kind": "visual",
+      "overridden": [],
+      "roles": {
+        "presentation": "asi1.role.presentation:bab98b1c0220f03fbf2238dc4a0bf11d24ed551db3ba6706c41076471d2feb9f"
+      },
+      "unit": "xprimeray.authoring.decorative_field_rings"
+    },
+    {
+      "inner_key": "xid1_58kczntp1h87v88pymfafb44c0",
+      "instance": "xid1_7d6xrk9bs099fxv98my24z5xxg",
+      "key": "xid1_7d6xrk9bs099fxv98my24z5xxg/xid1_58kczntp1h87v88pymfafb44c0",
+      "kind": "visual",
+      "overridden": [],
+      "roles": {
+        "presentation": "asi1.role.presentation:c7746f162ed4d0ed18c77445001eb552a4e759cd084cf95fea8aeb6c48d2927f"
+      },
+      "unit": "xprimeray.authoring.decorative_field_rings"
+    },
+    {
+      "inner_key": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "instance": "xid1_7d6xrk9bs099fxv98my24z5xxg",
+      "key": "xid1_7d6xrk9bs099fxv98my24z5xxg/xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+      "kind": "group",
+      "overridden": [
+        "position"
+      ],
+      "roles": {
+        "presentation": "asi1.role.presentation:602a7e03f63a3f0251d956b55c7f46e450dc6eb8e2d4d82e1ff741e507a76786"
+      },
+      "unit": "xprimeray.authoring.decorative_field_rings"
+    }
+  ],
+  "instances": [
+    {
+      "asi_id": "xid1_43ktwj1cdve2fqs9m4t3y21evx",
+      "identity_class": "persistent",
+      "key": "xid1_43ktwj1cdve2fqs9m4t3y21evx",
+      "label": "RingsA",
+      "locator": {
+        "node_path": "RingsA",
+        "node_type": "PackedSceneInstance",
+        "section_ordinal": 1
+      },
+      "overrides": [
+        {
+          "property": "position",
+          "target": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+          "value": {
+            "t": "Vector3",
+            "v": [
+              "f32:c0800000",
+              "f32:40200000",
+              "f32:bf800000"
+            ]
+          }
+        }
+      ],
+      "parent": "xid1_7r53dyzk32e5za9fpx0406za7p",
+      "sibling_ordinal": 0,
+      "unit": {
+        "pins": {
+          "inventory_document_sha256": "asi1.document:4d455d5e5d8bab3f3e3f641b04855a2d099ef6d3b0f8c19997b353763f64b07f",
+          "scene_hierarchy_sha256": "asi1.scene.hierarchy:6f94f17640a536df590a0916eaccc61b0e0504c6505b3d97e4e2543d7869a2b0",
+          "scene_integration_sha256": "asi1.scene.integration:a2bd45ef8276ca5fa4f910efa56bbb0ce270aec5e3ed83be58625e50001fe7f4",
+          "scene_observation_sha256": "asi1.scene.observation:fa6433f0280bcbeebc01d129d527dcc4995d24112a514d9a42b6d98ad946ee12",
+          "scene_presentation_sha256": "asi1.scene.presentation:d4fefcc9e0971de9974ae091536677658a5146a7f3bea548fd3e8ae33811925d",
+          "scene_scientific_sha256": "asi1.scene.scientific:f3167d8a24c4d60e85c8ac8e5001e15ce1bcf5d142ba5ed8c1479b937971846a",
+          "sidecar_raw_sha256": "636e819ef6ae040adc31bd8d984d3d0d5761794bb05f0720730f0edcebf967ac",
+          "source_raw_sha256": "6ee49eb3d63bdb2d8ed59a77024b04265ae341d14adffefaf4a60fdc467f8955"
+        },
+        "scene_unit_id": "xprimeray.authoring.decorative_field_rings",
+        "source_path": "examples/sources/DecorativeFieldRings.tscn"
+      }
+    },
+    {
+      "asi_id": "xid1_7d6xrk9bs099fxv98my24z5xxg",
+      "identity_class": "persistent",
+      "key": "xid1_7d6xrk9bs099fxv98my24z5xxg",
+      "label": "RingsB",
+      "locator": {
+        "node_path": "RingsB",
+        "node_type": "PackedSceneInstance",
+        "section_ordinal": 2
+      },
+      "overrides": [
+        {
+          "property": "position",
+          "target": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+          "value": {
+            "t": "Vector3",
+            "v": [
+              "f32:40800000",
+              "f32:40200000",
+              "f32:bf800000"
+            ]
+          }
+        },
+        {
+          "property": "rotation",
+          "target": "xid1_3wktbq8jqf1xdq7drcx66z2tw6",
+          "value": {
+            "t": "Vector3",
+            "v": [
+              "f32:3fc90fdb",
+              "f32:3f000000",
+              "f32:3e3851ec"
+            ]
+          }
+        },
+        {
+          "property": "collision_layer",
+          "target": "xid1_7z3j6g02ffg67gcqbdwh8zecm0",
+          "value": {
+            "t": "int",
+            "v": 1
+          }
+        }
+      ],
+      "parent": "xid1_7r53dyzk32e5za9fpx0406za7p",
+      "sibling_ordinal": 1,
+      "unit": {
+        "pins": {
+          "inventory_document_sha256": "asi1.document:4d455d5e5d8bab3f3e3f641b04855a2d099ef6d3b0f8c19997b353763f64b07f",
+          "scene_hierarchy_sha256": "asi1.scene.hierarchy:6f94f17640a536df590a0916eaccc61b0e0504c6505b3d97e4e2543d7869a2b0",
+          "scene_integration_sha256": "asi1.scene.integration:a2bd45ef8276ca5fa4f910efa56bbb0ce270aec5e3ed83be58625e50001fe7f4",
+          "scene_observation_sha256": "asi1.scene.observation:fa6433f0280bcbeebc01d129d527dcc4995d24112a514d9a42b6d98ad946ee12",
+          "scene_presentation_sha256": "asi1.scene.presentation:d4fefcc9e0971de9974ae091536677658a5146a7f3bea548fd3e8ae33811925d",
+          "scene_scientific_sha256": "asi1.scene.scientific:f3167d8a24c4d60e85c8ac8e5001e15ce1bcf5d142ba5ed8c1479b937971846a",
+          "sidecar_raw_sha256": "636e819ef6ae040adc31bd8d984d3d0d5761794bb05f0720730f0edcebf967ac",
+          "source_raw_sha256": "6ee49eb3d63bdb2d8ed59a77024b04265ae341d14adffefaf4a60fdc467f8955"
+        },
+        "scene_unit_id": "xprimeray.authoring.decorative_field_rings",
+        "source_path": "examples/sources/DecorativeFieldRings.tscn"
+      }
+    }
+  ],
+  "legacy_projection": {
+    "domains": [
+      "legacy.FrozenBoundarySnapshot-v1-le.content",
+      "legacy.FrozenBoundarySnapshot-v1-le.execution",
+      "legacy.FrozenGeometrySnapshot-v2-le",
+      "legacy.FrozenGeometrySnapshot-v3-mixed-le",
+      "legacy.field_source_content.v1"
+    ],
+    "status": "not_computable_offline"
+  },
+  "legacy_scene_labels": [],
+  "links": [],
+  "mode": "authoritative",
+  "not_measurement_authority": true,
+  "parser_profile": "asi-tscn-profile-r0.1",
+  "resources": [
+    {
+      "digest": "asi1.resource:25f81ed8bc65ac983f6162d4b5d7569c8569beedad70d415c466ed4f5215a129",
+      "locators": [
+        {
+          "file": "examples/sources/DecorativeFieldRings.tscn",
+          "id": "StandardMaterial3D_rings",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "StandardMaterial3D",
+        "props": {
+          "albedo_color": {
+            "t": "Color",
+            "v": [
+              "f32:3e54d4cc",
+              "f32:3f58d8dc",
+              "f32:3f800000",
+              "f32:3f800000"
+            ]
+          },
+          "emission": {
+            "t": "Color",
+            "v": [
+              "f32:3e54d4cc",
+              "f32:3f58d8dc",
+              "f32:3f800000",
+              "f32:3f800000"
+            ]
+          },
+          "emission_enabled": {
+            "t": "bool",
+            "v": true
+          },
+          "emission_energy_multiplier": {
+            "t": "float",
+            "v": "f32:40200000"
+          },
+          "roughness": {
+            "t": "float",
+            "v": "f32:3eb33333"
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:2df677fca49118523f5ca93d21fdca356e19c5436a8fe5dd654e823a40afff59",
+      "locators": [
+        {
+          "file": "examples/sources/DecorativeFieldRings.tscn",
+          "id": "TorusMesh_ring02",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "TorusMesh",
+        "props": {
+          "inner_radius": {
+            "t": "float",
+            "v": "f32:3fe66666"
+          },
+          "material": {
+            "t": "resource",
+            "v": "asi1.resource:25f81ed8bc65ac983f6162d4b5d7569c8569beedad70d415c466ed4f5215a129"
+          },
+          "outer_radius": {
+            "t": "float",
+            "v": "f32:3feb851f"
+          },
+          "ring_segments": {
+            "t": "int",
+            "v": 10
+          },
+          "rings": {
+            "t": "int",
+            "v": 64
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:73c10cb10db4c2d467e201ef23e28a453edf5dec45c4c7959b2c822da08e3842",
+      "locators": [
+        {
+          "file": "examples/sources/DecorativeFieldRings.tscn",
+          "id": "TorusMesh_ring01",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "TorusMesh",
+        "props": {
+          "inner_radius": {
+            "t": "float",
+            "v": "f32:3fc66666"
+          },
+          "material": {
+            "t": "resource",
+            "v": "asi1.resource:25f81ed8bc65ac983f6162d4b5d7569c8569beedad70d415c466ed4f5215a129"
+          },
+          "outer_radius": {
+            "t": "float",
+            "v": "f32:3fcb851f"
+          },
+          "ring_segments": {
+            "t": "int",
+            "v": 10
+          },
+          "rings": {
+            "t": "int",
+            "v": 64
+          }
+        }
+      }
+    },
+    {
+      "digest": "asi1.resource:e9b370e44024d7a2e189ad52f6e4b38cbafc96fd5f37b736415a2f4109f1d349",
+      "locators": [
+        {
+          "file": "examples/sources/DecorativeFieldRings.tscn",
+          "id": "TorusMesh_ring00",
+          "kind": "sub_resource"
+        }
+      ],
+      "record": {
+        "class": "TorusMesh",
+        "props": {
+          "inner_radius": {
+            "t": "float",
+            "v": "f32:3fa66666"
+          },
+          "material": {
+            "t": "resource",
+            "v": "asi1.resource:25f81ed8bc65ac983f6162d4b5d7569c8569beedad70d415c466ed4f5215a129"
+          },
+          "outer_radius": {
+            "t": "float",
+            "v": "f32:3fab851f"
+          },
+          "ring_segments": {
+            "t": "int",
+            "v": 10
+          },
+          "rings": {
+            "t": "int",
+            "v": 64
+          }
+        }
+      }
+    }
+  ],
+  "scene_unit_id": "xprimeray.examples.mini_parent",
+  "schema": "xprimeray.asi.inventory.r0.1",
+  "sidecar": {
+    "path": "examples/C_mini_parent.asi.sidecar.json",
+    "raw_sha256": "ee16e5a1887e2b6dea6efacc3e3a828aa8b9b2edd16ec7337eee0c0fd27d5694"
+  },
+  "source": {
+    "kind": "tscn_text",
+    "path": "examples/sources/mini_parent_with_instances.tscn.txt",
+    "raw_sha256": "2b7e5fcb015031c0f383cd6dca72ccde9ec7c5393840ecf597be2ff707670ea3"
+  },
+  "type_profiles": [
+    {
+      "classification_table": "asi-class-r0.1-draft",
+      "engine": "godot-4.5",
+      "profile_id": "godot45.Node3D",
+      "script_blob_sha256": null,
+      "script_git_blob": null,
+      "script_path": null
+    }
+  ],
+  "unit_system": {
+    "frame": "godot_right_handed_y_up_negative_z_forward",
+    "length": "godot_unit",
+    "metres_per_unit": null
+  }
+}

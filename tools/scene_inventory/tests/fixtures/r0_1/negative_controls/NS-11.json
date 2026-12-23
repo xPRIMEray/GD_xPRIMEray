@@ -1,0 +1,144 @@
+{
+  "dispositions": [
+    {
+      "action": "retain",
+      "asi_id": "xid1_23drtqjvqqc3108mycs14s4ynj",
+      "auto": true,
+      "new_locator": {
+        "node_path": ".",
+        "node_type": "Node3D",
+        "section_ordinal": 0
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_4xrb8js9xr6kdq7zz1ptgqq02q",
+      "new_locator": {
+        "node_path": "Camera3D",
+        "node_type": "Camera3D",
+        "section_ordinal": 1
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_41vnyv127b13spsmqe7dytppz5",
+      "new_locator": {
+        "node_path": "background_screen",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 2
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_2hwgsf4cc23z5h0gfesps48j39",
+      "new_locator": {
+        "node_path": "background_screen/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 3
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_31yzn7082ma8f8bk9gf43ac8mx",
+      "new_locator": {
+        "node_path": "dot_a",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 4
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_1m45r8h59fg7whfr0knwfjrk6g",
+      "new_locator": {
+        "node_path": "dot_a/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 5
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_1v7t161hzw4g2bztq2rfp2sa3m",
+      "new_locator": {
+        "node_path": "dot_a/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 6
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_05s97ey9m5c96z65cxg4qrg5rm",
+      "continuity_basis": "Operator rename of dot_b to dot_c in the editor; same node, no other edit.",
+      "new_locator": {
+        "node_path": "dot_c",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 7
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_35fh8vand3694kfkst2bfqqaqa",
+      "continuity_basis": "Operator rename of dot_b to dot_c in the editor; same node, no other edit.",
+      "new_locator": {
+        "node_path": "dot_c/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 8
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_23h3etp01w0swq8gby08sk286g",
+      "continuity_basis": "Operator rename of dot_b to dot_c in the editor; same node, no other edit.",
+      "new_locator": {
+        "node_path": "dot_c/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 9
+      }
+    },
+    {
+      "action": "retain",
+      "asi_id": "xid1_2h0rdwtf9dzm2hmk97pyy8ra86",
+      "new_locator": {
+        "node_path": "FieldSource3D",
+        "node_type": "Node3D",
+        "section_ordinal": 10
+      }
+    }
+  ],
+  "document_type": "asi.reconciliation_map",
+  "new_node_actions": [
+    {
+      "action": "mint",
+      "asi_id": "xid1_74kvgfyqcdkf38r2eqgtj15zfk",
+      "locator": {
+        "node_path": "dot_a2",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 11
+      }
+    },
+    {
+      "action": "mint",
+      "asi_id": "xid1_6je356jjh5hpb94n3whpzhwzwt",
+      "locator": {
+        "node_path": "dot_a2/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 12
+      }
+    },
+    {
+      "action": "mint",
+      "asi_id": "xid1_6q1byfscg9m4kdza2e603ra0wp",
+      "locator": {
+        "node_path": "dot_a2/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 13
+      }
+    }
+  ],
+  "new_source_raw_sha256": "3bbcf58e4923be2f28e2a6883ca5e4f569b77214378be0ac0d28929841d280b2",
+  "old_sidecar_raw_sha256": "973e6b9a2485b916443c36d1432bede0c0ebebdb7f77174d39b5e8dddc1faa5d",
+  "old_source_raw_sha256": "f5e80ed5d231db82c69094babf155c0be6979f3e9ee838128f9ba25f851321a5",
+  "operator_label": "example-operator",
+  "rationale": "Illustrative reconciliation: rename dot_b to dot_c; dot_a duplicated as dot_a2 (new identity).",
+  "scene_unit_id": "xprimeray.examples.mini_scientific",
+  "schema": "xprimeray.asi.reconciliation-map.r0.1"
+}

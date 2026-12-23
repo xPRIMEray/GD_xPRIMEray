@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://Experiences/Authoring/DecorativeFieldRings.tscn" id="1_rings"]
+
+[node name="MiniParent" type="Node3D"]
+
+[node name="RingsA" parent="." instance=ExtResource("1_rings")]
+position = Vector3(-4, 2.5, -1)
+
+[node name="RingsB" parent="." instance=ExtResource("1_rings")]
+position = Vector3(4, 2.5, -1)
+
+[node name="FieldRing01" parent="RingsB"]
+rotation = Vector3(1.5707964, 0.5, 0.18)

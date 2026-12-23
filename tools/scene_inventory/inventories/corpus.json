@@ -1,0 +1,11 @@
+{
+  "classification_table": "asi-class-r1.0-candidate",
+  "document_type": "asi.corpus",
+  "project_root": "../../..",
+  "root": "../../..",
+  "schema": "xprimeray.asi.corpus.r1",
+  "units": [
+    {"inventory": "tools/scene_inventory/inventories/fixture_grin_basic_visual.inventory.json", "legacy_scene_labels": [], "res_path": "res://Fixtures/fixture_grin_basic_visual.tscn", "scene_unit_id": "xprimeray.fixtures.grin_basic_visual", "sidecar": "tools/scene_inventory/inventories/fixture_grin_basic_visual.asi.sidecar.json", "source": "Fixtures/fixture_grin_basic_visual.tscn"},
+    {"inventory": "tools/scene_inventory/inventories/decorative_field_rings.inventory.json", "legacy_scene_labels": [], "res_path": "res://Experiences/Authoring/DecorativeFieldRings.tscn", "scene_unit_id": "xprimeray.authoring.decorative_field_rings", "sidecar": "tools/scene_inventory/inventories/decorative_field_rings.asi.sidecar.json", "source": "tools/scene_inventory/tests/fixtures/author_r1/DecorativeFieldRings.tscn.txt"}
+  ]
+}

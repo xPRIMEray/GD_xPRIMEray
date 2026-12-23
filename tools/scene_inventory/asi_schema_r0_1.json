@@ -1,0 +1,618 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xprimeray.invalid/schemas/asi/r0.1/scene_inventory.schema.json",
+  "title": "xPRIMEray Authoritative Scene Inventory, SCENE-ID-R0.1 (proposal, not authorized)",
+  "description": "Three document types share this schema: the generated inventory (asi.inventory), the operator-owned identity sidecar (asi.sidecar), and the operator-authored reconciliation map (asi.reconciliation_map). Every authoritative object is closed (additionalProperties:false). JSON Schema checks are necessary but not sufficient: the cross-document and graph rules V-01..V-40 in IDENTITY_AND_HASH_CONTRACT_R0_1.md section 9 are normative and are enforced by the validator. An inventory is never measurement authority: it describes declared authored state and never establishes scientific correctness.",
+  "oneOf": [
+    { "$ref": "#/$defs/inventory" },
+    { "$ref": "#/$defs/sidecar" },
+    { "$ref": "#/$defs/reconciliation_map" }
+  ],
+  "$defs": {
+    "xid1": {
+      "description": "Canonical 128-bit authoring ID: 'xid1_' + 26 lowercase Crockford base32 symbols encoding the value as a 130-bit big-endian integer whose two leading bits are zero, so the first symbol is 0-7. Aliases (uppercase, i, l, o, u, hyphens) are noncanonical and refused. The all-zero value is reserved and refused by the validator (V-03).",
+      "type": "string",
+      "pattern": "^xid1_[0-7][0-9a-hjkmnp-tv-z]{25}$"
+    },
+    "prov1": {
+      "description": "Provisional, path-derived diagnostic identity. Never permitted in authoritative documents, sidecars, evidence, seals or provenance.",
+      "type": "string",
+      "pattern": "^prov1_[0-9a-f]{32}$"
+    },
+    "entity_id": { "anyOf": [ { "$ref": "#/$defs/xid1" }, { "$ref": "#/$defs/prov1" } ] },
+    "scoped_key": {
+      "description": "Instance chain of IDs within one top-level scene unit. Globally an entity is (scene_unit_id, scoped_key), written asi:<scene_unit_id>#<scoped_key>.",
+      "type": "string",
+      "pattern": "^(xid1_[0-7][0-9a-hjkmnp-tv-z]{25}|prov1_[0-9a-f]{32})(/(xid1_[0-7][0-9a-hjkmnp-tv-z]{25}|prov1_[0-9a-f]{32}))*$"
+    },
+    "scene_id": {
+      "description": "Existing SceneId grammar (src/XPrimeRay.ObservationLayer/SceneId.cs:37-38). Decision D-08.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*$"
+    },
+    "sha256hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "git_blob": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "repo_path": {
+      "description": "Repository-relative path with forward slashes, or a res:// path.",
+      "type": "string",
+      "pattern": "^(res://)?[A-Za-z0-9_][A-Za-z0-9_./ -]*$"
+    },
+    "f32": {
+      "description": "IEEE-754 binary32 bit pattern, lowercase hex. Negative zero is preserved. NaN and infinities (exponent all ones) are refused.",
+      "type": "string",
+      "pattern": "^f32:[0-9a-f]{8}$",
+      "not": { "pattern": "^f32:[7f]f[89a-f]" }
+    },
+    "digest_resource": { "type": "string", "pattern": "^asi1\\.resource:[0-9a-f]{64}$" },
+    "digest_entity": { "type": "string", "pattern": "^asi1\\.entity\\.authored:[0-9a-f]{64}$" },
+    "digest_role_transport": { "type": "string", "pattern": "^asi1\\.role\\.transport:[0-9a-f]{64}$" },
+    "digest_role_contact": { "type": "string", "pattern": "^asi1\\.role\\.contact:[0-9a-f]{64}$" },
+    "digest_role_observation": { "type": "string", "pattern": "^asi1\\.role\\.observation:[0-9a-f]{64}$" },
+    "digest_role_instrument": { "type": "string", "pattern": "^asi1\\.role\\.instrument:[0-9a-f]{64}$" },
+    "digest_role_presentation": { "type": "string", "pattern": "^asi1\\.role\\.presentation:[0-9a-f]{64}$" },
+    "digest_document": { "type": "string", "pattern": "^asi1\\.document:[0-9a-f]{64}$" },
+    "group_name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "property_name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z0-9_]+)*$" },
+    "scientific_group": {
+      "description": "Groups with scientific or invalidation meaning in the current code. Presentation entities must never carry them (V-24).",
+      "enum": [ "field_sources", "boundary_layer_volumes", "raytrace_geometry", "fixture_geometry", "fixture_source", "fixture_background", "spatial_kernel_excluded", "hermetic_receiver" ]
+    },
+
+    "typed_value": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "float" }, "v": { "$ref": "#/$defs/f32" } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "int" }, "v": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "bool" }, "v": { "type": "boolean" } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "string" }, "v": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "NodePath" }, "v": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "Vector3" }, "v": { "type": "array", "items": { "$ref": "#/$defs/f32" }, "minItems": 3, "maxItems": 3 } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "Color" }, "v": { "type": "array", "items": { "$ref": "#/$defs/f32" }, "minItems": 4, "maxItems": 4 } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "Transform3D" }, "v": { "type": "array", "items": { "$ref": "#/$defs/f32" }, "minItems": 12, "maxItems": 12, "description": "The twelve numbers in the order they are written inside Transform3D(...) in .tscn text. No row/column interpretation is made by the authored layer." } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "enum", "v" ], "properties": { "t": { "const": "enum" }, "enum": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$" }, "v": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" } } },
+        { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "resource" }, "v": { "$ref": "#/$defs/digest_resource" } } },
+        { "$ref": "#/$defs/resource_view" }
+      ]
+    },
+    "typed_map": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/property_name" },
+      "additionalProperties": { "$ref": "#/$defs/typed_value" }
+    },
+    "name_list": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/property_name" },
+      "uniqueItems": true
+    },
+
+    "resource_view": {
+      "description": "A role-restricted projection of a resource (currently only observation.v1, the inputs MaterialBindingSnapshotBuilder reads). Values outside the view's input set are excluded by construction.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "t", "view", "class", "stored", "defaulted" ],
+      "properties": {
+        "t": { "const": "resource_view" },
+        "view": { "const": "observation.v1" },
+        "class": { "enum": [ "BoxMesh", "SphereMesh", "TorusMesh", "StandardMaterial3D" ] },
+        "stored": { "$ref": "#/$defs/typed_map" },
+        "defaulted": { "$ref": "#/$defs/name_list" }
+      }
+    },
+
+    "res_props_BoxShape3D": { "type": "object", "additionalProperties": false, "properties": { "size": { "$ref": "#/$defs/tv_vector3" } } },
+    "res_props_SphereShape3D": { "type": "object", "additionalProperties": false, "properties": { "radius": { "$ref": "#/$defs/tv_float" } } },
+    "res_props_BoxMesh": { "type": "object", "additionalProperties": false, "properties": { "size": { "$ref": "#/$defs/tv_vector3" }, "subdivide_width": { "$ref": "#/$defs/tv_int" }, "subdivide_height": { "$ref": "#/$defs/tv_int" }, "subdivide_depth": { "$ref": "#/$defs/tv_int" }, "material": { "$ref": "#/$defs/tv_resource" } } },
+    "res_props_SphereMesh": { "type": "object", "additionalProperties": false, "properties": { "radius": { "$ref": "#/$defs/tv_float" }, "height": { "$ref": "#/$defs/tv_float" }, "radial_segments": { "$ref": "#/$defs/tv_int" }, "rings": { "$ref": "#/$defs/tv_int" }, "is_hemisphere": { "$ref": "#/$defs/tv_bool" }, "material": { "$ref": "#/$defs/tv_resource" } } },
+    "res_props_TorusMesh": { "type": "object", "additionalProperties": false, "properties": { "inner_radius": { "$ref": "#/$defs/tv_float" }, "outer_radius": { "$ref": "#/$defs/tv_float" }, "rings": { "$ref": "#/$defs/tv_int" }, "ring_segments": { "$ref": "#/$defs/tv_int" }, "material": { "$ref": "#/$defs/tv_resource" } } },
+    "res_props_StandardMaterial3D": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "albedo_color": { "$ref": "#/$defs/tv_color" },
+        "roughness": { "$ref": "#/$defs/tv_float" },
+        "metallic": { "$ref": "#/$defs/tv_float" },
+        "metallic_specular": { "$ref": "#/$defs/tv_float" },
+        "emission_enabled": { "$ref": "#/$defs/tv_bool" },
+        "emission": { "$ref": "#/$defs/tv_color" },
+        "emission_energy_multiplier": { "$ref": "#/$defs/tv_float" },
+        "vertex_color_use_as_albedo": { "$ref": "#/$defs/tv_bool" },
+        "detail_enabled": { "$ref": "#/$defs/tv_bool" },
+        "transparency": { "$ref": "#/$defs/tv_enum" },
+        "shading_mode": { "$ref": "#/$defs/tv_enum" }
+      },
+      "description": "R1 subset. albedo_texture, detail_albedo, next_pass and every other stored property are refused (UNSUPPORTED_RESOURCE_PROPERTY) because textures and extra passes are not recomputable in R1."
+    },
+    "curve_point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "position_x", "position_y", "left_tangent", "right_tangent", "left_mode", "right_mode" ],
+      "properties": {
+        "position_x": { "$ref": "#/$defs/f32" },
+        "position_y": { "$ref": "#/$defs/f32" },
+        "left_tangent": { "$ref": "#/$defs/f32" },
+        "right_tangent": { "$ref": "#/$defs/f32" },
+        "left_mode": { "enum": [ "TANGENT_FREE", "TANGENT_LINEAR" ] },
+        "right_mode": { "enum": [ "TANGENT_FREE", "TANGENT_LINEAR" ] }
+      }
+    },
+    "res_props_Curve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "points" ],
+      "properties": {
+        "min_domain": { "$ref": "#/$defs/tv_float" },
+        "max_domain": { "$ref": "#/$defs/tv_float" },
+        "min_value": { "$ref": "#/$defs/tv_float" },
+        "max_value": { "$ref": "#/$defs/tv_float" },
+        "bake_resolution": { "$ref": "#/$defs/tv_int" },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/curve_point" }, "description": "Authored index order (semantic). Mirrors the curve fields of RayBeamRenderer.ComputeFieldSourceContentSha256 (RayBeamRenderer.cs:5484-5504). Parser support for Godot's Curve text layout is gated on a golden fixture (RESOURCE_AND_INSTANCING_CONTRACT.md section 2.4)." }
+      }
+    },
+    "res_props_external_raw": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "path", "raw_sha256", "import_raw_sha256", "importer" ],
+      "properties": {
+        "path": { "$ref": "#/$defs/repo_path" },
+        "raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "import_raw_sha256": { "anyOf": [ { "$ref": "#/$defs/sha256hex" }, { "type": "null" } ] },
+        "importer": { "type": "string" }
+      },
+      "description": "Opaque external file, raw bytes only. Permitted only where every referencing role is presentation (V-17). Never parsed, never a scientific input."
+    },
+    "resource_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "class", "props" ],
+      "properties": {
+        "class": { "enum": [ "BoxShape3D", "SphereShape3D", "BoxMesh", "SphereMesh", "TorusMesh", "StandardMaterial3D", "Curve", "external_raw" ] },
+        "props": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "class": { "const": "BoxShape3D" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/res_props_BoxShape3D" } } } },
+        { "if": { "properties": { "class": { "const": "SphereShape3D" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/res_props_SphereShape3D" } } } },
+        { "if": { "properties": { "class": { "const": "BoxMesh" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/res_props_BoxMesh" } } } },
+        { "if": { "properties": { "class": { "const": "SphereMesh" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/res_props_SphereMesh" } } } },
+        { "if": { "properties": { "class": { "const": "TorusMesh" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/res_props_TorusMesh" } } } },
+        { "if": { "properties": { "class": { "const": "StandardMaterial3D" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/res_props_StandardMaterial3D" } } } },
+        { "if": { "properties": { "class": { "const": "Curve" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/res_props_Curve" } } } },
+        { "if": { "properties": { "class": { "const": "external_raw" } } }, "then": { "properties": { "props": { "$ref": "#/$defs/res_props_external_raw" } } } }
+      ]
+    },
+    "resource_locator": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": [ "kind", "file", "id" ], "properties": { "kind": { "const": "sub_resource" }, "file": { "$ref": "#/$defs/repo_path" }, "id": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": [ "kind", "path", "raw_sha256" ], "properties": { "kind": { "const": "ext_resource" }, "path": { "$ref": "#/$defs/repo_path" }, "raw_sha256": { "$ref": "#/$defs/sha256hex" } } }
+      ]
+    },
+    "resource_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "digest", "record", "locators" ],
+      "properties": {
+        "digest": { "$ref": "#/$defs/digest_resource" },
+        "record": { "$ref": "#/$defs/resource_record" },
+        "locators": { "type": "array", "items": { "$ref": "#/$defs/resource_locator" }, "minItems": 1 }
+      }
+    },
+
+    "tv_float": { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "float" }, "v": { "$ref": "#/$defs/f32" } } },
+    "tv_int": { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "int" }, "v": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 } } },
+    "tv_bool": { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "bool" }, "v": { "type": "boolean" } } },
+    "tv_vector3": { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "Vector3" }, "v": { "type": "array", "items": { "$ref": "#/$defs/f32" }, "minItems": 3, "maxItems": 3 } } },
+    "tv_color": { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "Color" }, "v": { "type": "array", "items": { "$ref": "#/$defs/f32" }, "minItems": 4, "maxItems": 4 } } },
+    "tv_enum": { "type": "object", "additionalProperties": false, "required": [ "t", "enum", "v" ], "properties": { "t": { "const": "enum" }, "enum": { "type": "string" }, "v": { "type": "string" } } },
+    "tv_resource": { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "resource" }, "v": { "$ref": "#/$defs/digest_resource" } } },
+    "tv_transform": { "type": "object", "additionalProperties": false, "required": [ "t", "v" ], "properties": { "t": { "const": "Transform3D" }, "v": { "type": "array", "items": { "$ref": "#/$defs/f32" }, "minItems": 12, "maxItems": 12 } } },
+
+    "local_transform": {
+      "description": "Exactly the transform properties stored on the node, as written. No composition, no Euler-to-basis conversion (B-03). A Transform3D and TRS properties together are refused.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "transform": { "$ref": "#/$defs/tv_transform" },
+        "position": { "$ref": "#/$defs/tv_vector3" },
+        "rotation": { "$ref": "#/$defs/tv_vector3" },
+        "scale": { "$ref": "#/$defs/tv_vector3" },
+        "rotation_order": { "$ref": "#/$defs/tv_int" },
+        "rotation_edit_mode": { "$ref": "#/$defs/tv_int" }
+      },
+      "dependentSchemas": {
+        "transform": { "properties": { "position": false, "rotation": false, "scale": false } }
+      }
+    },
+    "placement_step": {
+      "type": "array",
+      "prefixItems": [ { "$ref": "#/$defs/scoped_key" }, { "anyOf": [ { "$ref": "#/$defs/local_transform" }, { "type": "null" } ] } ],
+      "items": false,
+      "minItems": 2
+    },
+    "placement": {
+      "description": "Authored placement chain from the entity to the top-level unit root, each step (key, stored local transform or null). Authored hierarchy is part of authored identity: reparenting changes it (B-03).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/placement_step" },
+      "minItems": 1
+    },
+
+    "predicate_id": {
+      "description": "Closed role predicates of parser profile asi-tscn-profile-r0.1 (contract section 4.3). T-BOUNDARY-1 and T-PORTAL-1 are reserved; the R1 profile refuses those node types.",
+      "enum": [ "T-FIELD-1", "P-FIELD-1", "T-BODY-1", "T-PRIM-1", "C-PRIM-1", "O-BODY-1", "O-VIS-1", "P-VIS-1", "P-GROUP-1", "I-CAM-1", "I-RBR-1", "T-BOUNDARY-1", "T-PORTAL-1" ]
+    },
+    "related": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owner": { "$ref": "#/$defs/scoped_key" },
+        "owner_stored": { "$ref": "#/$defs/typed_map" },
+        "owner_defaulted": { "$ref": "#/$defs/name_list" },
+        "owner_groups": { "type": "array", "items": { "$ref": "#/$defs/group_name" }, "uniqueItems": true },
+        "presentation_mesh": { "anyOf": [ { "$ref": "#/$defs/scoped_key" }, { "type": "null" } ] },
+        "resolution": { "enum": [ "metadata", "single_direct_child", "none_no_child", "none_multiple_children" ] },
+        "shape_children": { "type": "array", "items": { "$ref": "#/$defs/scoped_key" }, "uniqueItems": true }
+      },
+      "description": "Depth-1 projection of related entities: keys and a closed set of their values only. Never another entity's digest (no digest cycles)."
+    },
+    "role_projection_body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "predicate", "stored", "defaulted", "groups", "related", "sha256" ],
+      "properties": {
+        "predicate": { "$ref": "#/$defs/predicate_id" },
+        "stored": { "$ref": "#/$defs/typed_map" },
+        "defaulted": { "$ref": "#/$defs/name_list" },
+        "groups": { "type": "array", "items": { "$ref": "#/$defs/group_name" }, "uniqueItems": true },
+        "related": { "$ref": "#/$defs/related" },
+        "sha256": { "type": "string" }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "transport": { "allOf": [ { "$ref": "#/$defs/role_projection_body" }, { "properties": { "sha256": { "$ref": "#/$defs/digest_role_transport" } } } ] },
+        "contact": { "allOf": [ { "$ref": "#/$defs/role_projection_body" }, { "properties": { "sha256": { "$ref": "#/$defs/digest_role_contact" } } } ] },
+        "observation": { "allOf": [ { "$ref": "#/$defs/role_projection_body" }, { "properties": { "sha256": { "$ref": "#/$defs/digest_role_observation" } } } ] },
+        "instrument": { "allOf": [ { "$ref": "#/$defs/role_projection_body" }, { "properties": { "sha256": { "$ref": "#/$defs/digest_role_instrument" } } } ] },
+        "presentation": { "allOf": [ { "$ref": "#/$defs/role_projection_body" }, { "properties": { "sha256": { "$ref": "#/$defs/digest_role_presentation" } } } ] }
+      }
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "node_path", "section_ordinal", "node_type" ],
+      "properties": {
+        "node_path": { "type": "string", "description": "Path relative to the unit root as Godot writes parent= ('.' is the root). Valid only together with the pinned source raw hash (B-01)." },
+        "section_ordinal": { "type": "integer", "minimum": 0, "description": "Zero-based index of the [node] section in the pinned source." },
+        "node_type": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" }
+      }
+    },
+    "kind": { "enum": [ "group", "field_source", "geometry_body", "collision_primitive", "visual", "camera_instrument", "renderer_instrument", "boundary_layer", "portal" ] },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "key", "asi_id", "identity_class", "kind", "node_type", "type_profile", "label", "locator", "parent", "sibling_ordinal", "local_transform", "groups", "implied_groups", "presentation_subtree", "properties", "roles", "authored_entity_sha256" ],
+      "properties": {
+        "key": { "$ref": "#/$defs/scoped_key" },
+        "asi_id": { "$ref": "#/$defs/entity_id" },
+        "identity_class": { "enum": [ "persistent", "provisional" ] },
+        "kind": { "$ref": "#/$defs/kind" },
+        "node_type": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" },
+        "type_profile": { "type": "string", "pattern": "^(godot45|script)\\.[A-Za-z0-9_]+$" },
+        "label": { "type": "string", "description": "Mutable human label (node name). Annotation class: never identity, never in content digests." },
+        "locator": { "$ref": "#/$defs/locator" },
+        "parent": { "anyOf": [ { "$ref": "#/$defs/scoped_key" }, { "type": "null" } ] },
+        "sibling_ordinal": { "type": "integer", "minimum": 0 },
+        "local_transform": { "anyOf": [ { "$ref": "#/$defs/local_transform" }, { "type": "null" } ] },
+        "groups": { "type": "array", "items": { "$ref": "#/$defs/group_name" }, "uniqueItems": true, "description": "Serialized groups=[...] of the node, sorted." },
+        "implied_groups": { "type": "array", "items": { "$ref": "#/$defs/group_name" }, "uniqueItems": true, "description": "Groups the pinned type profile adds at runtime (e.g. FieldSource3D.cs:374 AddToGroup(\"field_sources\"))." },
+        "presentation_subtree": { "type": "boolean", "description": "Derived: the node or an ancestor is in presentation_only." },
+        "properties": { "$ref": "#/$defs/typed_map" },
+        "roles": { "$ref": "#/$defs/roles" },
+        "authored_entity_sha256": { "$ref": "#/$defs/digest_entity" }
+      },
+      "allOf": [
+        { "if": { "properties": { "identity_class": { "const": "persistent" } } }, "then": { "properties": { "asi_id": { "$ref": "#/$defs/xid1" } } } },
+        { "if": { "properties": { "identity_class": { "const": "provisional" } } }, "then": { "properties": { "asi_id": { "$ref": "#/$defs/prov1" } } } },
+        { "if": { "properties": { "presentation_subtree": { "const": true } } }, "then": {
+            "properties": {
+              "roles": { "propertyNames": { "const": "presentation" } },
+              "groups": { "not": { "contains": { "$ref": "#/$defs/scientific_group" } } },
+              "implied_groups": { "not": { "contains": { "$ref": "#/$defs/scientific_group" } } }
+            } } },
+        { "if": { "properties": { "groups": { "contains": { "const": "presentation_only" } } }, "required": [ "groups" ] }, "then": { "properties": { "presentation_subtree": { "const": true } } } },
+        { "if": { "properties": { "kind": { "const": "group" } } }, "then": { "properties": { "roles": { "propertyNames": { "enum": [ "presentation" ] } } } } },
+        { "if": { "properties": { "kind": { "const": "field_source" } } }, "then": { "properties": { "roles": { "required": [ "transport" ], "propertyNames": { "enum": [ "transport", "presentation" ] } } } } },
+        { "if": { "properties": { "kind": { "const": "geometry_body" } } }, "then": { "properties": { "roles": { "required": [ "observation" ], "propertyNames": { "enum": [ "transport", "observation" ] } } } } },
+        { "if": { "properties": { "kind": { "const": "collision_primitive" } } }, "then": { "properties": { "roles": { "propertyNames": { "enum": [ "transport", "contact" ] } } } } },
+        { "if": { "properties": { "kind": { "const": "visual" } } }, "then": { "properties": { "roles": { "required": [ "presentation" ], "propertyNames": { "enum": [ "presentation", "observation" ] } } } } },
+        { "if": { "properties": { "kind": { "enum": [ "camera_instrument", "renderer_instrument" ] } } }, "then": { "properties": { "roles": { "required": [ "instrument" ], "propertyNames": { "const": "instrument" } } } } },
+        { "if": { "properties": { "kind": { "const": "boundary_layer" } } }, "then": { "properties": { "roles": { "required": [ "transport" ], "propertyNames": { "enum": [ "transport", "presentation" ] } } } } },
+        { "if": { "properties": { "kind": { "const": "portal" } } }, "then": { "properties": { "roles": { "propertyNames": { "enum": [ "transport", "presentation" ] } } } } }
+      ]
+    },
+
+    "unit_pins": {
+      "description": "Complete digest pins of an instanced scene unit (M-01). Every member is required; a stale or missing pin is refused.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "source_raw_sha256", "sidecar_raw_sha256", "inventory_document_sha256", "scene_scientific_sha256", "scene_observation_sha256", "scene_presentation_sha256", "scene_hierarchy_sha256", "scene_integration_sha256" ],
+      "properties": {
+        "source_raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "sidecar_raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "inventory_document_sha256": { "$ref": "#/$defs/digest_document" },
+        "scene_scientific_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.scientific:[0-9a-f]{64}$" },
+        "scene_observation_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.observation:[0-9a-f]{64}$" },
+        "scene_presentation_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.presentation:[0-9a-f]{64}$" },
+        "scene_hierarchy_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.hierarchy:[0-9a-f]{64}$" },
+        "scene_integration_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.integration:[0-9a-f]{64}$" }
+      }
+    },
+    "override": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "target", "property", "value" ],
+      "properties": {
+        "target": { "$ref": "#/$defs/scoped_key", "description": "Key inside the instanced unit's namespace (not prefixed)." },
+        "property": { "$ref": "#/$defs/property_name" },
+        "value": { "$ref": "#/$defs/typed_value" }
+      }
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "key", "asi_id", "identity_class", "label", "locator", "parent", "sibling_ordinal", "unit", "overrides" ],
+      "properties": {
+        "key": { "$ref": "#/$defs/scoped_key" },
+        "asi_id": { "$ref": "#/$defs/entity_id" },
+        "identity_class": { "enum": [ "persistent", "provisional" ] },
+        "label": { "type": "string" },
+        "locator": { "$ref": "#/$defs/locator" },
+        "parent": { "$ref": "#/$defs/scoped_key" },
+        "sibling_ordinal": { "type": "integer", "minimum": 0 },
+        "unit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "scene_unit_id", "source_path", "pins" ],
+          "properties": {
+            "scene_unit_id": { "$ref": "#/$defs/scene_id" },
+            "source_path": { "$ref": "#/$defs/repo_path" },
+            "pins": { "$ref": "#/$defs/unit_pins" }
+          }
+        },
+        "overrides": { "type": "array", "items": { "$ref": "#/$defs/override" } }
+      }
+    },
+    "expanded_entity": {
+      "description": "Derived flattened view of one instanced entity. Recomputed by the validator; never authored.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "key", "instance", "unit", "inner_key", "kind", "overridden", "roles" ],
+      "properties": {
+        "key": { "$ref": "#/$defs/scoped_key" },
+        "instance": { "$ref": "#/$defs/scoped_key" },
+        "unit": { "$ref": "#/$defs/scene_id" },
+        "inner_key": { "$ref": "#/$defs/scoped_key" },
+        "kind": { "$ref": "#/$defs/kind" },
+        "overridden": { "$ref": "#/$defs/name_list" },
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "transport": { "$ref": "#/$defs/digest_role_transport" },
+            "contact": { "$ref": "#/$defs/digest_role_contact" },
+            "observation": { "$ref": "#/$defs/digest_role_observation" },
+            "instrument": { "$ref": "#/$defs/digest_role_instrument" },
+            "presentation": { "$ref": "#/$defs/digest_role_presentation" }
+          }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "kind", "from", "to", "basis" ],
+      "properties": {
+        "kind": { "enum": [ "visual_association", "camera_path", "boundary_linked_partner", "portal_pair" ] },
+        "from": { "$ref": "#/$defs/scoped_key" },
+        "to": { "$ref": "#/$defs/scoped_key" },
+        "basis": { "type": "string", "description": "The stored property or rule that creates the link." }
+      },
+      "description": "Reference links carry IDs only. visual_association is a visual association only: it enters the presentation digest and never implies collision geometry, field extent, field radius or any sealed provenance fact (N-02)."
+    },
+    "type_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "profile_id", "engine", "script_path", "script_git_blob", "script_blob_sha256", "classification_table" ],
+      "properties": {
+        "profile_id": { "type": "string", "pattern": "^(godot45|script)\\.[A-Za-z0-9_]+$" },
+        "engine": { "const": "godot-4.5" },
+        "script_path": { "anyOf": [ { "$ref": "#/$defs/repo_path" }, { "type": "null" } ] },
+        "script_git_blob": { "anyOf": [ { "$ref": "#/$defs/git_blob" }, { "type": "null" } ] },
+        "script_blob_sha256": { "anyOf": [ { "$ref": "#/$defs/sha256hex" }, { "type": "null" } ] },
+        "classification_table": { "type": "string", "pattern": "^asi-class-[a-z0-9.-]+$" }
+      }
+    },
+    "digests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "scene_transport_sha256", "scene_contact_sha256", "scene_instrument_sha256", "scene_scientific_sha256", "scene_observation_sha256", "scene_presentation_sha256", "scene_hierarchy_sha256", "scene_integration_sha256", "inventory_document_sha256" ],
+      "properties": {
+        "scene_transport_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.transport:[0-9a-f]{64}$" },
+        "scene_contact_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.contact:[0-9a-f]{64}$" },
+        "scene_instrument_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.instrument:[0-9a-f]{64}$" },
+        "scene_scientific_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.scientific:[0-9a-f]{64}$" },
+        "scene_observation_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.observation:[0-9a-f]{64}$" },
+        "scene_presentation_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.presentation:[0-9a-f]{64}$" },
+        "scene_hierarchy_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.hierarchy:[0-9a-f]{64}$" },
+        "scene_integration_sha256": { "type": "string", "pattern": "^asi1\\.scene\\.integration:[0-9a-f]{64}$" },
+        "inventory_document_sha256": { "$ref": "#/$defs/digest_document" }
+      }
+    },
+    "legacy_projection_status": {
+      "description": "M-04: legacy-compatible reconciliation projections are a separate output domain. Offline R1 can never compute them; R2 runtime reconciliation may.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "status", "domains" ],
+      "properties": {
+        "status": { "const": "not_computable_offline" },
+        "domains": { "type": "array", "items": { "enum": [ "legacy.field_source_content.v1", "legacy.FrozenBoundarySnapshot-v1-le.content", "legacy.FrozenBoundarySnapshot-v1-le.execution", "legacy.FrozenGeometrySnapshot-v2-le", "legacy.FrozenGeometrySnapshot-v3-mixed-le" ] }, "uniqueItems": true }
+      }
+    },
+
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "document_type", "schema", "contract_revision", "mode", "not_measurement_authority", "scene_unit_id", "legacy_scene_labels", "source", "sidecar", "parser_profile", "type_profiles", "unit_system", "resources", "entities", "instances", "expanded_entities", "links", "legacy_projection", "digests" ],
+      "properties": {
+        "document_type": { "const": "asi.inventory" },
+        "schema": { "const": "xprimeray.asi.inventory.r0.1" },
+        "contract_revision": { "const": "SCENE-ID-R0.1" },
+        "mode": { "enum": [ "authoritative", "diagnostic" ] },
+        "not_measurement_authority": { "const": true },
+        "scene_unit_id": { "$ref": "#/$defs/scene_id" },
+        "legacy_scene_labels": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "kind", "path", "raw_sha256" ],
+          "properties": {
+            "kind": { "const": "tscn_text" },
+            "path": { "$ref": "#/$defs/repo_path" },
+            "raw_sha256": { "$ref": "#/$defs/sha256hex" }
+          }
+        },
+        "sidecar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "path", "raw_sha256" ],
+          "properties": { "path": { "$ref": "#/$defs/repo_path" }, "raw_sha256": { "$ref": "#/$defs/sha256hex" } }
+        },
+        "parser_profile": { "const": "asi-tscn-profile-r0.1" },
+        "type_profiles": { "type": "array", "items": { "$ref": "#/$defs/type_profile" } },
+        "unit_system": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "length", "metres_per_unit", "frame" ],
+          "properties": {
+            "length": { "const": "godot_unit" },
+            "metres_per_unit": { "anyOf": [ { "$ref": "#/$defs/f32" }, { "type": "null" } ], "description": "Descriptive only (D-04); never applied." },
+            "frame": { "const": "godot_right_handed_y_up_negative_z_forward" }
+          }
+        },
+        "resources": { "type": "array", "items": { "$ref": "#/$defs/resource_entry" } },
+        "entities": { "type": "array", "items": { "$ref": "#/$defs/entity" }, "minItems": 1 },
+        "instances": { "type": "array", "items": { "$ref": "#/$defs/instance" } },
+        "expanded_entities": { "type": "array", "items": { "$ref": "#/$defs/expanded_entity" } },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
+        "legacy_projection": { "$ref": "#/$defs/legacy_projection_status" },
+        "digests": { "$ref": "#/$defs/digests" }
+      },
+      "allOf": [
+        { "if": { "properties": { "mode": { "const": "authoritative" } } }, "then": {
+            "properties": {
+              "entities": { "items": { "properties": { "identity_class": { "const": "persistent" } } } },
+              "instances": { "items": { "properties": { "identity_class": { "const": "persistent" } } } }
+            } } }
+      ]
+    },
+
+    "sidecar_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "asi_id", "locator" ],
+      "properties": {
+        "asi_id": { "$ref": "#/$defs/xid1" },
+        "locator": { "$ref": "#/$defs/locator" }
+      }
+    },
+    "retired_id": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "asi_id", "retired_at_source_raw_sha256", "reason" ],
+      "properties": {
+        "asi_id": { "$ref": "#/$defs/xid1" },
+        "retired_at_source_raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "reason": { "enum": [ "deleted", "operator_retired", "kind_changed" ] }
+      }
+    },
+    "history_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "from_source_raw_sha256", "to_source_raw_sha256", "map_raw_sha256" ],
+      "properties": {
+        "from_source_raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "to_source_raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "map_raw_sha256": { "$ref": "#/$defs/sha256hex" }
+      }
+    },
+    "sidecar": {
+      "description": "Operator-owned, snapshot-bound identity mapping (B-01). Valid only for the exact source bytes it pins. It asserts no content and no digests other than the source pin.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "document_type", "schema", "scene_unit_id", "source_binding", "mappings", "retired_ids", "reconciliation_history" ],
+      "properties": {
+        "document_type": { "const": "asi.sidecar" },
+        "schema": { "const": "xprimeray.asi.sidecar.r0.1" },
+        "scene_unit_id": { "$ref": "#/$defs/scene_id" },
+        "source_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "path", "raw_sha256", "parser_profile" ],
+          "properties": {
+            "path": { "$ref": "#/$defs/repo_path" },
+            "raw_sha256": { "$ref": "#/$defs/sha256hex" },
+            "parser_profile": { "const": "asi-tscn-profile-r0.1" }
+          }
+        },
+        "mappings": { "type": "array", "items": { "$ref": "#/$defs/sidecar_mapping" }, "minItems": 1 },
+        "retired_ids": { "type": "array", "items": { "$ref": "#/$defs/retired_id" } },
+        "reconciliation_history": { "type": "array", "items": { "$ref": "#/$defs/history_entry" } }
+      }
+    },
+
+    "disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "asi_id", "action" ],
+      "properties": {
+        "asi_id": { "$ref": "#/$defs/xid1" },
+        "action": { "enum": [ "retain", "retire" ] },
+        "new_locator": { "$ref": "#/$defs/locator" },
+        "retire_reason": { "enum": [ "deleted", "operator_retired", "kind_changed" ] },
+        "continuity_basis": { "type": "string", "minLength": 1, "description": "Operator's stated basis. Required whenever a retained ID's locator changes (V-33). Recorded, never inferred." }
+      },
+      "allOf": [
+        { "if": { "properties": { "action": { "const": "retain" } } }, "then": { "required": [ "new_locator" ], "properties": { "retire_reason": false } } },
+        { "if": { "properties": { "action": { "const": "retire" } } }, "then": { "required": [ "retire_reason" ], "properties": { "new_locator": false, "continuity_basis": false } } }
+      ]
+    },
+    "new_node_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "locator", "action", "asi_id" ],
+      "properties": {
+        "locator": { "$ref": "#/$defs/locator" },
+        "action": { "const": "mint" },
+        "asi_id": { "$ref": "#/$defs/xid1", "description": "Freshly minted by the mint command from a CSPRNG and recorded in the map before apply, so that the applied result is reproducible from the map." }
+      }
+    },
+    "reconciliation_map": {
+      "description": "Explicit operator reconciliation (B-01). Every old ID needs exactly one disposition and every new node exactly one outcome. No defaults, no inference.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "document_type", "schema", "scene_unit_id", "old_sidecar_raw_sha256", "old_source_raw_sha256", "new_source_raw_sha256", "dispositions", "new_node_actions", "operator_label", "rationale" ],
+      "properties": {
+        "document_type": { "const": "asi.reconciliation_map" },
+        "schema": { "const": "xprimeray.asi.reconciliation-map.r0.1" },
+        "scene_unit_id": { "$ref": "#/$defs/scene_id" },
+        "old_sidecar_raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "old_source_raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "new_source_raw_sha256": { "$ref": "#/$defs/sha256hex" },
+        "dispositions": { "type": "array", "items": { "$ref": "#/$defs/disposition" } },
+        "new_node_actions": { "type": "array", "items": { "$ref": "#/$defs/new_node_action" } },
+        "operator_label": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

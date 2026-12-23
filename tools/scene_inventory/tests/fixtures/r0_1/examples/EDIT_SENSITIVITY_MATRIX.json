@@ -1,0 +1,174 @@
+{
+  "cases": [
+    {
+      "case": "E1",
+      "changed": [
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ],
+      "edit": "FieldSource3D Amp 1.25 -> 1.5",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_contact_sha256",
+        "scene_hierarchy_sha256",
+        "scene_instrument_sha256",
+        "scene_integration_sha256",
+        "scene_observation_sha256",
+        "scene_presentation_sha256"
+      ]
+    },
+    {
+      "case": "E2",
+      "changed": [
+        "scene_observation_sha256",
+        "scene_presentation_sha256"
+      ],
+      "edit": "dot_a material albedo_color changed (MaterialCpu input)",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_contact_sha256",
+        "scene_hierarchy_sha256",
+        "scene_instrument_sha256",
+        "scene_integration_sha256",
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ]
+    },
+    {
+      "case": "E3",
+      "changed": [
+        "scene_presentation_sha256"
+      ],
+      "edit": "dot_a material roughness changed (not a MaterialCpu input)",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_contact_sha256",
+        "scene_hierarchy_sha256",
+        "scene_instrument_sha256",
+        "scene_integration_sha256",
+        "scene_observation_sha256",
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ]
+    },
+    {
+      "case": "E4",
+      "changed": [
+        "scene_contact_sha256",
+        "scene_hierarchy_sha256",
+        "scene_observation_sha256",
+        "scene_presentation_sha256",
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ],
+      "edit": "reparent dot_b under background_screen, same stored local transform",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_instrument_sha256",
+        "scene_integration_sha256"
+      ]
+    },
+    {
+      "case": "E5",
+      "changed": [],
+      "edit": "rename dot_b -> dot_c with explicitly retained IDs",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_contact_sha256",
+        "scene_hierarchy_sha256",
+        "scene_instrument_sha256",
+        "scene_integration_sha256",
+        "scene_observation_sha256",
+        "scene_presentation_sha256",
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ]
+    },
+    {
+      "case": "E6",
+      "changed": [
+        "scene_instrument_sha256",
+        "scene_scientific_sha256"
+      ],
+      "edit": "camera fov 42 -> 40",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_contact_sha256",
+        "scene_hierarchy_sha256",
+        "scene_integration_sha256",
+        "scene_observation_sha256",
+        "scene_presentation_sha256",
+        "scene_transport_sha256"
+      ]
+    },
+    {
+      "case": "E7",
+      "changed": [
+        "scene_contact_sha256",
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ],
+      "edit": "dot_b collision_layer = 0 (leaves ray and contact participation)",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_hierarchy_sha256",
+        "scene_instrument_sha256",
+        "scene_integration_sha256",
+        "scene_observation_sha256",
+        "scene_presentation_sha256"
+      ]
+    },
+    {
+      "case": "E8",
+      "changed": [
+        "scene_presentation_sha256"
+      ],
+      "edit": "rings shared material colour changed",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_contact_sha256",
+        "scene_hierarchy_sha256",
+        "scene_instrument_sha256",
+        "scene_integration_sha256",
+        "scene_observation_sha256",
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ]
+    },
+    {
+      "case": "E9",
+      "changed": [
+        "scene_hierarchy_sha256",
+        "scene_presentation_sha256"
+      ],
+      "edit": "rings root position changed",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_contact_sha256",
+        "scene_instrument_sha256",
+        "scene_integration_sha256",
+        "scene_observation_sha256",
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ]
+    },
+    {
+      "case": "E10",
+      "changed": [
+        "scene_hierarchy_sha256",
+        "scene_presentation_sha256"
+      ],
+      "edit": "parent override: RingsB/FieldRing01 rotation changed",
+      "inventory_document_changed": true,
+      "unchanged": [
+        "scene_contact_sha256",
+        "scene_instrument_sha256",
+        "scene_integration_sha256",
+        "scene_observation_sha256",
+        "scene_scientific_sha256",
+        "scene_transport_sha256"
+      ]
+    }
+  ],
+  "note": "Expected outcomes asserted by the validation aid. A rename never needs a digest change but always needs explicit reconciliation, because the source raw hash changes (B-01)."
+}

@@ -1,0 +1,102 @@
+{
+  "document_type": "asi.sidecar",
+  "mappings": [
+    {
+      "asi_id": "xid1_23drtqjvqqc3108mycs14s4ynj",
+      "locator": {
+        "node_path": ".",
+        "node_type": "Node3D",
+        "section_ordinal": 0
+      }
+    },
+    {
+      "asi_id": "xid1_4xrb8js9xr6kdq7zz1ptgqq02q",
+      "locator": {
+        "node_path": "Camera3D",
+        "node_type": "Camera3D",
+        "section_ordinal": 1
+      }
+    },
+    {
+      "asi_id": "xid1_41vnyv127b13spsmqe7dytppz5",
+      "locator": {
+        "node_path": "background_screen",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 2
+      }
+    },
+    {
+      "asi_id": "xid1_2hwgsf4cc23z5h0gfesps48j39",
+      "locator": {
+        "node_path": "background_screen/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 3
+      }
+    },
+    {
+      "asi_id": "xid1_31yzn7082ma8f8bk9gf43ac8mx",
+      "locator": {
+        "node_path": "dot_a",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 4
+      }
+    },
+    {
+      "asi_id": "xid1_1m45r8h59fg7whfr0knwfjrk6g",
+      "locator": {
+        "node_path": "dot_a/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 5
+      }
+    },
+    {
+      "asi_id": "xid1_1v7t161hzw4g2bztq2rfp2sa3m",
+      "locator": {
+        "node_path": "dot_a/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 6
+      }
+    },
+    {
+      "asi_id": "xid1_05s97ey9m5c96z65cxg4qrg5rm",
+      "locator": {
+        "node_path": "dot_b",
+        "node_type": "StaticBody3D",
+        "section_ordinal": 7
+      }
+    },
+    {
+      "asi_id": "xid1_35fh8vand3694kfkst2bfqqaqa",
+      "locator": {
+        "node_path": "dot_b/MeshInstance3D",
+        "node_type": "MeshInstance3D",
+        "section_ordinal": 8
+      }
+    },
+    {
+      "asi_id": "xid1_23h3etp01w0swq8gby08sk286g",
+      "locator": {
+        "node_path": "dot_b/CollisionShape3D",
+        "node_type": "CollisionShape3D",
+        "section_ordinal": 9
+      }
+    },
+    {
+      "asi_id": "xid1_2h0rdwtf9dzm2hmk97pyy8ra86",
+      "locator": {
+        "node_path": "FieldSource3D",
+        "node_type": "Node3D",
+        "section_ordinal": 10
+      }
+    }
+  ],
+  "reconciliation_history": [],
+  "retired_ids": [],
+  "scene_unit_id": "xprimeray.examples.mini_scientific",
+  "schema": "xprimeray.asi.sidecar.r0.1",
+  "source_binding": {
+    "parser_profile": "asi-tscn-profile-r0.1",
+    "path": "examples/sources/mini_scientific_fixture.tscn.txt",
+    "raw_sha256": "f5e80ed5d231db82c69094babf155c0be6979f3e9ee838128f9ba25f851321a5"
+  }
+}
