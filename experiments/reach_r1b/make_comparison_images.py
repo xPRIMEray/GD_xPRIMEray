@@ -10,7 +10,7 @@ import sys, json, hashlib, struct, argparse
 from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify_capture import verify_capture
+from verify_capture import comparison_identity, verify_rung
 
 # Minimal PNG writer (no external deps, only zlib from stdlib)
 import zlib, struct as _struct
@@ -56,7 +56,7 @@ def classify(target_byte, cc_val):
 
 def load_cap(cap_dir):
     cap_dir = Path(cap_dir)
-    meta = verify_capture(cap_dir)
+    meta = verify_rung(cap_dir)
     fw, fh = meta['film_size']
     n = fw * fh
     target = (cap_dir / 'film_hit_target.bin').read_bytes()
@@ -150,9 +150,9 @@ def main():
 
     if not (fw_r == fw_i == fw_e and fh_r == fh_i == fh_e):
         raise ValueError("film size mismatch")
-    identities = {(m['engine_commit'], m['authored_diff_sha256']) for m in (meta_ref, meta_int, meta_ext)}
+    identities = {comparison_identity(m) for m in (meta_ref, meta_int, meta_ext)}
     if len(identities) != 1:
-        raise ValueError("captures do not share commit and source fingerprint")
+        raise ValueError("captures do not share commit, source fingerprint, DLL, scene and film size")
     fw, fh = fw_r, fh_r
     out.mkdir(parents=True)
 
@@ -204,10 +204,13 @@ def main():
     }
     # Bind the rendered assets to all three capture identities.
     for label, cap in [('reference', ref_cap), ('intermediate', int_cap), ('extended', ext_cap)]:
-        meta = verify_capture(cap)
+        meta = verify_rung(cap)
         provenance['captures'][label] = {
             'commit': meta['engine_commit'],
-            'source_fingerprint_sha256': meta['authored_diff_sha256'],
+            'source_fingerprint_sha256': meta['source_fingerprint_sha256'],
+            'authored_diff_sha256': meta['authored_diff_sha256'],
+            'dll_sha256': meta['dll_sha256'],
+            'scene_path': meta['scene_path'],
             'formal_generation': meta['formal']['generation'],
             'query_dataset_sha256': meta['formal']['query_dataset_sha256'],
         }

@@ -9,7 +9,16 @@ import struct
 import sys
 from pathlib import Path
 
-CONTRACT_ID = "xprimeray.reach-r1b.diagnostic-capture.v1"
+CONTRACT_ID = "xprimeray.reach-r1b.diagnostic-capture.v2"
+SCENE_PATH = "res://test-grin-basic-visual.tscn"
+SCENE_ID = "xprimeray.fixtures.grin_basic_visual.test_harness"
+RUNG_SUMS = "SHA256SUMS.txt"
+# name -> (dtype, shape suffix, bytes per pixel or None, index order)
+AUX_PLANES = {
+    "film.png": ("png", (), None, "png-scanline"),
+    "film_hit_target.bin": ("uint8", (), 1, "row-major:y*width+x"),
+    "film_hit_position_f32x3.bin": ("float32le", (3,), 12, "row-major:(y*width+x)*3+component"),
+}
 SOURCE_FINGERPRINT_ALGORITHM = "reach-r1b-source-state-v2"
 AUTHORED_DIFF_ALGORITHM = "reach-r1b-authored-diff-v1"
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
@@ -60,6 +69,11 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _is_int_equal(value, expected: int) -> bool:
+    """Require an exact JSON integer, excluding booleans and integral floats."""
+    return type(value) is int and value == expected
+
+
 def _png_dimensions(path: Path) -> tuple[int, int]:
     _require_file(path)
     with path.open("rb") as stream:
@@ -86,6 +100,56 @@ def _require_hash_record(directory: Path, name: str, record: object, expected_si
         raise ValueError(f"SHA-256 mismatch: {name}")
 
 
+def _verify_aux(cap_dir: Path, meta: dict, width: int, height: int) -> None:
+    """Byte integrity of the diagnostic planes. It does not make them contact authority."""
+    planes = meta.get("aux_planes")
+    if not isinstance(planes, dict) or set(planes) != set(AUX_PLANES):
+        raise ValueError("auxiliary plane set mismatch")
+    for name, (dtype, suffix, bytes_per_pixel, order) in AUX_PLANES.items():
+        record = planes[name]
+        if not isinstance(record, dict) or set(record) != {
+                "dtype", "shape", "byte_count", "index_order", "sha256", "acquisition_generation"}:
+            raise ValueError(f"auxiliary record fields mismatch: {name}")
+        if record["dtype"] != dtype:
+            raise ValueError(f"auxiliary dtype mismatch: {name}")
+        shape = record["shape"]
+        if (not isinstance(shape, list) or any(type(v) is not int for v in shape) or
+                shape != [height, width, *suffix]):
+            raise ValueError(f"auxiliary shape mismatch: {name}")
+        if record["index_order"] != order:
+            raise ValueError(f"auxiliary index order mismatch: {name}")
+        if not _is_int_equal(record["acquisition_generation"], meta["formal"]["generation"]):
+            raise ValueError(f"auxiliary acquisition generation mismatch: {name}")
+        _require_hash_record(cap_dir, name, {"bytes": record["byte_count"], "sha256": record["sha256"]},
+                             None if bytes_per_pixel is None else width * height * bytes_per_pixel)
+
+
+def verify_rung(cap_dir: Path, **expected) -> dict:
+    """Require the rung's outer checksum list to cover every file exactly, then verify the capture."""
+    rung = Path(cap_dir).resolve(strict=True).parent
+    sums = rung / RUNG_SUMS
+    _require_file(sums)
+    listed = {}
+    for line in sums.read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64}) [ *](?:\./)?(.+)", line)
+        if not match or match.group(2) in listed:
+            raise ValueError("malformed or duplicate rung checksum line")
+        listed[match.group(2)] = match.group(1)
+    actual = {p.relative_to(rung).as_posix(): p for p in rung.rglob("*") if p.is_file() and p != sums}
+    if set(actual) != set(listed):
+        raise ValueError("rung checksum list does not match the rung files")
+    for name, path in actual.items():
+        if _sha256(path) != listed[name]:
+            raise ValueError(f"rung SHA-256 mismatch: {name}")
+    return verify_capture(cap_dir, **expected)
+
+
+def comparison_identity(meta: dict) -> tuple:
+    """What two captures must share before they may be compared."""
+    return (meta["engine_commit"], meta["source_fingerprint_sha256"], meta["dll_sha256"],
+            meta["scene_path"], meta["semantic_scene_id"], tuple(meta["film_size"]))
+
+
 def _verify_portable(portable: Path, meta: dict, width: int, height: int) -> None:
     manifest_path = portable / "manifest.json"
     _require_file(manifest_path)
@@ -93,21 +157,23 @@ def _verify_portable(portable: Path, meta: dict, width: int, height: int) -> Non
     pixels = width * height
     acquisition = manifest.get("acquisition", {})
     if (str(acquisition.get("state", "")).lower() != "complete" or
-            acquisition.get("width") != width or acquisition.get("height") != height or
-            acquisition.get("total_pixels") != pixels or acquisition.get("unprocessed") != 0):
+            not _is_int_equal(acquisition.get("width"), width) or
+            not _is_int_equal(acquisition.get("height"), height) or
+            not _is_int_equal(acquisition.get("total_pixels"), pixels) or
+            not _is_int_equal(acquisition.get("unprocessed"), 0)):
         raise ValueError("portable acquisition dimensions/completion mismatch")
     generation = meta["formal"]["generation"]
-    if acquisition.get("generation") != generation:
+    if not _is_int_equal(acquisition.get("generation"), generation):
         raise ValueError("portable acquisition generation mismatch")
     proof = manifest.get("same_generation_proof", {})
     if (proof.get("assert_same_generation") is not True or
-            proof.get("generation_at_export_start") != generation or
-            proof.get("generation_at_export_end") != generation or
+            not _is_int_equal(proof.get("generation_at_export_start"), generation) or
+            not _is_int_equal(proof.get("generation_at_export_end"), generation) or
             proof.get("source_hashes_equal_before_after_mapping") is not True):
         raise ValueError("portable same-generation proof mismatch")
     for key in ("transport_requests_during_export", "render_steps_during_export",
                 "selected_transport_during_export", "refinements_during_export", "resets_during_export"):
-        if proof.get(key) != 0:
+        if not _is_int_equal(proof.get(key), 0):
             raise ValueError(f"portable same-generation mutation count mismatch: {key}")
     engine = manifest.get("engine", {})
     scene = manifest.get("scene", {})
@@ -143,11 +209,13 @@ def _verify_disposition(directory: Path, meta: dict, width: int, height: int) ->
         raise ValueError("disposition source identity mismatch")
     acquisition = manifest.get("acquisition", {})
     formal = meta["formal"]
-    if (acquisition.get("width") != width or acquisition.get("height") != height or
-            acquisition.get("capture_generation") != formal["generation"] or
+    if (not _is_int_equal(acquisition.get("width"), width) or
+            not _is_int_equal(acquisition.get("height"), height) or
             acquisition.get("formal_policy_sha256") != formal["formal_policy_sha256"] or
             acquisition.get("canonical_query_dataset_sha256") != formal["query_dataset_sha256"]):
         raise ValueError("disposition acquisition identity mismatch")
+    if not _is_int_equal(acquisition.get("capture_generation"), formal["generation"]):
+        raise ValueError("disposition capture generation mismatch")
     artifacts = manifest.get("artifacts", {})
     if not isinstance(artifacts, dict) or not artifacts:
         raise ValueError("disposition artifact hashes unavailable")
@@ -193,6 +261,15 @@ def verify_capture(cap_dir: Path, *, expected_commit: str | None = None,
             raise ValueError("dirty source tree lacks an authored-diff SHA-256")
     else:
         raise ValueError("invalid source state")
+    if meta.get("scene_path") != SCENE_PATH or meta.get("semantic_scene_id") != SCENE_ID:
+        raise ValueError("scene identity mismatch")
+    binding = meta.get("campaign_binding")
+    if not isinstance(binding, dict) or set(binding) != {"root", "run_id", "prereg_sha256", "cell_id", "replicate_id"} \
+            or not all(isinstance(v, str) for v in binding.values()) or not binding["root"] or not binding["run_id"]:
+        raise ValueError("campaign binding unavailable")
+    if binding["prereg_sha256"] and not (HEX64.fullmatch(binding["prereg_sha256"])
+                                         and binding["cell_id"] and binding["replicate_id"]):
+        raise ValueError("incomplete preregistration binding")
     if expected_commit and commit != expected_commit:
         raise ValueError("commit mismatch")
     if expected_label and meta.get("label") != expected_label:
@@ -211,27 +288,33 @@ def verify_capture(cap_dir: Path, *, expected_commit: str | None = None,
     width, height = dims
     pixels = width * height
     domain = meta.get("pixel_domain", {})
-    if domain.get("width") != width or domain.get("height") != height or domain.get("index") != "row-major:y*width+x":
+    if (not _is_int_equal(domain.get("width"), width) or not _is_int_equal(domain.get("height"), height) or
+            domain.get("index") != "row-major:y*width+x"):
         raise ValueError("pixel-domain mismatch")
 
     formal = meta.get("formal", {})
-    if formal.get("state") != "complete" or formal.get("processed_pixels") != pixels or formal.get("total_pixels") != pixels:
+    if (formal.get("state") != "complete" or not _is_int_equal(formal.get("processed_pixels"), pixels) or
+            not _is_int_equal(formal.get("total_pixels"), pixels)):
         raise ValueError("incomplete Formal acquisition")
-    if not formal.get("contact_replay_complete") or not formal.get("probe_view_available"):
+    if formal.get("contact_replay_complete") is not True or formal.get("probe_view_available") is not True:
         raise ValueError("sealed contact/probe evidence unavailable")
-    if formal.get("generation") != formal.get("sealed_generation"):
+    generation = formal.get("generation")
+    if type(generation) is not int or generation <= 0:
+        raise ValueError("formal generation is not a positive integer")
+    if not _is_int_equal(formal.get("sealed_generation"), generation):
         raise ValueError("generation/seal mismatch")
     if not HEX64.fullmatch(str(formal.get("formal_policy_sha256", ""))) or not HEX64.fullmatch(str(formal.get("query_dataset_sha256", ""))):
         raise ValueError("formal policy or query dataset identity unavailable")
 
     if _png_dimensions(cap_dir / "film.png") != (width, height):
         raise ValueError("film PNG dimensions mismatch")
-    _require_file(cap_dir / "film_hit_target.bin", pixels)
-    _require_file(cap_dir / "film_hit_position_f32x3.bin", pixels * 3 * 4)
+    _verify_aux(cap_dir, meta, width, height)
     if meta.get("portable_bundle") != "ok":
         raise ValueError("portable bundle was not successful")
     _verify_portable(cap_dir / "portable", meta, width, height)
-    recorder = bool(meta.get("requested", {}).get("RecordFormalTransportLedger", False))
+    recorder = meta.get("requested", {}).get("RecordFormalTransportLedger")
+    if type(recorder) is not bool:
+        raise ValueError("RecordFormalTransportLedger must be an explicit JSON boolean")
     if recorder:
         if meta.get("disposition_bundle") != "ok":
             raise ValueError("required disposition bundle was not successful")
@@ -244,6 +327,7 @@ def verify_capture(cap_dir: Path, *, expected_commit: str | None = None,
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("capture")
+    parser.add_argument("--require-rung-checksums", action="store_true")
     parser.add_argument("--expected-commit")
     parser.add_argument("--expected-label")
     parser.add_argument("--expected-source-fingerprint")
@@ -251,7 +335,8 @@ def main() -> int:
     parser.add_argument("--expected-source-state", choices=("clean", "dirty"))
     args = parser.parse_args()
     try:
-        meta = verify_capture(Path(args.capture), expected_commit=args.expected_commit,
+        check = verify_rung if args.require_rung_checksums else verify_capture
+        meta = check(Path(args.capture), expected_commit=args.expected_commit,
                               expected_label=args.expected_label,
                               expected_source_fingerprint=args.expected_source_fingerprint,
                               expected_dll_sha256=args.expected_dll_sha256,

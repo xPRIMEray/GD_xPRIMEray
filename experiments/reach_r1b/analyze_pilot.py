@@ -25,13 +25,7 @@ def main() -> int:
             raise ValueError("rung step ordering mismatch")
         if len(reference["query_dataset_sha256"]) != 64 or len(extended["query_dataset_sha256"]) != 64:
             raise ValueError("rung query dataset identity unavailable")
-        left_identity = (reference["commit"], reference["source_fingerprint_sha256"],
-                         reference["dll_sha256"], reference["scene_path"],
-                         reference["film_size"])
-        right_identity = (extended["commit"], extended["source_fingerprint_sha256"],
-                          extended["dll_sha256"], extended["scene_path"],
-                          extended["film_size"])
-        if left_identity != right_identity:
+        if reference["_identity"] != extended["_identity"]:
             raise ValueError("rungs do not share source, DLL, scene, and film identity")
         result = {
             "authority": "diagnostic-only",
@@ -42,6 +36,7 @@ def main() -> int:
         for value in (reference, extended):
             value.pop("_target", None)
             value.pop("_contacts", None)
+            value.pop("_identity", None)
         if args.out_json:
             Path(args.out_json).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print("REACH_R1B_PILOT_ANALYSIS PASS authority=diagnostic-only")
