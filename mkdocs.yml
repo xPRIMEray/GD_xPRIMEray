@@ -132,6 +132,12 @@ extra:
 nav:
   - Home: index.md
 
+  - Current Engine:
+      - Engine Architecture: engine_architecture_r1.md
+      - Feature Milestones: feature_milestones_r1.md
+      - Validation and Scope: validation_and_scope_r1.md
+      - Research Roadmap: research_roadmap_r1.md
+
   - Start Here: start_here.md
 
   - Scientific Checkpoint — 2026-11-01: current_research_trajectory_2026-11-01.md
@@ -412,6 +418,7 @@ nav:
           - C1.7 g.X — AutoCal Weak-Signal Stopgap: CalibRoadmap/PatchLogs/C1_7_g_X.md
       - Feature Readiness Audit: Release/FEATURE_READINESS_AUDIT.md
       - Archive:
+          - Homepage before DOCS-SITE-R1: history/homepage_pre_site_r1.md
           - Master Charter v0: _Archive/_arch_charter_MASTER_v0-Chat52.md
           - Master Charter v1 — RESEARCHMODE: _Archive/_arch_charter_MASTER_v1-Alt-RESEARCHMODE.md
           - Master Charter v1 — Alt Updated: _Archive/_arch_charter_MASTER_v1-Alt-otherUpdated.md
