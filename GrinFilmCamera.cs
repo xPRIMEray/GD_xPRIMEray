@@ -12730,6 +12730,9 @@ private sealed class OverlayRollingWindow
 	/// <summary>FIX-P1a diagnostic (read-only): content digest the current sealed frame was acquired with.</summary>
 	public string SealedFrameFieldSourceContentSha256 => _probeFrameFieldSourceContentSha256 ?? string.Empty;
 
+	/// <summary>DOE-R1B diagnostic (read-only): module version id of the assembly this process actually loaded.</summary>
+	public string DiagnosticAssemblyModuleVersionId => typeof(GrinFilmCamera).Module.ModuleVersionId.ToString("D");
+
 	/// <summary>FIX-P1a diagnostic (read-only): the process-local field_source_epoch as it is now.</summary>
 	public long CurrentFieldSourceEpoch => HashNodeGroupForProbeContext("field_sources");
 
