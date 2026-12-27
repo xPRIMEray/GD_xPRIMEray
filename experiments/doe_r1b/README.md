@@ -91,7 +91,9 @@ and are not wrong-object findings. Images are not measurements. Pixels are not r
    identity values.
 2. Independent review of this tooling. Qualify the changed `GrinFilmCamera.cs` build (K1 against the baseline).
 3. Authorise a reviewed change enabling acquisition, and a preflight capture for `field_digest` and `dll_mvid`.
-4. Clean worktree at the approved commit; build; record DLL SHA-256, MVID and source fingerprint.
+4. Clean worktree at the approved commit; build; record DLL SHA-256, MVID and source fingerprint. Any untracked,
+   non-ignored file (including Godot `.uid` sidecars) makes the tree `dirty` and the pilot INVALID. The
+   `claude-reach-r1b-ladder` worktree, where this tooling was written, holds such files and cannot run the pilot.
 5. Write the manifest, hash it, and record the hash separately from the file.
 6. `run_pilot.py validate`, then `plan` (runs nothing) and read the three commands.
 7. No other Godot process (the editor excepted); at least 10 GB free plus the aggregate ceiling; campaign root on
