@@ -36,7 +36,7 @@ def sheet(root: Path, manifest: Path, sha: str) -> tuple[int, int, bytes]:
     width, height = doc["film"]["size"]
     panels = [runs[r]["progress"] for r in contract.ROLES]
     panels.append([abs(b - a) for a, b in zip(runs["A1"]["progress"], runs["B"]["progress"])])
-    scale = 255.0 / (doc["treatment"]["long"] + compare.CAP_EPSILON)
+    scale = 255.0 / (doc["treatment"]["long"] + compare.BEYOND_CAP_TOLERANCE)
     total = len(panels) * width + (len(panels) - 1) * GAP
     out = bytearray(b"\xff" * (total * height))
     for index, panel in enumerate(panels):

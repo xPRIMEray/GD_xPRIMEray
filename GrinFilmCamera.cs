@@ -2450,6 +2450,8 @@ public partial class GrinFilmCamera : Node
 	private int _sealedProbeViewGeneration = 0;
 	private ProbeContextKey _sealedProbeViewContextKey;
 	private FormalTransportObservationSnapshotV1 _sealedFormalTransportObservationSnapshot;
+	private XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1 _formalConsumedTransport;
+	private XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1 _sealedFormalConsumedTransport;
 	private string _sealedFormalTransportQueryDatasetSha256 = string.Empty;
 	private string _sealedFormalTransportGeometrySnapshotSha256 = string.Empty;
 	private ProbeViewMode _probeViewMode = ProbeViewMode.Outcome;
@@ -5814,6 +5816,30 @@ private sealed class OverlayRollingWindow
 			FirstContactSteps = (int[])_sealedFormalTransportFirstContactSteps.Clone()
 		};
 		return TransportDispositionObservationMapV1.TryWrite(input, out _, out string reason)
+			? string.Empty
+			: reason;
+	}
+
+	/// <summary>
+	/// DOE-R1B: writes the sealed consumed transport inputs and raw per-pixel terminal reasons of the completed,
+	/// sealed Formal acquisition. Read-only. Returns an empty string on success or the refusal reason.
+	/// </summary>
+	public string CaptureFormalAcquisitionEvidenceBundle(string outputDirectory)
+	{
+		if (!_sealedProbeViewAvailable ||
+			_lastProbeSnapshotLifecycleResult.State != ProbeSnapshotLifecycleState.Complete ||
+			_sealedFormalTransportObservationSnapshot == null || _sealedFormalConsumedTransport == null)
+			return "formal_acquisition_evidence_unavailable";
+		var input = new XPrimeRay.ObserverInstrumentation.FormalAcquisitionEvidenceInputV1
+		{
+			OutputDirectory = outputDirectory,
+			FormalPolicySha256 = _sealedFormalPolicySha256,
+			CanonicalQueryDatasetSha256 = _sealedFormalTransportQueryDatasetSha256,
+			TotalPixels = _sealedProbeViewWidth * _sealedProbeViewHeight,
+			Snapshot = _sealedFormalTransportObservationSnapshot,
+			Consumed = _sealedFormalConsumedTransport
+		};
+		return XPrimeRay.ObserverInstrumentation.FormalAcquisitionEvidenceV1.TryWrite(input, out string reason)
 			? string.Empty
 			: reason;
 	}
@@ -11536,6 +11562,7 @@ private sealed class OverlayRollingWindow
 		_sealedProbeViewGeneration = 0;
 		_sealedProbeViewContextKey = default;
 		_sealedFormalTransportObservationSnapshot = null;
+		_sealedFormalConsumedTransport = null;
 		_sealedFormalTransportFirstContactSteps = Array.Empty<int>();
 		_sealedFormalTransportQueryDatasetSha256 = string.Empty;
 		_sealedFormalTransportGeometrySnapshotSha256 = string.Empty;
@@ -12612,6 +12639,7 @@ private sealed class OverlayRollingWindow
 			ResetRowCursor("cathedral_snapshot_request");
 		}
 		ResetCathedralProbeBuffersForPass();
+		_formalConsumedTransport = new XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1();
 		_probeSnapshotComplete = false;
 		_probeFrameContextKey = default;
 		_cathedralContactReplayPending = false;
@@ -14840,6 +14868,7 @@ private sealed class OverlayRollingWindow
 		if (_cathedralSnapshotContext.TransportRecorderEnabled)
 		{
 			_sealedFormalTransportObservationSnapshot = _rbr?.CaptureFormalTransportObservationSnapshot();
+			_sealedFormalConsumedTransport = _formalConsumedTransport;
 			_sealedFormalTransportFirstContactSteps = new int[totalPixels];
 			Array.Copy(_transportFirstContactStep, _sealedFormalTransportFirstContactSteps, totalPixels);
 			_sealedFormalTransportQueryDatasetSha256 = _rbr?.GetFormalProbeQueryDatasetSha256() ?? string.Empty;
@@ -14848,6 +14877,7 @@ private sealed class OverlayRollingWindow
 		else
 		{
 			_sealedFormalTransportObservationSnapshot = null;
+			_sealedFormalConsumedTransport = null;
 			_sealedFormalTransportFirstContactSteps = Array.Empty<int>();
 			_sealedFormalTransportQueryDatasetSha256 = string.Empty;
 			_sealedFormalTransportGeometrySnapshotSha256 = string.Empty;
@@ -20904,6 +20934,48 @@ private sealed class OverlayRollingWindow
 				{
 					_threadedBandsDeterminismWarned = true;
 					GD.PushWarning("[ThreadedBands] Deterministic mode with workerCount>1 preserves stable chunk assignment and merge order, but exact execution interleaving still differs. Use workerCount=1 for the single-thread deterministic anchor.");
+				}
+
+				// DOE-R1B: record, at the dispatch that consumes them, the inputs of a recorded Formal acquisition.
+				if (snapshotAcquisition && _cathedralSnapshotContext.TransportRecorderEnabled && _formalConsumedTransport != null)
+				{
+					var consumed = new System.Collections.Generic.SortedDictionary<string, string>(StringComparer.Ordinal);
+					_rbr.DescribeConsumedTransportSettings(fieldSnaps, hasSources, consumed);
+					static string F(float value) => XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.F32(value);
+					static string I(long value) => XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.I32(value);
+					static string B(bool value) => XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.Bool(value);
+					static string S(string value) => XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.Text(value);
+					consumed["far_for_sim"] = F(farForSim);
+					consumed["film_max_distance"] = F(cfg.Film.MaxDistance);
+					consumed["auto_range"] = B(cfg.AutoRangeDepth);
+					consumed["field_grid"] = B(fieldGridForPass1 != null);
+					consumed["curvature_grid"] = B(curvatureGridForPass1 != null);
+					consumed["field_center_x"] = F(center.X);
+					consumed["field_center_y"] = F(center.Y);
+					consumed["field_center_z"] = F(center.Z);
+					consumed["beta"] = F(beta);
+					consumed["gamma"] = F(gamma);
+					consumed["has_field_sources"] = B(hasSources);
+					consumed["field_source_content_sha256"] = S(RayBeamRenderer.ComputeFieldSourceContentSha256(fieldSnaps));
+					consumed["boundary_content_sha256"] = S(_cathedralSnapshotContext.BoundaryContentSha256);
+					consumed["boundary_execution_sha256"] = S(_cathedralSnapshotContext.BoundaryExecutionSha256);
+					consumed["boundary_ownership"] = S(boundaryExecutionOwnership.ToString());
+					consumed["insight_plane"] = B(useInsightPlane);
+					consumed["insight_epsilon"] = F(insightEps);
+					consumed["stop_on_hit"] = B(pass1StopOnHit);
+					consumed["pass1_hit_test"] = B(cfg.Pass1DoHitTest && pass1SpaceAvailable);
+					consumed["probe_every_n_segments"] = I(cfg.Pass1ProbeEveryNSegments);
+					consumed["probe_min_travel_delta"] = F(cfg.Pass1ProbeMinTravelDelta);
+					consumed["collision_mask"] = I(rayCfg.CollisionMask);
+					consumed["hit_from_inside"] = B(cfg.Pass2HitFromInside);
+					consumed["hit_back_faces"] = B(cfg.Pass2HitBackFaces);
+					consumed["max_segments_per_ray"] = I(maxSeg);
+					consumed["film_width"] = I(filmW);
+					consumed["film_height"] = I(filmH);
+					consumed["film_stride"] = I(stride);
+					consumed["camera_pixels_per_radian"] = F(pass1PxPerRad);
+					consumed["has_camera"] = B(pass1Cam != null);
+					_formalConsumedTransport.Observe(consumed, bandH);
 				}
 
 				if (renderTestTraversalMode != "row")

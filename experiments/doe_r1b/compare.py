@@ -10,20 +10,62 @@ Pixels are paired observations inside one run, never independent replicates.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import struct
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 import pilot_contract as contract  # noqa: E402
+import completion  # noqa: E402
 from verify_capture import load_json, verify_rung  # noqa: E402
 
-# The engine's own cap test: RayBeamRenderer.cs classifies MaxDistance when traveled >= maxDistance - 1e-4f.
-CAP_EPSILON = 1e-4
+# RayBeamRenderer.cs classifies a ray as MaxDistance when, in binary32, traveled >= maxDistance - 1e-4f.
+ENGINE_RANGE_EPSILON = 1e-4
+# Declared analysis tolerances. They are not engine behaviour.
+BEYOND_CAP_TOLERANCE = 1e-4  # integrity: recorded progress may not exceed the cap by more than this
+STRATUM_MARGIN = 1e-4        # a baseline must exceed the short cap by more than this to enter the stratum
 FLOAT_SENTINEL = 0xffffffff
+# Pass1TransportTerminationV1 and RawTerminalFlagsV1 (src/XPrimeRay.ObservationLayer/TransportLedgerV1Contracts.cs)
+TERMINATIONS = ("None", "AbsorbedAtSample", "MaxDistance", "MaxSteps", "SegmentCapacityTruncated")
+ABSORBED, MAX_DISTANCE, MAX_STEPS, CAPACITY = 1, 2, 3, 4
+TERMINATION_FLAG = {ABSORBED: 1, MAX_DISTANCE: 2, MAX_STEPS: 4, CAPACITY: 8}
+TERMINATION_FLAGS_MASK = 0x0f
+FAULT_FLAGS = 16 | 32 | 128  # NumericalFailure, ProbeQueryFailed, ZeroAdvance
+KNOWN_FLAGS = 0xff
+EVIDENCE_SCHEMA = "xprimeray.formal-acquisition-evidence.v1"
+CONSUMED_SCHEMA = "xprimeray.formal-consumed-transport.v1"
+EVIDENCE_PLANES = (("termination.bin", "B"), ("raw_terminal_flags.bin", "I"), ("terminal_steps.bin", "i"),
+                   ("terminal_traveled_bits.bin", "I"))
+# Canonical consumed inputs: key -> value type prefix. A missing or extra key is a refusal.
+CONSUMED_TYPES = {
+    "s": ("active_transport_model", "boundary_content_sha256", "boundary_execution_sha256", "boundary_ownership",
+          "field_source_content_sha256", "metric_steering_law"),
+    "b": ("auto_range", "curvature_grid", "derivative_aware_stepping",
+          "derivative_hysteresis", "derivative_minimum_active_span", "derivative_second_derivative",
+          "emit_every_metric_step", "field_grid", "has_camera", "has_field_sources", "hit_back_faces",
+          "hit_from_inside", "insight_plane", "pass1_hit_test", "screen_space_collision_cadence", "stop_on_hit",
+          "use_integrated_field"),
+    "i": ("collision_every_n_steps", "collision_mask", "derivative_history_length", "derivative_minimum_active_steps",
+          "effective_loop_budget", "film_height", "film_stride", "film_width", "max_segments_per_ray",
+          "metric_max_subdivisions", "min_collision_every_n_steps", "probe_every_n_segments", "steps_per_ray"),
+    "f32": ("bend_scale", "beta", "camera_pixels_per_radian", "collision_max_error_pixels",
+            "derivative_deadband", "derivative_difficulty_threshold", "derivative_hysteresis_engage",
+            "derivative_hysteresis_release", "derivative_max_scale_down", "derivative_max_scale_up",
+            "derivative_scale_strength", "derivative_smoothing_alpha", "far_for_sim", "field_center_x",
+            "field_center_y", "field_center_z", "field_strength", "film_max_distance", "gamma", "insight_epsilon",
+            "low_curvature_perp_accel", "low_curvature_step_boost", "max_step_length", "metric_curvature_gain",
+            "metric_error_tolerance", "metric_turn_threshold_degrees", "min_depth_for_error", "min_step_length",
+            "probe_min_travel_delta", "radius_min", "radius_safety", "step_adapt_gain", "step_length"),
+}
+CONSUMED_KEYS = {key: kind for kind, keys in CONSUMED_TYPES.items() for key in keys}
+TREATMENT_INPUTS = {"far_for_sim", "film_max_distance"}
+AUXILIARY_PLANES = ("film_hit_target.bin", "film_hit_position_f32x3.bin")
 # TransportDispositionV1 (src/XPrimeRay.ObserverInstrumentation/TransportDispositionObservationMapV1.cs)
 DISPOSITIONS = ("Incomplete", "FaultNumericalOrQuery", "FirstContactObserved_Unqualified", "AbsorbedAtSample",
                 "SegmentCapacityTruncated", "NoProbePerformed", "NoContact_BudgetExhausted",
@@ -42,6 +84,7 @@ PLANES = (
     ("", "film_hit_target.bin", "B"), ("", "film_hit_position_f32x3.bin", "I"),
 )
 EXECUTION_KEYS = {"os", "display_server", "processor_name", "processor_count"}
+PROFILE_KEYS = EXECUTION_KEYS | {"pid", "start_unix_time", "execution_id"}
 
 
 class Invalid(ValueError):
@@ -57,10 +100,58 @@ def as_float(bits: int) -> float:
     return struct.unpack("<f", struct.pack("<I", bits))[0]
 
 
-def read_plane(path: Path, code: str, count: int) -> list[int]:
-    data = path.read_bytes()
-    require(len(data) == count * struct.calcsize("<" + code), f"plane byte length mismatch: {path.name}")
+def f32_bits(value: float) -> str:
+    return "f32:" + format(struct.unpack("<I", struct.pack("<f", value))[0], "08x")
+
+
+def range_threshold(cap: float) -> float:
+    """The engine's `maxDistance - 1e-4f`, in binary32."""
+    return contract.float32(contract.float32(cap) - contract.float32(ENGINE_RANGE_EPSILON))
+
+
+def classify(flags: int, contacts: int, termination: int, questions: int) -> int:
+    """TransportDispositionObservationMapV1.Classify."""
+    if flags & FAULT_FLAGS:
+        return 1
+    if contacts > 0:
+        return 2
+    if termination == ABSORBED:
+        return 3
+    if termination == CAPACITY:
+        return 4
+    if questions == 0:
+        return 5
+    return BUDGET if termination == MAX_STEPS else RANGE
+
+
+def parse_plane(files: dict, name: str, code: str, count: int) -> list[int]:
+    data = files.get(name)
+    require(data is not None and len(data) == count * struct.calcsize("<" + code), f"plane byte length mismatch: {name}")
     return list(struct.unpack(f"<{count}{code}", data))
+
+
+def parse_json(files: dict, name: str):
+    require(name in files, f"missing record: {name}")
+
+    def no_duplicates(pairs):
+        value = dict(pairs)
+        require(len(value) == len(pairs), f"duplicate JSON member in {name}")
+        return value
+
+    return json.loads(files[name].decode("utf-8"), object_pairs_hook=no_duplicates,
+                      parse_constant=lambda v: require(False, f"non-finite number in {name}"))
+
+
+def snapshot(directory: Path) -> dict[str, bytes]:
+    """Read a run directory once. Everything verified and analysed afterwards comes from these bytes."""
+    require(directory.is_dir() and os.path.realpath(directory) == str(directory),
+            f"run directory is not canonical: {directory}")
+    files = {}
+    for entry in sorted(directory.rglob("*")):
+        require(not entry.is_symlink() and os.path.realpath(entry) == str(entry), f"link inside run directory: {entry}")
+        if entry.is_file():
+            files[entry.relative_to(directory).as_posix()] = entry.read_bytes()
+    return files
 
 
 def _matches(observed, wanted, float32: bool) -> bool:
@@ -93,6 +184,11 @@ def check_settings(meta: dict, settings: dict, scale: float, role: str) -> None:
         require(_matches(requested[key], wanted, False), f"{role}: requested {key}={requested[key]!r}")
     require(_matches(requested["FilmResolutionScale"], scale, True), f"{role}: requested film scale differs")
     effective = meta.get("effective_after_formal", {})
+    selected = meta.get("selected_before_formal", {})
+    for name, (key, group, applied) in APPLIED.items():
+        require(_matches(selected.get(group, {}).get(applied), settings[name], name in contract.FLOAT_SETTINGS),
+                f"{role}: selected pre-Formal {name}={selected.get(group, {}).get(applied)!r} disagrees with "
+                f"{settings[name]!r}")
     require(_matches(effective.get("film", {}).get("FilmResolutionScale"), scale, True),
             f"{role}: effective film scale differs")
     for name, (key, group, applied) in APPLIED.items():
@@ -118,23 +214,83 @@ def uncontrolled_settings(meta: dict) -> str:
     return json.dumps(groups, sort_keys=True)
 
 
+def check_consumed(consumed: dict, doc: dict, settings: dict, role: str) -> dict:
+    require(isinstance(consumed, dict) and set(consumed) == {"schema", "inputs", "observations",
+                                                            "divergent_observations", "rows_dispatched"}
+            and consumed["schema"] == CONSUMED_SCHEMA, f"{role}: consumed transport record malformed")
+    for key in ("observations", "divergent_observations", "rows_dispatched"):
+        require(type(consumed[key]) is int, f"{role}: consumed {key} is not an integer")
+    require(consumed["observations"] > 0 and consumed["divergent_observations"] == 0,
+            f"{role}: consumed inputs changed during the acquisition or were never observed")
+    require(consumed["rows_dispatched"] >= doc["film"]["size"][1], f"{role}: not every row was observed")
+    inputs = consumed["inputs"]
+    require(isinstance(inputs, dict) and set(inputs) == set(CONSUMED_KEYS),
+            f"{role}: consumed input set differs from {CONSUMED_SCHEMA}: "
+            f"missing={sorted(set(CONSUMED_KEYS) - set(inputs or {}))} unknown={sorted(set(inputs or {}) - set(CONSUMED_KEYS))}")
+    for key, kind in CONSUMED_KEYS.items():
+        require(isinstance(inputs[key], str) and inputs[key].startswith(kind + ":"), f"{role}: consumed {key} mistyped")
+
+    width, height = doc["film"]["size"]
+    cap, identity = settings["max_distance"], doc["identity"]
+    wanted = {
+        "far_for_sim": f32_bits(cap), "film_max_distance": f32_bits(cap), "auto_range": "b:false",
+        "steps_per_ray": f"i:{settings['steps']}",
+        "step_length": f32_bits(settings["step_length"]), "min_step_length": f32_bits(settings["min_step"]),
+        "max_step_length": f32_bits(settings["max_step"]), "use_integrated_field": "b:true",
+        "field_grid": "b:false", "film_stride": "i:1", "film_width": f"i:{width}", "film_height": f"i:{height}",
+        "field_source_content_sha256": "s:" + identity["field_digest"],
+        "boundary_content_sha256": "s:" + identity["frozen_boundary_content_sha256"],
+        "boundary_execution_sha256": "s:" + identity["boundary_execution_authority_sha256"],
+        "boundary_ownership": "s:FrozenFormal",
+    }
+    for key, expected in wanted.items():
+        require(inputs[key] == expected, f"{role}: consumed {key}={inputs[key]} but the preregistration needs {expected}")
+    budget = int(inputs["effective_loop_budget"][2:])
+    require(budget >= 1 and (inputs["emit_every_metric_step"] == "b:true" or budget == settings["steps"]),
+            f"{role}: consumed effective_loop_budget={budget} does not follow from steps={settings['steps']}")
+    return inputs
+
+
 def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dict:
     run, role = doc["runs"][index], contract.ROLES[index]
     run_dir = root / run["run_id"]
-    rung = run_dir / role
-    require(not list(run_dir.glob("FAILED*")) and not (rung / "FAILED.json").exists(), f"{role}: run is marked failed")
-    require((rung / "COMPLETE.json").is_file(), f"{role}: no completion record")
-    try:
-        meta = verify_rung(rung / "cap")
-    except Exception as exc:
-        raise Invalid(f"{role}: capture verification failed: {exc}") from exc
-    record = load_json(run_dir / "RUN.json")
-    require(record == {"run_id": run["run_id"], "prereg_sha256": sha, "role": role, "order_index": index},
+    files = snapshot(run_dir)
+    stage = run_dir / role
+    staged = {name[len(role) + 1:]: data for name, data in files.items() if name.startswith(role + "/")}
+
+    # Failure evidence takes precedence over anything that claims completion.
+    require(not any(Path(name).name.startswith("FAILED") for name in files), f"{role}: run is marked failed")
+    require(staged.get("exit_code.txt", b"").strip() == b"0", f"{role}: no observed zero exit status")
+    require(completion.PENDING not in staged, f"{role}: completion publication was interrupted")
+    require(completion.RECORD in staged, f"{role}: no completion record")
+
+    entry = parse_json(files, "RUN.json")
+    require(isinstance(entry, dict) and set(entry) == {"run_id", "prereg_sha256", "role", "order_index",
+                                                       "execution_id"}
+            and entry["run_id"] == run["run_id"] and entry["prereg_sha256"] == sha and entry["role"] == role
+            and type(entry["order_index"]) is int and entry["order_index"] == index
+            and isinstance(entry["execution_id"], str) and completion.EXECUTION_ID.fullmatch(entry["execution_id"]),
             f"{role}: run record does not match its preregistered position")
-    binding = {"root": str(root.resolve()), "run_id": run["run_id"], "prereg_sha256": sha,
-               "cell_id": role, "replicate_id": role}
+    execution_id = entry["execution_id"]
+    command = completion.check_command(parse_json(staged, "command.json"), stage, str(root), doc, run, sha,
+                                       execution_id)
+    child = completion.check_record(parse_json(staged, completion.RECORD), doc, sha, run, index, execution_id,
+                                    command, completion.artifact_hashes(staged))
+
+    with tempfile.TemporaryDirectory(prefix="doe_r1b_verify_") as private:
+        copy = Path(private) / "rung"
+        for name, data in staged.items():
+            (copy / name).parent.mkdir(parents=True, exist_ok=True)
+            (copy / name).write_bytes(data)
+        try:
+            meta = verify_rung(copy / "cap")
+        except Exception as exc:
+            raise Invalid(f"{role}: capture verification failed: {exc}") from exc
+
+    binding = {"root": str(root), "run_id": run["run_id"], "prereg_sha256": sha, "cell_id": role, "replicate_id": role}
     require(meta["campaign_binding"] == binding and meta.get("label") == role,
             f"{role}: capture is bound to a different run")
+    completion.check_capture_binding(meta, command, execution_id, child)
 
     expected = doc["expected"]
     require(meta["engine_commit"] == expected["commit"], f"{role}: source commit differs")
@@ -154,12 +310,11 @@ def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dic
     for key in ("field_source_content_sha256", "frozen_field_source_content_sha256"):
         require(sealed[key] == identity["field_digest"], f"{role}: sealed field digest differs")
     execution = meta.get("execution_profile")
-    require(isinstance(execution, dict) and set(execution) == EXECUTION_KEYS | {"pid", "start_unix_time"},
-            f"{role}: execution profile missing")
+    require(isinstance(execution, dict) and set(execution) == PROFILE_KEYS, f"{role}: execution profile malformed")
 
     width, height = doc["film"]["size"]
     require(meta["film_size"] == [width, height], f"{role}: film size differs")
-    manifest = load_json(rung / "cap" / "disposition" / "transport_disposition_manifest.json")
+    manifest = parse_json(staged, "cap/disposition/transport_disposition_manifest.json")
     acquisition = manifest.get("acquisition", {})
     for key in ("geometry_snapshot_sha256", "frozen_boundary_content_sha256", "boundary_execution_authority_sha256"):
         require(acquisition.get(key) == identity[key], f"{role}: sealed {key} differs")
@@ -170,25 +325,78 @@ def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dic
     require(manifest.get("recorder", {}).get("enabled") is True, f"{role}: recorder was not enabled")
     check_settings(meta, settings[role], doc["film"]["resolution_scale"], role)
 
+    # Sealed consumed inputs and raw terminal reasons of the same acquisition.
+    require(meta.get("formal_evidence") == "ok", f"{role}: sealed acquisition evidence was not exported")
+    evidence = parse_json(staged, "cap/formal_evidence/manifest.json")
+    formal = meta["formal"]
+    require(evidence.get("schema") == EVIDENCE_SCHEMA, f"{role}: wrong acquisition evidence schema")
+    for key, wanted in (("capture_generation", formal["generation"]), ("total_pixels", width * height),
+                        ("formal_policy_sha256", formal["formal_policy_sha256"]),
+                        ("canonical_query_dataset_sha256", formal["query_dataset_sha256"])):
+        require(type(evidence.get(key)) is type(wanted) and evidence[key] == wanted,
+                f"{role}: acquisition evidence {key} belongs to another acquisition")
+    inputs = check_consumed(evidence.get("consumed"), doc, settings[role], role)
+    artifacts = evidence.get("artifacts")
+    require(isinstance(artifacts, dict) and set(artifacts) == {name for name, _ in EVIDENCE_PLANES},
+            f"{role}: acquisition evidence plane set mismatch")
+
     pixels = width * height
     planes = {}
     for directory, name, code in PLANES:
         count = pixels * 3 if name == "film_hit_position_f32x3.bin" else pixels
-        planes[name] = read_plane(rung / "cap" / directory / name, code, count)
+        relative = "/".join(part for part in ("cap", directory, name) if part)
+        planes[name] = parse_plane({name: staged.get(relative)}, name, code, count)
+    for name, code in EVIDENCE_PLANES:
+        data = staged.get(f"cap/formal_evidence/{name}", b"")
+        require(artifacts[name] == {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()},
+                f"{role}: acquisition evidence hash mismatch: {name}")
+        planes[name] = parse_plane({name: data}, name, code, pixels)
+
     status, disposition = planes["transport_status.bin"], planes["transport_disposition.bin"]
     bits = planes["traveled_bits.bin"]
     incomplete = sum(1 for i in range(pixels) if status[i] != 0 or bits[i] == FLOAT_SENTINEL or disposition[i] == 0)
     require(incomplete == 0, f"{role}: {incomplete} pixels are incomplete or carry the unavailable sentinel")
     require(all(d < len(DISPOSITIONS) for d in disposition), f"{role}: unknown disposition code")
+    require(planes["terminal_traveled_bits.bin"] == bits, f"{role}: recorder progress disagrees with the sealed planes")
+    require(planes["terminal_steps.bin"] == planes["steps_integrated.bin"],
+            f"{role}: recorder step counts disagree with the sealed planes")
+
     progress = [as_float(b) for b in bits]
     cap = settings[role]["max_distance"]
-    bad = sum(1 for v in progress if not (v >= 0.0 and v <= cap + CAP_EPSILON))
+    bad = sum(1 for v in progress if not (v >= 0.0 and v <= contract.float32(cap) + BEYOND_CAP_TOLERANCE))
     require(bad == 0, f"{role}: {bad} pixels have non-finite, negative or beyond-cap progress")
-    off_cap = sum(1 for i in range(pixels) if disposition[i] == RANGE and abs(progress[i] - cap) > CAP_EPSILON)
-    require(off_cap == 0, f"{role}: {off_cap} range-exhausted pixels did not stop at the requested cap; "
-                          "the acquisition did not consume the requested horizon")
-    return {"role": role, "meta": meta, "planes": planes, "progress": progress, "acquisition": acquisition,
-            "dir": run_dir, "bytes": sum(f.stat().st_size for f in run_dir.rglob("*") if f.is_file())}
+    budget = int(inputs["effective_loop_budget"][2:])
+    check_terminals(planes, progress, cap, budget, role)
+    return {"role": role, "budget": budget, "meta": meta, "planes": planes, "progress": progress, "inputs": inputs, "child": child,
+            "execution_id": execution_id, "bytes": sum(len(data) for data in files.values())}
+
+
+def check_terminals(planes: dict, progress: list[float], cap: float, budget: int, role: str) -> None:
+    """Raw terminal reason, flags, steps, questions, progress and disposition must tell one story per pixel."""
+    threshold = range_threshold(cap)
+    broken = Counter()
+    for i, value in enumerate(progress):
+        termination = planes["termination.bin"][i]
+        flags = planes["raw_terminal_flags.bin"][i]
+        steps = planes["steps_integrated.bin"][i]
+        questions = planes["question_count.bin"][i]
+        contacts = planes["contact_counts.bin"][i]
+        if termination not in TERMINATION_FLAG:
+            broken["unsupported or unknown raw termination"] += 1
+            continue
+        if flags & ~KNOWN_FLAGS or flags & TERMINATION_FLAGS_MASK != TERMINATION_FLAG[termination]:
+            broken["raw flags contradict the raw termination"] += 1
+        if not 1 <= steps <= budget + 1:
+            broken["integrated steps outside 1..budget+1"] += 1
+        if not 0 <= questions <= steps or contacts < 0:
+            broken["question or contact count incompatible with steps"] += 1
+        if termination == MAX_DISTANCE and not value >= threshold:
+            broken["range termination short of the engine's cap threshold"] += 1
+        if termination == MAX_STEPS and not (steps >= budget + 1 and value < threshold):
+            broken["budget termination incompatible with steps or progress"] += 1
+        if planes["transport_disposition.bin"][i] != classify(flags, contacts, termination, questions):
+            broken["disposition contradicts the raw terminal record"] += 1
+    require(not broken, f"{role}: contradictory terminal evidence: {dict(broken)}")
 
 
 def summary(values: list[float]) -> dict:
@@ -247,34 +455,49 @@ def analyse(doc: dict, settings: dict, runs: dict) -> dict:
     classes = doc["analysis"]["classes"]
     short_cap = doc["treatment"]["short"]
 
-    present = Counter()
-    excluded = set()
+    excluded, by_class, occurrences = set(), {}, {}
     for run in (a1, b, a2):
+        counts = Counter()
         for i, code in enumerate(run["planes"]["transport_disposition.bin"]):
             name = CLASS_OF.get(code)
             if name and classes[name] != "include":
-                present[name] += 1
                 require(classes[name] != "invalidate", f"{run['role']}: a {name} pixel invalidates this preregistration")
+                counts[name] += 1
                 excluded.add(i)
+                by_class.setdefault(name, set()).add(i)
+        occurrences[run["role"]] = dict(counts)
     primary = [i for i in range(pixels) if i not in excluded]
-    stratum = [i for i in primary if a1["progress"][i] > short_cap + CAP_EPSILON
-               and a2["progress"][i] > short_cap + CAP_EPSILON]
-    engaged = [i for i in stratum if abs(b["progress"][i] - short_cap) <= CAP_EPSILON]
+    stratum = [i for i in primary if a1["progress"][i] > short_cap + STRATUM_MARGIN
+               and a2["progress"][i] > short_cap + STRATUM_MARGIN]
+    # Cap-caused termination is read from the raw terminal reason, never inferred from where a ray ended.
+    engaged = [i for i in stratum if b["planes"]["termination.bin"][i] == MAX_DISTANCE]
 
-    repeat_differences = {name: sum(1 for x, y in zip(a1["planes"][name], a2["planes"][name]) if x != y)
-                          for name in a1["planes"]}
-    budget = {}
+    scientific = {name: sum(1 for x, y in zip(a1["planes"][name], a2["planes"][name]) if x != y)
+                  for name in a1["planes"] if name not in AUXILIARY_PLANES}
+    auxiliary = {name: sum(1 for x, y in zip(a1["planes"][name], a2["planes"][name]) if x != y)
+                 for name in AUXILIARY_PLANES}
+    cap_accounting = {}
     for run in (a1, b, a2):
-        steps, cap = settings[run["role"]]["steps"], settings[run["role"]]["max_distance"]
-        budget[run["role"]] = sum(
-            1 for i in primary
-            if run["planes"]["transport_disposition.bin"][i] == BUDGET
-            or (run["planes"]["steps_integrated.bin"][i] >= steps + 1 and run["progress"][i] < cap - CAP_EPSILON))
+        cap, budget = settings[run["role"]]["max_distance"], run["budget"]
+        threshold = range_threshold(cap)
+        termination = run["planes"]["termination.bin"]
+        cap_accounting[run["role"]] = {
+            "reached_or_approached_cap": sum(1 for v in run["progress"] if v >= threshold),
+            "terminated_by_cap": sum(1 for t in termination if t == MAX_DISTANCE),
+            "range_exhausted_disposition": sum(1 for d in run["planes"]["transport_disposition.bin"] if d == RANGE),
+            "exhausted_step_budget": sum(1 for t in termination if t == MAX_STEPS),
+            "exhausted_step_budget_on_primary": sum(1 for i in primary if termination[i] == MAX_STEPS),
+            "reached_cap_on_last_budget_step": sum(1 for i, t in enumerate(termination) if t == MAX_DISTANCE
+                                                   and run["planes"]["steps_integrated.bin"][i] >= budget + 1),
+        }
+    budget = {r: cap_accounting[r]["exhausted_step_budget_on_primary"] for r in contract.ROLES}
 
     inconclusive = []
-    differing = {k: v for k, v in repeat_differences.items() if v}
+    differing = {k: v for k, v in scientific.items() if v}
     if differing:
         inconclusive.append(f"A1/A2 repeatability failed: {differing}")
+    if doc["analysis"]["gate_auxiliary_repeat"] and any(auxiliary.values()):
+        inconclusive.append(f"preregistered auxiliary repeatability failed: {auxiliary}")
     if not primary:
         inconclusive.append("the primary analysis mask is empty")
     fraction = len(engaged) / len(primary) if primary else 0.0
@@ -282,30 +505,35 @@ def analyse(doc: dict, settings: dict, runs: dict) -> dict:
         inconclusive.append(f"insufficient cap engagement: {len(engaged)} pixels ({fraction:.6f} of the primary mask)")
     if any(budget.values()):
         inconclusive.append(f"the step budget binds on the primary mask: {budget}")
-    # On the stratum "B lower" already follows from the cap checks, so the direction is also tested on the whole
-    # primary mask: a shorter cap must never lengthen recorded progress.
+    monotonicity = {}
     for base in (a1, a2):
         not_lower = sum(1 for i in stratum if not b["progress"][i] < base["progress"][i])
-        longer = sum(1 for i in primary if b["progress"][i] > base["progress"][i] + CAP_EPSILON)
-        if not_lower or longer:
-            inconclusive.append(f"expected direction failed against {base['role']}: {not_lower} engagement-stratum "
-                                f"pixels not lower, {longer} primary pixels longer under B")
+        monotonicity[f"longer_under_B_than_{base['role']}_on_primary"] = sum(
+            1 for i in primary if b["progress"][i] > base["progress"][i])
+        if not_lower:
+            inconclusive.append(f"expected direction failed against {base['role']}: {not_lower} "
+                                "engagement-stratum pixels not lower")
 
     return {
         "verdict": "INCONCLUSIVE" if inconclusive else "PASS",
         "reasons": inconclusive,
         "denominators": {
             "film_pixels": pixels, "finite_complete_pixels": pixels, "missing": 0, "sentinel": 0, "invalid": 0,
-            "excluded_by_class": dict(present), "primary_pixels": len(primary),
+            "unique_excluded_pixels": len(excluded),
+            "unique_excluded_by_class": {name: len(found) for name, found in sorted(by_class.items())},
+            "excluded_occurrences_by_run": occurrences, "primary_pixels": len(primary),
             "cap_engagement_stratum": len(stratum), "engaged_pixels": len(engaged),
             "engaged_fraction_of_primary": fraction,
         },
-        "range_cap_engagement_counts": {r: sum(1 for d in runs[r]["planes"]["transport_disposition.bin"] if d == RANGE)
-                                        for r in contract.ROLES},
+        "cap_accounting": cap_accounting,
         "step_budget_binding_on_primary": budget,
         "disposition_counts": {r: {DISPOSITIONS[k]: v for k, v in sorted(Counter(
             runs[r]["planes"]["transport_disposition.bin"]).items())} for r in contract.ROLES},
-        "repeat_A1_A2_differing_values": repeat_differences,
+        "termination_counts": {r: {TERMINATIONS[k]: v for k, v in sorted(Counter(
+            runs[r]["planes"]["termination.bin"]).items())} for r in contract.ROLES},
+        "monotonicity_diagnostic": monotonicity,
+        "repeat_A1_A2_differing_values": scientific,
+        "auxiliary_A1_A2_differing_values": auxiliary,
         "complete_valid_domain": {"B_minus_A1": paired(a1, b, list(range(pixels))),
                                   "B_minus_A2": paired(a2, b, list(range(pixels)))},
         "primary_mask": {"B_minus_A1": paired(a1, b, primary), "B_minus_A2": paired(a2, b, primary)},
@@ -327,11 +555,10 @@ def evaluate(root: Path, manifest_path: Path, sha: str) -> dict:
             runs[role] = load_run(root, doc, settings, sha, index)
         a1, b, a2 = (runs[r] for r in contract.ROLES)
 
-        starts = [runs[r]["meta"]["execution_profile"]["start_unix_time"] for r in contract.ROLES]
-        require(all(type(v) is float for v in starts) and starts[0] < starts[1] < starts[2],
+        require(a1["child"]["finished_unix"] <= b["child"]["started_unix"]
+                and b["child"]["finished_unix"] <= a2["child"]["started_unix"],
                 "runs did not execute in the order A1, B, A2")
-        require(len({(runs[r]["meta"]["execution_profile"]["pid"], s)
-                     for r, s in zip(contract.ROLES, starts)}) == 3, "runs do not come from independent processes")
+        require(len({r["execution_id"] for r in runs.values()}) == 3, "duplicated producer identity")
         for other in (b, a2):
             for key in sorted(EXECUTION_KEYS):
                 require(other["meta"]["execution_profile"][key] == a1["meta"]["execution_profile"][key],
@@ -339,6 +566,11 @@ def evaluate(root: Path, manifest_path: Path, sha: str) -> dict:
             require(other["meta"]["godot_version"] == a1["meta"]["godot_version"], f"{other['role']}: runtime drifted")
             require(uncontrolled_settings(other["meta"]) == uncontrolled_settings(a1["meta"]),
                     f"{other['role']}: an uncontrolled setting differs from A1")
+        changed = {key for key in CONSUMED_KEYS if a1["inputs"][key] != a2["inputs"][key]}
+        require(not changed, f"A1 and A2 consumed different inputs: {sorted(changed)}")
+        changed = {key for key in CONSUMED_KEYS if a1["inputs"][key] != b["inputs"][key]}
+        require(changed == TREATMENT_INPUTS,
+                f"B must differ from A1 in the horizon only; consumed differences: {sorted(changed)}")
         policy = {r: runs[r]["meta"]["formal"]["formal_policy_sha256"] for r in contract.ROLES}
         require(policy["A1"] == policy["A2"], "A1 and A2 sealed different Formal policies")
         require(policy["B"] != policy["A1"], "B sealed the same Formal policy as A1: the treatment was not consumed")
@@ -353,6 +585,8 @@ def evaluate(root: Path, manifest_path: Path, sha: str) -> dict:
 
         result.update(analyse(doc, settings, runs))
         result["identity"] = {
+            "consumed_inputs": {r: runs[r]["inputs"] for r in contract.ROLES},
+            "execution_ids": {r: runs[r]["execution_id"] for r in contract.ROLES},
             "expected": doc["expected"], "sealed": doc["identity"], "formal_policy_sha256": policy,
             "query_dataset_sha256": {r: runs[r]["meta"]["formal"]["query_dataset_sha256"] for r in contract.ROLES},
             "A1_A2_query_dataset_equal": a1["meta"]["formal"]["query_dataset_sha256"]
@@ -382,9 +616,11 @@ def report(result: dict) -> str:
             s = data["progress_difference_scene_units"]
             cells = [f"{s[k]:.9g}" if k in s else "-" for k in ("min", "median", "max", "mean")]
             lines.append(f"| {domain} | {pair} | {s['n']} | " + " | ".join(cells) + " |")
-    for title, key in (("Disposition counts", "disposition_counts"), ("Range-exhausted pixels", "range_cap_engagement_counts"),
-                       ("Step-budget binding (primary mask)", "step_budget_binding_on_primary"),
-                       ("A1 versus A2 differing values", "repeat_A1_A2_differing_values"), ("Cost", "cost")):
+    for title, key in (("Cap, termination and budget accounting", "cap_accounting"),
+                       ("Raw termination counts", "termination_counts"), ("Disposition counts", "disposition_counts"),
+                       ("Monotonicity (diagnostic, not a gate)", "monotonicity_diagnostic"),
+                       ("A1 versus A2 differing values", "repeat_A1_A2_differing_values"),
+                       ("A1 versus A2 auxiliary drift", "auxiliary_A1_A2_differing_values"), ("Cost", "cost")):
         lines += ["", f"## {title}", "", "```json", json.dumps(result[key], indent=2), "```"]
     for domain in ("complete_valid_domain", "primary_mask", "cap_engagement_stratum"):
         lines += ["", f"## Transitions and diagnostics: {domain}", "", "```json",

@@ -20,21 +20,29 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 import pilot_contract as contract  # noqa: E402
+import completion  # noqa: E402
 import campaign  # noqa: E402
 from verify_capture import verify_capture, verify_rung  # noqa: E402
 
 ACQUISITION_ENABLED = False
 WORKTREE = _HERE.parent.parent
 DLL = WORKTREE / ".godot" / "mono" / "temp" / "bin" / "Debug" / "Physical Light and Camera Units.dll"
-FINGERPRINT_ALGORITHM = "reach-r1b-source-state-v2"
-DIFF_ALGORITHM = "reach-r1b-authored-diff-v1"
-FLAGS = {"steps": "steps", "step_length": "step-length", "min_step": "min-step", "max_step": "max-step",
-         "max_distance": "max-distance", "auto_range": "auto-range", "field": "field"}
+# Inherited values that could redirect the source, the build, the shell or the runtime. They are refused, not used.
+FORBIDDEN_ENV = ("XPRIME_WORKTREE", "XPRIME_GODOT", "XPRIME_PYTHON", "XPRIME_EXPECTED_DLL_SHA256", "GIT_DIR",
+                 "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_CONFIG", "GIT_CONFIG_GLOBAL",
+                 "GIT_CONFIG_SYSTEM", "GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS", "BASH_ENV", "ENV",
+                 "DOTNET_STARTUP_HOOKS", "DOTNET_ADDITIONAL_DEPS", "DOTNET_SHARED_STORE", "CORECLR_ENABLE_PROFILING",
+                 "CORECLR_PROFILER", "CORECLR_PROFILER_PATH")
 
 
-def read_mvid(path: Path) -> str:
-    """Module version id of a .NET assembly, read from its #GUID heap without loading it."""
-    data = Path(path).read_bytes()
+def check_environment(environ) -> None:
+    found = sorted(name for name in FORBIDDEN_ENV if name in {key.upper() for key in environ})
+    if found:
+        raise ValueError(f"unexpected environment overrides: {found}")
+
+
+def read_mvid(data: bytes) -> str:
+    """Module version id of a .NET assembly: the Mvid column of its Module table (ECMA-335 II.24, II.22.30)."""
     try:
         pe = struct.unpack_from("<I", data, 0x3c)[0]
         if data[:2] != b"MZ" or data[pe:pe + 4] != b"PE\0\0":
@@ -57,34 +65,36 @@ def read_mvid(path: Path) -> str:
         cursor = root + 16 + struct.unpack_from("<I", data, root + 12)[0]
         count = struct.unpack_from("<H", data, cursor + 2)[0]
         cursor += 4
+        streams = {}
         for _ in range(count):
-            start = struct.unpack_from("<I", data, cursor)[0]
+            start, size = struct.unpack_from("<II", data, cursor)
             end = data.index(b"\0", cursor + 8)
             name = data[cursor + 8:end]
             cursor += 8 + ((len(name) + 4) & ~3)
-            if name == b"#GUID":
-                return str(uuid.UUID(bytes_le=data[root + start:root + start + 16]))
+            if name in streams:
+                raise ValueError("duplicate metadata stream")
+            streams[name] = (root + start, size)
+        tables = streams.get(b"#~") or streams.get(b"#-")
+        guids = streams.get(b"#GUID")
+        if tables is None or guids is None:
+            raise ValueError("assembly lacks a table or GUID stream")
+        heap_sizes = data[tables[0] + 6]
+        valid = struct.unpack_from("<Q", data, tables[0] + 8)[0]
+        if not valid & 1:
+            raise ValueError("no Module table")
+        present = bin(valid).count("1")
+        if struct.unpack_from("<I", data, tables[0] + 24)[0] != 1:
+            raise ValueError("Module table must hold exactly one row")
+        row = tables[0] + 24 + 4 * present + (4 if heap_sizes & 0x40 else 0)
+        string_width = 4 if heap_sizes & 0x01 else 2
+        guid_width = 4 if heap_sizes & 0x02 else 2
+        index = int.from_bytes(data[row + 2 + string_width:row + 2 + string_width + guid_width], "little")
+        if not 1 <= index <= guids[1] // 16:
+            raise ValueError("Module.Mvid index lies outside the GUID heap")
+        start = guids[0] + 16 * (index - 1)
+        return str(uuid.UUID(bytes_le=data[start:start + 16]))
     except (struct.error, IndexError) as exc:
-        raise ValueError(f"truncated assembly: {path}") from exc
-    raise ValueError(f"assembly has no #GUID heap: {path}")
-
-
-def harness_command(godot: str, stage: Path, root: str, doc: dict, run: dict, sha: str, identity: dict) -> list[str]:
-    settings = run["settings"]
-    args = [f"--{flag}={str(settings[name]).lower() if type(settings[name]) is bool else repr(settings[name])}"
-            for name, flag in FLAGS.items()]
-    return [godot, "--headless", "--path", str(WORKTREE), "--script", "res://experiments/reach_r1b/reach_capture.gd",
-            "--", f"--out={stage / 'cap'}", f"--label={run['role']}", *args,
-            f"--film-scale={doc['film']['resolution_scale']!r}",
-            f"--budget-frames={doc['resources']['max_engine_frames']}",
-            f"--campaign-root={root}", f"--run-id={run['run_id']}", f"--prereg-sha={sha}",
-            f"--cell-id={run['role']}", f"--replicate-id={run['role']}",
-            "--live=off", "--render-step-max-ms=600000", "--recorder=true",
-            f"--commit={identity['commit']}", f"--source-state={identity['source_state']}", "--diff-sha=",
-            f"--source-fingerprint={identity['source_fingerprint_sha256']}",
-            f"--source-fingerprint-algorithm={FINGERPRINT_ALGORITHM}",
-            f"--authored-diff-algorithm={DIFF_ALGORITHM}",
-            f"--dll-sha={identity['dll_sha256']}", "--dll-validation=expected_sha256"]
+        raise ValueError("truncated assembly") from exc
 
 
 def git_bash() -> str:
@@ -101,14 +111,20 @@ def git_bash() -> str:
 
 
 def measure_identity(godot: str, doc: dict) -> dict:
-    """Source and DLL identity from the existing REACH driver (same fingerprint algorithm), plus the DLL's MVID."""
-    env = {**os.environ, "XPRIME_GODOT": godot, "XPRIME_EXPECTED_DLL_SHA256": doc["expected"]["dll_sha256"]}
-    done = subprocess.run([git_bash(), (WORKTREE / "experiments" / "reach_r1b" / "run_pilot.sh").as_posix(), "--print-identity"],
-                          capture_output=True, text=True, env=env, timeout=600)
+    """Source identity from the existing REACH driver, run on this worktree with this interpreter. DLL hash and MVID
+    come from one read of the DLL."""
+    check_environment(os.environ)
+    data = DLL.read_bytes()
+    env = {**os.environ, "XPRIME_GODOT": godot, "XPRIME_WORKTREE": WORKTREE.as_posix(),
+           "XPRIME_PYTHON": sys.executable, "XPRIME_EXPECTED_DLL_SHA256": doc["expected"]["dll_sha256"]}
+    done = subprocess.run([git_bash(), (WORKTREE / "experiments" / "reach_r1b" / "run_pilot.sh").as_posix(),
+                           "--print-identity"], capture_output=True, text=True, env=env, timeout=600)
     if done.returncode != 0:
         raise ValueError(f"identity measurement refused: {done.stdout.strip()} {done.stderr.strip()}")
     identity = dict(line.split("=", 1) for line in done.stdout.splitlines() if "=" in line)
-    identity["dll_mvid"] = read_mvid(DLL)
+    if identity.get("dll_sha256") != hashlib.sha256(data).hexdigest():
+        raise ValueError("the DLL changed while its identity was measured")
+    identity["dll_mvid"] = read_mvid(data)
     return identity
 
 
@@ -139,21 +155,25 @@ def tree_bytes(path: Path) -> int:
     return total
 
 
-def launch(command: list[str], stage: Path, wall: int, ceiling: int) -> int:
+def launch(command: list[str], stage: Path, wall: int, ceiling: int) -> tuple[int, dict]:
     """Run one acquisition under wall-time and size ceilings. Kills only the process it started."""
     if not ACQUISITION_ENABLED:
         raise ValueError("Godot acquisition is disabled in this revision (DOE-R1B implementation milestone)")
     env = {**os.environ, "APPDATA": str(stage / "appdata")}
     with (stage / "run.out").open("xb") as out, (stage / "run.err").open("xb") as err:
+        started = time.time()
         process = subprocess.Popen(command, cwd=stage, env=env, stdout=out, stderr=err)
-        deadline = time.monotonic() + wall
-        while process.poll() is None:
-            if time.monotonic() > deadline or tree_bytes(stage) > ceiling:
+        try:
+            deadline = time.monotonic() + wall
+            while process.poll() is None:
+                if time.monotonic() > deadline or tree_bytes(stage) > ceiling:
+                    raise ValueError("wall-time or output ceiling exceeded; the started process was terminated")
+                time.sleep(1.0)
+        finally:
+            if process.poll() is None:
                 process.kill()
                 process.wait()
-                raise ValueError("wall-time or output ceiling exceeded; the started process was terminated")
-            time.sleep(1.0)
-    return process.returncode
+    return process.returncode, {"pid": process.pid, "started_unix": started, "finished_unix": time.time()}
 
 
 def write_sums(directory: Path) -> None:
@@ -162,67 +182,93 @@ def write_sums(directory: Path) -> None:
     (directory / "SHA256SUMS.txt").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
 
 
+def canonical_directory(path: Path) -> None:
+    if os.path.realpath(path) != str(path) or not path.is_dir():
+        raise ValueError(f"staging path is not canonical: {path}")
+
+
 def execute(manifest: Path, sha: str, root: str, godot: str, *, launcher=launch, identity=measure_identity,
-            busy=other_godot_running, worktrees=None) -> str:
+            busy=other_godot_running, worktrees=None, environ=None) -> str:
     """All three runs or a retained failure. No retry, no resume, no replacement."""
     if launcher is launch and not ACQUISITION_ENABLED:
         raise ValueError("Godot acquisition is disabled in this revision (DOE-R1B implementation milestone)")
+    check_environment(os.environ if environ is None else environ)
+    if godot.lower().endswith("_console.exe"):
+        raise ValueError("use the Godot executable itself: a console wrapper hides the capture's process identity")
     doc, _ = contract.load_manifest(manifest, sha)
     limits = doc["resources"]
     if worktrees is None:
         worktrees = campaign.registered_worktrees(WORKTREE)
     real = campaign.canonical_root(root, worktrees)
     Path(real).parent.mkdir(parents=True, exist_ok=True)
-    lock = Path(real + ".lock")
-    handle = lock.open("x")  # exclusive ownership of this campaign root; a leftover lock needs the operator
+    lock, token = Path(real + ".lock"), uuid.uuid4().hex
+    with lock.open("x") as handle:  # exclusive ownership; a leftover lock needs the operator
+        handle.write(token)
+
+    def free() -> int:
+        return shutil.disk_usage(real).free
+
     try:
         campaign.open_root(root, worktrees, sha)
+        canonical_directory(Path(real))
         claimed = [r["run_id"] for r in doc["runs"] if (Path(real) / r["run_id"]).exists()]
         if claimed:
             raise ValueError(f"runs already exist and are never replaced: {claimed}")
-        if shutil.disk_usage(real).free < limits["min_free_bytes"] + limits["max_output_bytes_total"]:
+        if free() < limits["min_free_bytes"] + limits["max_output_bytes_total"]:
             raise ValueError("free space is below the preregistered minimum plus the aggregate output ceiling")
         total = 0
         for index, run in enumerate(doc["runs"]):
             if busy():
                 raise ValueError("another Godot process is running")
-            if shutil.disk_usage(real).free < limits["min_free_bytes"]:
-                raise ValueError("free space is below the preregistered minimum")
-            before = identity(godot, doc)
-            check_identity(before, doc)
+            ceiling = min(limits["max_output_bytes_per_run"], limits["max_output_bytes_total"] - total)
+            if free() < limits["min_free_bytes"] + max(ceiling, 0):
+                raise ValueError("free space is below the preregistered minimum plus this run's ceiling")
+            check_identity(identity(godot, doc), doc)
+            execution_id = uuid.uuid4().hex
             run_dir = campaign.claim_run(real, run["run_id"], {
-                "run_id": run["run_id"], "prereg_sha256": sha, "role": run["role"], "order_index": index})
+                "run_id": run["run_id"], "prereg_sha256": sha, "role": run["role"], "order_index": index,
+                "execution_id": execution_id})
             stage = run_dir / run["role"]
-            stage.mkdir()
-            (run_dir / ".gdignore").write_bytes(b"")
             try:
-                ceiling = min(limits["max_output_bytes_per_run"], limits["max_output_bytes_total"] - total)
-                command = harness_command(godot, stage, real, doc, run, sha, before)
+                stage.mkdir()
+                canonical_directory(run_dir)
+                canonical_directory(stage)
+                (run_dir / ".gdignore").write_bytes(b"")
+                command = completion.harness_command(godot, str(WORKTREE), stage, real, doc, run, sha, execution_id)
                 (stage / "command.json").write_text(json.dumps(command, indent=2) + "\n", encoding="utf-8")
-                code = launcher(command, stage, limits["max_wall_seconds_per_run"], ceiling)
+                code, child = launcher(command, stage, limits["max_wall_seconds_per_run"], ceiling)
                 (stage / "exit_code.txt").write_text(f"{code}\n", encoding="utf-8")
                 if code != 0:
                     raise ValueError(f"capture process exited {code}")
+                canonical_directory(stage)
                 check_identity(identity(godot, doc), doc)
-                verify_capture(stage / "cap", expected_commit=doc["expected"]["commit"], expected_label=run["role"],
-                               expected_source_fingerprint=doc["expected"]["source_fingerprint_sha256"],
-                               expected_dll_sha256=doc["expected"]["dll_sha256"], expected_source_state="clean")
-                size = tree_bytes(run_dir)
+                meta = verify_capture(stage / "cap", expected_commit=doc["expected"]["commit"],
+                                      expected_label=run["role"],
+                                      expected_source_fingerprint=doc["expected"]["source_fingerprint_sha256"],
+                                      expected_dll_sha256=doc["expected"]["dll_sha256"], expected_source_state="clean")
+                completion.check_capture_binding(meta, command, execution_id, child)
+                files = {p.relative_to(stage).as_posix(): p.read_bytes() for p in stage.rglob("*") if p.is_file()}
+                value = completion.record(doc, sha, run, index, execution_id, command, child,
+                                          completion.artifact_hashes(files))
+                pending = stage / completion.PENDING
+                pending.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+                os.replace(pending, stage / completion.RECORD)  # published only here, after exit 0 and verification
+                write_sums(stage)
+                verify_rung(stage / "cap")
+                size = tree_bytes(run_dir)  # includes the records just written
                 total += size
                 if size > limits["max_output_bytes_per_run"] or total > limits["max_output_bytes_total"]:
                     raise ValueError("output ceiling exceeded")
-                (stage / "COMPLETE.json").write_text(json.dumps(
-                    {"role": run["role"], "run_id": run["run_id"], "prereg_sha256": sha}) + "\n", encoding="utf-8")
-                write_sums(stage)
-                verify_rung(stage / "cap")
+                if free() < limits["min_free_bytes"]:
+                    raise ValueError("free space fell below the preregistered minimum")
             except BaseException as exc:
                 (run_dir / "FAILED.json").write_text(json.dumps(
                     {"role": run["role"], "reason": f"{type(exc).__name__}: {exc}"}) + "\n", encoding="utf-8")
                 raise
         return real
     finally:
-        handle.close()
-        lock.unlink()  # our own lock only
+        if lock.is_file() and lock.read_text() == token:
+            lock.unlink()  # our own lock only
 
 
 def main(argv=None) -> int:
@@ -242,12 +288,11 @@ def main(argv=None) -> int:
             print("MANIFEST_VALID")
         elif args.command == "plan":
             real = campaign.canonical_root(args.root, campaign.registered_worktrees(WORKTREE))
+            check_environment(os.environ)
             for run in doc["runs"]:
-                identity = {"commit": doc["expected"]["commit"], "source_state": "clean",
-                            "source_fingerprint_sha256": doc["expected"]["source_fingerprint_sha256"],
-                            "dll_sha256": doc["expected"]["dll_sha256"]}
                 stage = Path(real) / run["run_id"] / run["role"]
-                print(json.dumps(harness_command(args.godot, stage, real, doc, run, args.manifest_sha256, identity)))
+                print(json.dumps(completion.harness_command(args.godot, str(WORKTREE), stage, real, doc, run,
+                                                            args.manifest_sha256, "<issued-at-launch>")))
         else:
             execute(Path(args.manifest), args.manifest_sha256, args.root, args.godot)
             print("DOE_R1B_ACQUIRED: run compare.py for the verdict")

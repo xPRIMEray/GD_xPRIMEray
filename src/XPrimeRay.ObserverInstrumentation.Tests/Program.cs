@@ -33,6 +33,7 @@ internal static class Program
 			,(nameof(ProbeProfileTests), ProbeProfileTests.Run)
 			,(nameof(MaterialCpuTests), MaterialCpuTests.Run)
 			,(nameof(PixelPathObservationMapV1Tests), PixelPathObservationMapV1Tests.Run)
+			,(nameof(FormalAcquisitionEvidenceV1Tests), FormalAcquisitionEvidenceV1Tests.Run)
         };
 
         int failures = 0;

@@ -8,10 +8,12 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import sys
 import tempfile
+import time
 import unittest
 import uuid
 import zlib
@@ -20,6 +22,7 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 import compare  # noqa: E402
+import completion  # noqa: E402
 import cutsheet  # noqa: E402
 import pilot_contract as contract  # noqa: E402
 import run_pilot  # noqa: E402
@@ -56,7 +59,7 @@ def manifest() -> dict:
         "runs": [{"run_id": f"run-{r}", "role": r,
                   "settings": {**fixed, "max_distance": SHORT if r == "B" else LONG}} for r in contract.ROLES],
         "analysis": {"engagement_rule": contract.ENGAGEMENT_RULE, "min_engaged_pixels": 4,
-                     "min_engaged_fraction": 0.5,
+                     "min_engaged_fraction": 0.5, "gate_auxiliary_repeat": False,
                      "classes": {"fault": "invalidate", "absorbed": "include", "truncated": "invalidate",
                                  "no_probe": "exclude", "contact": "include"}},
         "resources": {"max_wall_seconds_per_run": 60, "max_engine_frames": 100, "max_output_bytes_per_run": 10**6,
@@ -74,11 +77,40 @@ def png() -> bytes:
     return cutsheet.png_gray(W, H, bytes(N))
 
 
-def capture(cap: Path, doc: dict, root: str, sha: str, index: int, planes_override=None, mutate=None) -> None:
+# Raw terminal record the engine would have produced for a fixture disposition code: (termination, flags).
+RAW = {7: (2, 2), 6: (3, 4), 5: (2, 2), 4: (4, 8), 3: (1, 1), 2: (2, 2), 1: (2, 2 | 32), 0: (2, 2)}
+WORKTREE = str(run_pilot.WORKTREE)
+
+
+def consumed_inputs(doc: dict, settings: dict) -> dict:
+    values = {"s": "s:fixture", "b": "b:false", "i": "i:1", "f32": compare.f32_bits(0.5)}
+    inputs = {key: values[kind] for key, kind in compare.CONSUMED_KEYS.items()}
+    width, height = doc["film"]["size"]
+    cap, identity = settings["max_distance"], doc["identity"]
+    inputs.update({
+        "far_for_sim": compare.f32_bits(cap), "film_max_distance": compare.f32_bits(cap),
+        "steps_per_ray": f"i:{settings['steps']}", "effective_loop_budget": f"i:{settings['steps']}",
+        "step_length": compare.f32_bits(settings["step_length"]), "min_step_length": compare.f32_bits(settings["min_step"]),
+        "max_step_length": compare.f32_bits(settings["max_step"]), "use_integrated_field": "b:true",
+        "film_stride": "i:1", "film_width": f"i:{width}", "film_height": f"i:{height}",
+        "field_source_content_sha256": "s:" + identity["field_digest"],
+        "boundary_content_sha256": "s:" + identity["frozen_boundary_content_sha256"],
+        "boundary_execution_sha256": "s:" + identity["boundary_execution_authority_sha256"],
+        "boundary_ownership": "s:FrozenFormal", "active_transport_model": "s:GRIN_Optical",
+    })
+    return inputs
+
+
+def capture(cap: Path, doc: dict, sha: str, index: int, command: list, child: dict, planes_override=None,
+            mutate=None) -> None:
+    """A synthetic capture as the harness would write it for this launched command and child process."""
     role = contract.ROLES[index]
     run = doc["runs"][index]
     settings = run["settings"]
     limit = settings["max_distance"]
+    args = command[command.index("--") + 1:]
+    opts = dict(a[2:].split("=", 1) for a in args)
+    override = dict(planes_override or {})
     planes = {
         "transport_status.bin": ("B", [0] * N), "transport_disposition.bin": ("B", [7] * N),
         "traveled_bits.bin": ("I", [fbits(limit)] * N), "steps_integrated.bin": ("i", [int(limit * 5)] * N),
@@ -89,8 +121,20 @@ def capture(cap: Path, doc: dict, root: str, sha: str, index: int, planes_overri
         "final_step_counts.bin": ("i", [int(limit * 5)] * N), "policy_max_steps.bin": ("i", [100] * N),
         "film_hit_target.bin": ("B", [255] * N), "film_hit_position_f32x3.bin": ("I", [0x7fc00000] * (N * 3)),
     }
-    for name, values in (planes_override or {}).items():
-        planes[name] = (planes[name][0], values)
+    extra = {"termination.bin", "raw_terminal_flags.bin"}
+    for name, values in override.items():
+        if name not in extra:
+            planes[name] = (planes[name][0], values)
+    dispositions = planes["transport_disposition.bin"][1]
+    if "question_count.bin" not in override:
+        planes["question_count.bin"] = ("i", [0 if d == 5 else q for d, q in
+                                              zip(dispositions, planes["question_count.bin"][1])])
+    if "contact_counts.bin" not in override:
+        planes["contact_counts.bin"] = ("i", [1 if d == 2 else 0 for d in dispositions])
+    planes["termination.bin"] = ("B", override.get("termination.bin", [RAW[d][0] for d in dispositions]))
+    planes["raw_terminal_flags.bin"] = ("I", override.get("raw_terminal_flags.bin", [RAW[d][1] for d in dispositions]))
+    planes["terminal_steps.bin"] = planes["steps_integrated.bin"]
+    planes["terminal_traveled_bits.bin"] = planes["traveled_bits.bin"]
     encoded = {name: struct.pack(f"<{len(values)}{code}", *values) for name, (code, values) in planes.items()}
     generation = 1
     policy = HX["polB"] if role == "B" else HX["polA"]
@@ -124,6 +168,14 @@ def capture(cap: Path, doc: dict, root: str, sha: str, index: int, planes_overri
                                "formal_policy_sha256": policy},
         "source_hashes": portable,
     }
+    evidence = {
+        "schema": compare.EVIDENCE_SCHEMA, "capture_generation": generation, "formal_policy_sha256": policy,
+        "canonical_query_dataset_sha256": query, "total_pixels": N,
+        "consumed": {"schema": compare.CONSUMED_SCHEMA, "inputs": consumed_inputs(doc, settings),
+                     "observations": 1, "divergent_observations": 0, "rows_dispatched": H},
+        "artifacts": {name: write(cap / "formal_evidence" / name, encoded[name])
+                      for name, _ in compare.EVIDENCE_PLANES},
+    }
     aux = {}
     for name, dtype, shape, order, data in (
             ("film.png", "png", [H, W], "png-scanline", png()),
@@ -152,30 +204,50 @@ def capture(cap: Path, doc: dict, root: str, sha: str, index: int, planes_overri
     meta = {
         "contract_id": CONTRACT_ID, "authority": "diagnostic-only", "label": role, "scene_path": SCENE_PATH,
         "semantic_scene_id": SCENE_ID,
-        "campaign_binding": {"root": root, "run_id": run["run_id"], "prereg_sha256": sha, "cell_id": role,
-                             "replicate_id": role},
+        "campaign_binding": {"root": opts["campaign-root"], "run_id": run["run_id"], "prereg_sha256": sha,
+                             "cell_id": role, "replicate_id": role},
         "engine_commit": COMMIT, "source_tree_state": "clean", "authored_diff_sha256": "",
         "source_fingerprint_sha256": HX["src"], "source_fingerprint_algorithm": "reach-r1b-source-state-v2",
         "authored_diff_algorithm": "reach-r1b-authored-diff-v1", "dll_sha256": HX["dll"],
         "dll_validation": "expected_sha256", "godot_version": {"string": "4.5.1-test"},
+        "cmdline_user_args": list(args),
         "requested": requested, "authored": {**copy.deepcopy(readback), "film": {**readback["film"], "MaxDistance": 50.0}},
         "selected_before_formal": copy.deepcopy(readback), "effective_after_formal": copy.deepcopy(readback),
         "sealed_identity": {"field_source_content_sha256": HX["field"],
                             "frozen_field_source_content_sha256": HX["field"], "loaded_module_mvid": MVID},
         "execution_profile": {"os": "Windows", "display_server": "headless", "processor_name": "cpu",
-                              "processor_count": 8, "pid": 100 + index, "start_unix_time": 1000.5 + index},
+                              "processor_count": 8, "pid": child["pid"],
+                              "start_unix_time": (child["started_unix"] + child["finished_unix"]) / 2,
+                              "execution_id": opts["execution-id"]},
         "formal": {"state": "complete", "processed_pixels": N, "total_pixels": N, "contact_replay_complete": True,
                    "probe_view_available": True, "generation": generation, "sealed_generation": generation,
                    "formal_policy_sha256": policy, "query_dataset_sha256": query, "process_frames": 5,
                    "elapsed_us": 1000, "query_count": 10},
         "film_size": [W, H], "pixel_domain": {"width": W, "height": H, "index": "row-major:y*width+x"},
-        "portable_bundle": "ok", "disposition_bundle": "ok", "aux_planes": aux,
+        "portable_bundle": "ok", "disposition_bundle": "ok", "formal_evidence": "ok", "aux_planes": aux,
     }
     if mutate:
-        mutate(meta, manifest_disposition)
+        mutate(meta, manifest_disposition, evidence)
+    write(cap / "formal_evidence" / "manifest.json", json.dumps(evidence).encode())
     write(cap / "disposition" / "transport_disposition_manifest.json", json.dumps(manifest_disposition).encode())
     write(cap / "portable" / "manifest.json", json.dumps(manifest_portable).encode())
     write(cap / "meta.json", json.dumps(meta).encode())
+
+
+def stage_files(stage: Path) -> dict:
+    return {p.relative_to(stage).as_posix(): p.read_bytes() for p in stage.rglob("*") if p.is_file()}
+
+
+def reseal(root: Path, role: str, change=None) -> None:
+    """Regenerate the artifact list and checksums after editing a stage, as a forger or a careless tool would."""
+    stage = root / f"run-{role}" / role
+    path = stage / completion.RECORD
+    value = json.loads(path.read_text())
+    value["artifacts"] = completion.artifact_hashes(stage_files(stage))
+    if change:
+        change(value)
+    path.write_text(json.dumps(value))
+    run_pilot.write_sums(stage)
 
 
 class Pilot(unittest.TestCase):
@@ -190,20 +262,31 @@ class Pilot(unittest.TestCase):
         path.write_bytes(data)
         return path, hashlib.sha256(data).hexdigest()
 
-    def build(self, *, planes=None, mutate=None) -> tuple[Path, Path, str]:
+    def build(self, *, planes=None, mutate=None, starts=None) -> tuple[Path, Path, str]:
         path, sha = self.save()
         root = self.tmp / "root"
         for index, role in enumerate(contract.ROLES):
-            run_dir = root / self.doc["runs"][index]["run_id"]
+            run = self.doc["runs"][index]
+            run_dir = root / run["run_id"]
             stage = run_dir / role
-            capture(stage / "cap", self.doc, str(root), sha, index, (planes or {}).get(role), (mutate or {}).get(role))
-            write(run_dir / "RUN.json", json.dumps({"run_id": run_dir.name, "prereg_sha256": sha, "role": role,
-                                                    "order_index": index}).encode())
-            write(stage / "COMPLETE.json", b"{}")
+            execution_id = hashlib.sha256(role.encode()).hexdigest()[:32]
+            started = (starts or {}).get(role, 1000.0 + index)
+            child = {"pid": 100 + index, "started_unix": started, "finished_unix": started + 0.5}
+            command = completion.harness_command("godot", WORKTREE, stage, str(root), self.doc, run, sha, execution_id)
+            capture(stage / "cap", self.doc, sha, index, command, child, (planes or {}).get(role),
+                    (mutate or {}).get(role))
+            write(run_dir / "RUN.json", json.dumps({"run_id": run["run_id"], "prereg_sha256": sha, "role": role,
+                                                    "order_index": index, "execution_id": execution_id}).encode())
+            write(stage / "command.json", json.dumps(command).encode())
+            write(stage / "exit_code.txt", b"0\n")
+            record = completion.record(self.doc, sha, run, index, execution_id, command, child,
+                                       completion.artifact_hashes(stage_files(stage)))
+            write(stage / completion.RECORD, json.dumps(record).encode())
             run_pilot.write_sums(stage)
         return root, path, sha
 
     def verdict(self, expected: str, contains: str = "", **kwargs) -> dict:
+        shutil.rmtree(self.tmp / "root", True)
         result = compare.evaluate(*self.build(**kwargs))
         self.assertEqual(expected, result["verdict"], result["reasons"])
         self.assertIn(contains, " | ".join(result["reasons"]))
@@ -311,40 +394,39 @@ class Comparator(Pilot):
             compare.write_outputs(result, self.tmp / "out")
 
     def test_wrong_camera_pose(self):
-        def mutate(meta, disposition):
+        def mutate(meta, disposition, evidence):
             disposition["acquisition"]["camera_pose_raw_u32"][11] += 1
         self.verdict("INVALID", "camera pose", mutate={"B": mutate})
 
     def test_wrong_field_digest(self):
-        def mutate(meta, disposition):
+        def mutate(meta, disposition, evidence):
             meta["sealed_identity"]["field_source_content_sha256"] = "0" * 64
         for role in contract.ROLES:
             with self.subTest(role=role):
-                shutil.rmtree(self.tmp / "root", True)
                 self.verdict("INVALID", "field digest", mutate={role: mutate})
 
     def test_wrong_geometry_runtime_and_assembly(self):
-        cases = (("geometry_snapshot", lambda m, d: d["acquisition"].update(geometry_snapshot_sha256="0" * 64)),
-                 ("loaded assembly", lambda m, d: m["sealed_identity"].update(loaded_module_mvid="<null>")),
-                 ("DLL differs", lambda m, d: m.update(dll_sha256="0" * 64)),
-                 ("source fingerprint", lambda m, d: m.update(source_fingerprint_sha256="0" * 64)),
-                 ("expected hash", lambda m, d: m.update(dll_validation="tracked_inputs_not_newer")),
-                 ("Godot version", lambda m, d: m.update(godot_version={"string": "other"})),
-                 ("processor_count", lambda m, d: m["execution_profile"].update(processor_count=4)),
-                 ("sealed identity missing", lambda m, d: m.pop("sealed_identity")))
+        cases = (("geometry_snapshot", lambda m, d, e: d["acquisition"].update(geometry_snapshot_sha256="0" * 64)),
+                 ("loaded assembly", lambda m, d, e: m["sealed_identity"].update(loaded_module_mvid="<null>")),
+                 ("DLL differs", lambda m, d, e: m.update(dll_sha256="0" * 64)),
+                 ("source fingerprint", lambda m, d, e: m.update(source_fingerprint_sha256="0" * 64)),
+                 ("expected hash", lambda m, d, e: m.update(dll_validation="tracked_inputs_not_newer")),
+                 ("Godot version", lambda m, d, e: m.update(godot_version={"string": "other"})),
+                 ("processor_count", lambda m, d, e: m["execution_profile"].update(processor_count=4)),
+                 ("sealed identity missing", lambda m, d, e: m.pop("sealed_identity")))
         for message, change in cases:
             with self.subTest(message):
                 shutil.rmtree(self.tmp / "root", True)
                 self.verdict("INVALID", message, mutate={"B": change})
 
     def test_effective_and_uncontrolled_settings(self):
-        cases = (("disagrees", lambda m, d: m["effective_after_formal"]["film"].update(MaxDistance=10.0)),
-                 ("disagrees", lambda m, d: m["effective_after_formal"]["rbr"].update(StepsPerRay=100.0)),
-                 ("requested max_distance", lambda m, d: m["requested"].update(MaxDistance=4)),
-                 ("recipe", lambda m, d: m["requested"].update(SMOKE_FilmResolutionScale=0.05)),
-                 ("UseFieldGrid", lambda m, d: m["effective_after_formal"]["film"].update(UseFieldGrid=True)),
-                 ("uncontrolled", lambda m, d: m["effective_after_formal"]["field"].update(Amp=1.4)),
-                 ("film stride", lambda m, d: d["acquisition"].update(film_stride=2)))
+        cases = (("disagrees", lambda m, d, e: m["effective_after_formal"]["film"].update(MaxDistance=10.0)),
+                 ("disagrees", lambda m, d, e: m["effective_after_formal"]["rbr"].update(StepsPerRay=100.0)),
+                 ("requested max_distance", lambda m, d, e: m["requested"].update(MaxDistance=4)),
+                 ("recipe", lambda m, d, e: m["requested"].update(SMOKE_FilmResolutionScale=0.05)),
+                 ("UseFieldGrid", lambda m, d, e: m["effective_after_formal"]["film"].update(UseFieldGrid=True)),
+                 ("uncontrolled", lambda m, d, e: m["effective_after_formal"]["field"].update(Amp=1.4)),
+                 ("film stride", lambda m, d, e: d["acquisition"].update(film_stride=2)))
         for message, change in cases:
             with self.subTest(message):
                 shutil.rmtree(self.tmp / "root", True)
@@ -355,27 +437,26 @@ class Comparator(Pilot):
         self.verdict("INVALID", "beyond-cap", planes={"B": {"traveled_bits.bin": [fbits(LONG)] * N}})
 
     def test_range_exhausted_short_of_cap(self):
-        self.verdict("INVALID", "did not stop at the requested cap",
+        self.verdict("INVALID", "range termination short of",
                      planes={"A1": {"traveled_bits.bin": [fbits(8.0)] * N}})
 
     def test_same_policy_hash(self):
-        def mutate(meta, disposition):
+        def mutate(meta, disposition, evidence):
             meta["formal"]["formal_policy_sha256"] = HX["polA"]
             disposition["acquisition"]["formal_policy_sha256"] = HX["polA"]
+            evidence["formal_policy_sha256"] = HX["polA"]
         root, path, sha = self.build(mutate={"B": mutate})
         portable = root / "run-B" / "B" / "cap" / "portable" / "manifest.json"
         doc = json.loads(portable.read_text())
         doc["runtime_provenance"]["formal_policy_sha256"] = HX["polA"]
         portable.write_text(json.dumps(doc))
-        run_pilot.write_sums(root / "run-B" / "B")
+        reseal(root, "B")
         result = compare.evaluate(root, path, sha)
         self.assertEqual("INVALID", result["verdict"])
         self.assertIn("treatment was not consumed", result["reasons"][0])
 
     def test_swapped_run_order(self):
-        def at(seconds):
-            return lambda m, d: m["execution_profile"].update(start_unix_time=seconds)
-        self.verdict("INVALID", "order A1, B, A2", mutate={"A1": at(2000.0)})
+        self.verdict("INVALID", "order A1, B, A2", starts={"A1": 2000.0})
 
     def test_swapped_run_directories(self):
         root, path, sha = self.build()
@@ -390,17 +471,16 @@ class Comparator(Pilot):
         data = bytearray(plane.read_bytes())
         data[0] ^= 1
         plane.write_bytes(bytes(data))
+        self.assertIn("contradicts the run: artifacts", compare.evaluate(root, path, sha)["reasons"][0])
+        reseal(root, "B")  # relisting the bytes does not authenticate them against the capture's own manifest
         self.assertIn("SHA-256 mismatch", compare.evaluate(root, path, sha)["reasons"][0])
-        run_pilot.write_sums(root / "run-B" / "B")  # resealing the outer list does not authenticate the change
-        self.assertEqual("INVALID", compare.evaluate(root, path, sha)["verdict"])
         plane.unlink()
-        run_pilot.write_sums(root / "run-B" / "B")
+        reseal(root, "B")
         self.assertEqual("INVALID", compare.evaluate(root, path, sha)["verdict"])
 
     def test_sentinel_and_binary32_interpretation(self):
         for name, bits in (("sentinel", 0xffffffff), ("nan", 0x7fc00000), ("negative", fbits(-1.0))):
             with self.subTest(name):
-                shutil.rmtree(self.tmp / "root", True)
                 values = [fbits(LONG)] * (N - 1) + [bits]
                 self.verdict("INVALID", planes={"A1": {"traveled_bits.bin": values}})
         self.assertEqual(1.0, compare.as_float(0x3f800000))
@@ -425,15 +505,26 @@ class Comparator(Pilot):
                   "steps_integrated.bin": [101] + [50] * (N - 1)}
         self.verdict("INCONCLUSIVE", "step budget binds", planes={"A1": planes, "A2": dict(planes)})
 
-    def test_direction_failure(self):
-        # Pixel 0 stops early in both baselines (absorbed at 3.0) yet travels further under the shorter cap.
+    def test_whole_mask_monotonicity_is_diagnostic_only(self):
+        # Pixel 0 is absorbed at 3.0 in both baselines yet travels further under the shorter cap.
         base = {"traveled_bits.bin": [fbits(3.0)] + [fbits(LONG)] * (N - 1),
                 "transport_disposition.bin": [3] + [7] * (N - 1)}
-        for role in ("A1", "A2"):
-            with self.subTest(role):
-                shutil.rmtree(self.tmp / "root", True)
-                other = "A2" if role == "A1" else "A1"
-                self.verdict("INCONCLUSIVE", f"direction failed against {role}", planes={role: dict(base), other: dict(base)})
+        result = self.verdict("PASS", planes={"A1": dict(base), "A2": dict(base)})
+        self.assertEqual({"longer_under_B_than_A1_on_primary": 1, "longer_under_B_than_A2_on_primary": 1},
+                         result["monotonicity_diagnostic"])
+
+    def test_direction_failure_on_the_stratum(self):
+        self.doc["analysis"]["min_engaged_pixels"] = 1
+        short = {"traveled_bits.bin": [fbits(LONG - 1)] + [fbits(SHORT)] * (N - 1),
+                 "transport_disposition.bin": [3] + [7] * (N - 1)}
+        base = {"traveled_bits.bin": [fbits(8.0)] + [fbits(LONG)] * (N - 1),
+                "transport_disposition.bin": [3] + [7] * (N - 1)}
+        # B's pixel 0 exceeds its own cap, so the evidence is refused before direction is considered.
+        self.verdict("INVALID", "beyond-cap", planes={"A1": dict(base), "B": short, "A2": dict(base)})
+        base = {"traveled_bits.bin": [fbits(SHORT + 0.00005)] + [fbits(LONG)] * (N - 1),
+                "transport_disposition.bin": [3] + [7] * (N - 1)}
+        same = {"traveled_bits.bin": [fbits(SHORT)] * N}
+        self.verdict("PASS", planes={"A1": dict(base), "B": same, "A2": dict(base)})
 
     def test_baseline_that_stops_early_is_outside_the_stratum(self):
         base = {"traveled_bits.bin": [fbits(3.0)] + [fbits(LONG)] * (N - 1),
@@ -446,20 +537,23 @@ class Comparator(Pilot):
     def test_class_treatment(self):
         fault = {"transport_disposition.bin": [1] + [7] * (N - 1)}
         self.verdict("INVALID", "fault pixel", planes={r: dict(fault) for r in contract.ROLES})
-        shutil.rmtree(self.tmp / "root", True)
         no_probe = {"transport_disposition.bin": [5] + [7] * (N - 1)}
         result = self.verdict("PASS", planes={"A1": dict(no_probe), "A2": dict(no_probe)})
-        self.assertEqual((N - 1, {"no_probe": 2}), (result["denominators"]["primary_pixels"],
-                                                    result["denominators"]["excluded_by_class"]))
+        counts = result["denominators"]
+        self.assertEqual((N - 1, 1, {"no_probe": 1}), (counts["primary_pixels"], counts["unique_excluded_pixels"],
+                                                       counts["unique_excluded_by_class"]))
+        self.assertEqual({"A1": {"no_probe": 1}, "B": {}, "A2": {"no_probe": 1}},
+                         counts["excluded_occurrences_by_run"])
 
     def test_incomplete_formal(self):
         self.verdict("INVALID", "incomplete Formal",
-                     mutate={"B": lambda m, d: m["formal"].update(processed_pixels=N - 1)})
+                     mutate={"B": lambda m, d, e: m["formal"].update(processed_pixels=N - 1)})
 
     def test_query_dataset_repeat(self):
-        def mutate(meta, disposition):
+        def mutate(meta, disposition, evidence):
             meta["formal"]["query_dataset_sha256"] = HX["qB"]
             disposition["acquisition"]["canonical_query_dataset_sha256"] = HX["qB"]
+            evidence["canonical_query_dataset_sha256"] = HX["qB"]
         self.verdict("INCONCLUSIVE", "query datasets", mutate={"A2": mutate})
 
     def test_failed_marker_and_ceilings(self):
@@ -477,8 +571,8 @@ class Comparator(Pilot):
         self.assertEqual(struct.unpack(">I", data[29:33])[0], zlib.crc32(data[12:29]))
 
 
-def fake_assembly(mvid: str) -> bytes:
-    """A minimal PE with a CLI header, a metadata root and a #GUID heap."""
+def fake_assembly(mvid: str, decoy: str = "00000000-0000-0000-0000-0000000000d1") -> bytes:
+    """A minimal PE whose Module table points at the SECOND GUID; a first-GUID shortcut reads the decoy."""
     data = bytearray(0x600)
     data[:2] = b"MZ"
     struct.pack_into("<I", data, 0x3c, 0x80)
@@ -492,11 +586,143 @@ def fake_assembly(mvid: str) -> bytes:
     root = 0x440
     data[root:root + 4] = b"BSJB"
     struct.pack_into("<I", data, root + 12, 4)
-    struct.pack_into("<HH", data, root + 20, 0, 1)
-    struct.pack_into("<II", data, root + 24, 0x40, 16)
-    data[root + 32:root + 38] = b"#GUID\0"
-    data[root + 0x40:root + 0x50] = uuid.UUID(mvid).bytes_le
+    struct.pack_into("<HH", data, root + 20, 0, 2)
+    struct.pack_into("<II", data, root + 24, 0x40, 0x40)
+    data[root + 32:root + 36] = b"#~\0\0"
+    struct.pack_into("<II", data, root + 36, 0x80, 32)
+    data[root + 44:root + 50] = b"#GUID\0"
+    tables = root + 0x40
+    struct.pack_into("<BBBB", data, tables + 4, 2, 0, 0, 1)
+    struct.pack_into("<Q", data, tables + 8, 1)       # only the Module table
+    struct.pack_into("<I", data, tables + 24, 1)      # one row
+    struct.pack_into("<HHH", data, tables + 28, 0, 1, 2)  # Generation, Name, Mvid = GUID #2
+    data[root + 0x80:root + 0x90] = uuid.UUID(decoy).bytes_le
+    data[root + 0x90:root + 0xa0] = uuid.UUID(mvid).bytes_le
     return bytes(data)
+
+
+class AuditFindings(Pilot):
+    """Negative fixtures for the DOE-R1B independent audit."""
+
+    def test_selected_cap_differs_from_requested(self):
+        self.verdict("INVALID", "selected pre-Formal max_distance",
+                     mutate={"B": lambda m, d, e: m["selected_before_formal"]["film"].update(MaxDistance=LONG)})
+
+    def test_consumed_cap_differs_from_requested(self):
+        def mutate(meta, disposition, evidence):
+            evidence["consumed"]["inputs"]["far_for_sim"] = compare.f32_bits(LONG)
+        self.verdict("INVALID", "consumed far_for_sim", mutate={"B": mutate})
+
+    def test_additional_consumed_policy_input_differs(self):
+        def mutate(meta, disposition, evidence):
+            evidence["consumed"]["inputs"]["radius_safety"] = compare.f32_bits(0.75)
+        self.verdict("INVALID", "horizon only", mutate={"B": mutate})
+        self.verdict("INVALID", "A1 and A2 consumed different", mutate={"A2": mutate})
+
+    def test_consumed_record_must_be_complete_stable_and_from_this_acquisition(self):
+        cases = (("consumed input set", lambda m, d, e: e["consumed"]["inputs"].pop("beta")),
+                 ("consumed input set", lambda m, d, e: e["consumed"]["inputs"].update(new_knob="i:1")),
+                 ("mistyped", lambda m, d, e: e["consumed"]["inputs"].update(beta="0.5")),
+                 ("changed during", lambda m, d, e: e["consumed"].update(divergent_observations=1)),
+                 ("never observed", lambda m, d, e: e["consumed"].update(observations=0)),
+                 ("every row", lambda m, d, e: e["consumed"].update(rows_dispatched=H - 1)),
+                 ("another acquisition", lambda m, d, e: e.update(capture_generation=2)),
+                 ("effective_loop_budget", lambda m, d, e: e["consumed"]["inputs"].update(effective_loop_budget="i:400")),
+                 ("not exported", lambda m, d, e: m.pop("formal_evidence")))
+        for message, change in cases:
+            with self.subTest(message):
+                self.verdict("INVALID", message, mutate={"B": change})
+
+    def test_absorption_at_the_cap_is_not_engagement(self):
+        planes = {"transport_disposition.bin": [3] * N, "traveled_bits.bin": [fbits(SHORT)] * N}
+        result = self.verdict("INCONCLUSIVE", "insufficient cap engagement", planes={"B": planes})
+        self.assertEqual(0, result["denominators"]["engaged_pixels"])
+        self.assertEqual((N, 0), (result["cap_accounting"]["B"]["reached_or_approached_cap"],
+                                  result["cap_accounting"]["B"]["terminated_by_cap"]))
+
+    def test_zero_question_zero_step_cannot_claim_range_exhaustion(self):
+        zero = {"question_count.bin": [0] * N, "steps_integrated.bin": [0] * N}
+        self.verdict("INVALID", "steps outside", planes={r: dict(zero) for r in contract.ROLES})
+        silent = {"question_count.bin": [0] * N}
+        self.verdict("INVALID", "disposition contradicts", planes={r: dict(silent) for r in contract.ROLES})
+
+    def test_terminal_contradictions(self):
+        for message, planes in (
+                ("flags contradict", {"raw_terminal_flags.bin": [4] * N}),
+                ("unsupported or unknown", {"termination.bin": [0] * N}),
+                ("budget termination incompatible", {"transport_disposition.bin": [6] * N}),
+                ("question or contact count", {"question_count.bin": [10 ** 6] * N})):
+            with self.subTest(message):
+                self.verdict("INVALID", message, planes={"A1": planes})
+
+    def test_binary32_cap_boundary(self):
+        threshold = compare.range_threshold(LONG)
+        below = compare.as_float(fbits(threshold) - 1)
+        self.assertLess(threshold, LONG - 1e-4)  # a binary64 comparison would refuse the engine's own boundary value
+        on = {"traveled_bits.bin": [fbits(threshold)] * N}
+        self.verdict("PASS", planes={"A1": dict(on), "A2": dict(on)})
+        under = {"traveled_bits.bin": [fbits(below)] * N}
+        self.verdict("INVALID", "range termination short of", planes={"A1": dict(under), "A2": dict(under)})
+
+    def test_budget_exhaustion_hidden_by_disposition(self):
+        planes = {"transport_disposition.bin": [2] + [7] * (N - 1), "termination.bin": [3] + [2] * (N - 1),
+                  "raw_terminal_flags.bin": [4] + [2] * (N - 1),
+                  "traveled_bits.bin": [fbits(9.0)] + [fbits(LONG)] * (N - 1),
+                  "steps_integrated.bin": [101] + [50] * (N - 1)}
+        result = self.verdict("INCONCLUSIVE", "step budget binds", planes={"A1": planes, "A2": dict(planes)})
+        self.assertEqual(1, result["cap_accounting"]["A1"]["exhausted_step_budget"])
+        self.assertNotIn("NoContact_BudgetExhausted", result["disposition_counts"]["A1"])
+
+    def test_auxiliary_only_drift(self):
+        drift = {"film_hit_target.bin": [3] + [255] * (N - 1)}
+        result = self.verdict("PASS", planes={"A2": drift})
+        self.assertEqual(1, result["auxiliary_A1_A2_differing_values"]["film_hit_target.bin"])
+        self.doc["analysis"]["gate_auxiliary_repeat"] = True
+        self.verdict("INCONCLUSIVE", "auxiliary repeatability", planes={"A2": drift})
+
+    def test_wrong_complete_role_and_nonzero_exit(self):
+        root, path, sha = self.build()
+        stage = root / "run-B" / "B"
+        good = (stage / completion.RECORD).read_bytes()
+        reason = lambda: compare.evaluate(root, path, sha)["reasons"][0]
+        # The audit reproduction: a wrong record, exit status 7 and regenerated checksums.
+        (stage / completion.RECORD).write_text(json.dumps({"role": "wrong"}))
+        (stage / "exit_code.txt").write_text("7\n")
+        run_pilot.write_sums(stage)
+        self.assertIn("zero exit", reason())
+        (stage / "exit_code.txt").write_bytes(b"0\n")
+        run_pilot.write_sums(stage)
+        self.assertIn("completion record keys", reason())
+        for key, value in (("role", "wrong"), ("run_id", "run-A1"), ("order_index", 2), ("manifest_sha256", "0" * 64),
+                           ("exit_code", 7), ("exit_code", False), ("verification", "pending"),
+                           ("command_sha256", "0" * 64), ("execution_id", "0" * 32), ("schema", "v0")):
+            with self.subTest(key=key, value=value):
+                (stage / completion.RECORD).write_bytes(good)
+                reseal(root, "B", lambda record: record.update({key: value}))
+                self.assertIn(f"contradicts the run: {key}", reason())
+        (stage / completion.RECORD).write_bytes(good)
+        run_pilot.write_sums(stage)
+        self.assertEqual("PASS", compare.evaluate(root, path, sha)["verdict"])
+        (root / "run-B" / "FAILED.json").write_text("{}")  # failure evidence outranks a valid record
+        self.assertIn("marked failed", reason())
+
+    def test_stale_or_duplicated_producer(self):
+        def reused(meta, disposition, evidence):
+            meta["execution_profile"]["execution_id"] = hashlib.sha256(b"A1").hexdigest()[:32]
+        self.verdict("INVALID", "another execution identifier", mutate={"A2": reused})
+        cases = (("not the launched child", lambda m, d, e: m["execution_profile"].update(pid=999)),
+                 ("outside the launched process", lambda m, d, e: m["execution_profile"].update(start_unix_time=1.0)),
+                 ("command line differs", lambda m, d, e: m["cmdline_user_args"].append("--max-distance=10.0")))
+        for message, change in cases:
+            with self.subTest(message):
+                self.verdict("INVALID", message, mutate={"A2": change})
+
+    def test_interrupted_publication(self):
+        root, path, sha = self.build()
+        stage = root / "run-A2" / "A2"
+        os.replace(stage / completion.RECORD, stage / completion.PENDING)
+        run_pilot.write_sums(stage)
+        self.assertIn("interrupted", compare.evaluate(root, path, sha)["reasons"][0])
 
 
 class Runner(Pilot):
@@ -510,21 +736,26 @@ class Runner(Pilot):
         self.root = str(self.tmp / "campaign")
         self.launched = []
 
-    def run_pilot(self, launcher=None, identity=None, busy=lambda: False):
+    def run_pilot(self, launcher=None, identity=None, busy=lambda: False, environ=None):
         path, sha = self.save()
 
         def fake(command, stage, wall, ceiling):
             self.launched.append(stage.name)
-            capture(stage / "cap", self.doc, str(Path(self.root).resolve()), sha, contract.ROLES.index(stage.name))
-            return 0
+            started = time.time()
+            child = {"pid": 500 + len(self.launched), "started_unix": started, "finished_unix": started}
+            capture(stage / "cap", self.doc, sha, contract.ROLES.index(stage.name), command, child)
+            return 0, child
         run_pilot.execute(path, sha, self.root, "godot", launcher=launcher or fake,
-                          identity=identity or (lambda g, d: dict(self.IDENTITY)), busy=busy, worktrees=[])
+                          identity=identity or (lambda g, d: dict(self.IDENTITY)), busy=busy, worktrees=[],
+                          environ=environ if environ is not None else {})
         return path, sha
 
     def test_three_runs_then_verify(self):
         path, sha = self.run_pilot()
         self.assertEqual(list(contract.ROLES), self.launched)
-        self.assertEqual("PASS", compare.evaluate(Path(self.root), path, sha)["verdict"])
+        result = compare.evaluate(Path(self.root), path, sha)
+        self.assertEqual("PASS", result["verdict"], result["reasons"])
+        self.assertEqual(3, len(set(result["identity"]["execution_ids"].values())))
         with self.assertRaisesRegex(ValueError, "never replaced"):
             self.run_pilot()
 
@@ -542,17 +773,32 @@ class Runner(Pilot):
     def test_failed_run_is_retained_and_not_retried(self):
         def fail(command, stage, wall, ceiling):
             self.launched.append(stage.name)
-            return 7
+            return 7, {"pid": 1, "started_unix": 1.0, "finished_unix": 2.0}
         with self.assertRaisesRegex(ValueError, "exited 7"):
             self.run_pilot(launcher=fail)
         self.assertEqual(["A1"], self.launched)
         self.assertTrue((Path(self.root) / "run-A1" / "FAILED.json").is_file())
+        self.assertFalse((Path(self.root) / "run-A1" / "A1" / completion.RECORD).exists())
         with self.assertRaisesRegex(ValueError, "never replaced"):
             self.run_pilot()
+
+    def test_interrupted_completion_publication_is_retained(self):
+        def interrupted(source, target):
+            raise KeyboardInterrupt
+        self.addCleanup(setattr, run_pilot.os, "replace", os.replace)
+        run_pilot.os.replace = interrupted
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_pilot()
+        stage = Path(self.root) / "run-A1" / "A1"
+        self.assertTrue((stage / completion.PENDING).is_file())
+        self.assertFalse((stage / completion.RECORD).exists())
+        self.assertTrue((Path(self.root) / "run-A1" / "FAILED.json").is_file())
+        self.assertFalse(Path(self.root + ".lock").exists())
 
     def test_identity_drift(self):
         for key, value in (("source_state", "dirty"), ("dll_sha256", "0" * 64), ("dll_mvid", str(uuid.UUID(int=0))),
                            ("commit", "2" * 40)):
+            self.root = str(self.tmp / f"drift-{key}")
             with self.subTest(key), self.assertRaises(ValueError):
                 self.run_pilot(identity=lambda g, d: {**self.IDENTITY, key: value})
         self.assertEqual([], self.launched)
@@ -561,9 +807,19 @@ class Runner(Pilot):
         def drift(godot, doc):
             calls.append(1)
             return {**self.IDENTITY, "source_state": "dirty" if len(calls) > 1 else "clean"}
+        self.root = str(self.tmp / "drift-late")
         with self.assertRaisesRegex(ValueError, "not clean"):
             self.run_pilot(identity=drift)
         self.assertTrue((Path(self.root) / "run-A1" / "FAILED.json").is_file())
+
+    def test_environment_and_console_wrapper_refused(self):
+        for name in ("XPRIME_WORKTREE", "XPRIME_PYTHON", "XPRIME_GODOT", "git_dir", "BASH_ENV", "DOTNET_STARTUP_HOOKS"):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "environment overrides"):
+                self.run_pilot(environ={name: "elsewhere"})
+        path, sha = self.save()
+        with self.assertRaisesRegex(ValueError, "console wrapper"):
+            run_pilot.execute(path, sha, self.root, "Godot_console.exe", launcher=lambda *a: (0, {}), environ={})
+        self.assertFalse(Path(self.root).exists())
 
     def test_process_ownership_lock_and_space(self):
         with self.assertRaisesRegex(ValueError, "another Godot"):
@@ -583,28 +839,37 @@ class Runner(Pilot):
         self.doc["resources"]["max_output_bytes_per_run"] = 100
         with self.assertRaisesRegex(ValueError, "ceiling"):
             self.run_pilot()
+        self.assertTrue((Path(self.root) / "run-A1" / "FAILED.json").is_file())
 
     def test_root_inside_worktree(self):
         path, sha = self.save()
         with self.assertRaisesRegex(ValueError, "overlaps"):
-            run_pilot.execute(path, sha, self.root, "godot", launcher=lambda *a: 0, worktrees=[str(self.tmp)])
+            run_pilot.execute(path, sha, self.root, "godot", launcher=lambda *a: 0, worktrees=[str(self.tmp)], environ={})
 
     def test_harness_command(self):
-        command = run_pilot.harness_command("godot", self.tmp, "root", self.doc, self.doc["runs"][1], "s", self.IDENTITY)
-        for wanted in ("--max-distance=4.0", "--auto-range=false", "--field=true", "--film-scale=0.05",
-                       "--live=off", "--recorder=true", "--dll-validation=expected_sha256"):
+        command = completion.harness_command("godot", WORKTREE, self.tmp, "root", self.doc, self.doc["runs"][1], "s", "e")
+        for wanted in ("--max-distance=4.0", "--auto-range=false", "--field=true", "--film-scale=0.05", "--live=off",
+                       "--recorder=true", "--doe-evidence=true", "--execution-id=e",
+                       "--dll-validation=expected_sha256"):
             self.assertIn(wanted, command)
+        self.assertEqual(WORKTREE, command[command.index("--path") + 1])
         harness = (_HERE.parent / "reach_r1b" / "reach_capture.gd").read_text(encoding="utf-8")
         for argument in command[command.index("--") + 1:]:
             self.assertIn(argument[2:].split("=")[0], harness)
+        self.assertIn('film.call("CaptureFormalAcquisitionEvidenceBundle"', harness)
 
-    def test_mvid(self):
-        path = self.tmp / "a.dll"
-        path.write_bytes(fake_assembly(MVID))
-        self.assertEqual(MVID, run_pilot.read_mvid(path))
-        path.write_bytes(b"MZ")
-        with self.assertRaises(ValueError):
-            run_pilot.read_mvid(path)
+    def test_consumed_schema_matches_the_engine_writer(self):
+        source = "".join((run_pilot.WORKTREE / name).read_text(encoding="utf-8")
+                         for name in ("GrinFilmCamera.cs", "RayBeamRenderer.cs"))
+        written = set(re.findall(r'(?:consumed|inputs)\["([a-z0-9_]+)"\] = ', source))
+        self.assertEqual(set(compare.CONSUMED_KEYS), written)
+
+    def test_mvid_comes_from_the_module_table(self):
+        self.assertEqual(MVID, run_pilot.read_mvid(fake_assembly(MVID)))
+        self.assertNotEqual(MVID, run_pilot.read_mvid(fake_assembly("00000000-0000-0000-0000-0000000000ff")))
+        for data in (b"MZ", bytes(64), fake_assembly(MVID)[:0x450]):
+            with self.assertRaises(ValueError):
+                run_pilot.read_mvid(data)
 
 
 if __name__ == "__main__":

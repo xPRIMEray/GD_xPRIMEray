@@ -11,6 +11,7 @@ mask or resource ceiling is approved. The REACH-R1B seven-cell campaign validato
 |---|---|
 | `pilot_contract.py` | Manifest schema `xprimeray.doe-r1b.pilot.v1` and strict validator |
 | `run_pilot.py` | `validate`, `plan`, `run` (refuses while disabled) |
+| `completion.py` | Launch command, strict completion record `xprimeray.doe-r1b.completion.v1` and producer binding |
 | `compare.py` | Verification, paired comparison, verdict, `result.json` and `report.md` |
 | `cutsheet.py` | Optional A1 / B / A2 / abs(B-A1) image from verified planes |
 | `test_doe_r1b.py` | Offline positive and adversarial tests (synthetic captures) |
@@ -36,7 +37,7 @@ The manifest has these top-level members and no others. Every one is required; t
 | `fixed` | `steps`, `step_length`, `min_step`, `max_step`, `auto_range`, `field` |
 | `treatment` | `parameter` (`max_distance`), `long`, `short` (binary32-exact floats), `evidence` |
 | `runs` | Three entries `run_id`, `role`, `settings` (all seven values, written out) |
-| `analysis` | `engagement_rule`, `min_engaged_pixels`, `min_engaged_fraction`, `classes` (`fault`, `absorbed`, `truncated`, `no_probe`, `contact`) |
+| `analysis` | `engagement_rule`, `min_engaged_pixels`, `min_engaged_fraction`, `gate_auxiliary_repeat`, `classes` (`fault`, `absorbed`, `truncated`, `no_probe`, `contact`) |
 | `resources` | `max_wall_seconds_per_run`, `max_engine_frames`, `max_output_bytes_per_run`, `max_output_bytes_total`, `min_free_bytes` |
 
 JSON types are strict: a float setting is written `4.0`, not `4`.
@@ -46,27 +47,50 @@ JSON types are strict: a float setting is written `4.0`, not `4`.
 | Identity | Evidence | Kind |
 |---|---|---|
 | Source commit, fingerprint, clean tree | `run_pilot.sh --print-identity` before and after each run | measured by the runner |
-| DLL file | SHA-256 equals the preregistered value | measured by the runner |
-| Loaded assembly | Module version id read inside Godot equals the manifest and the DLL on disk | runtime binding |
-| Field | `SealedFrameFieldSourceContentSha256` and the frozen acquisition digest | sealed |
-| Camera pose and FOV, geometry, boundaries, film stride | disposition manifest | sealed |
+| DLL file and its MVID | SHA-256 and Module-table `Mvid` from one read of the file | measured by the runner |
+| Loaded assembly | Module version id read inside Godot equals the manifest | runtime binding, not yet observed |
+| Field | `SealedFrameFieldSourceContentSha256`, the frozen digest and the consumed digest | sealed and consumed |
+| Camera pose, geometry, boundaries, film stride | disposition manifest | sealed |
 | Formal policy and query dataset | hashes: A1 = A2; B's policy must differ from A1's | sealed |
-| Consumed horizon | no pixel beyond the cap; every range-exhausted pixel ends at it (`1e-4`, the engine's own test) | recorder |
-| Other transport settings, integrator branch | requested values and engine readbacks, equal across runs | readback only |
+| Horizon and every other transport input | `formal_evidence/manifest.json`, recorded at the pass-1 dispatch | consumed |
+| Terminal reason | raw termination and flags per pixel | recorder |
+| Producer | execution id, command digest, child PID and lifetime, exit status, artifact hashes | runner record |
+
+### Consumed inputs (`xprimeray.formal-consumed-transport.v1`)
+
+`GrinFilmCamera` records them at the dispatch that uses them, for recorded Formal snapshot acquisitions only, and
+seals the record with the recorder snapshot. It holds `farForSim`, auto-range, every `RayBeamRenderer` setting
+pass 1 reads, the effective loop budget and integrator branch, collision and query cadence, the field, boundary and
+dispatch arguments, and whether any later dispatch differed. A1 and A2 must be equal in every key. B must differ in
+`far_for_sim` and `film_max_distance` only. A missing or unknown key is a refusal.
+
+A selected pre-Formal cap that differs from the treatment is refused, even though the engine restores the canonical
+cap before Formal: the run did not set up the preregistered recipe.
+
+### Completion record
+
+`COMPLETE.json` is written by rename only after exit status 0 and capture verification. A `FAILED` marker, a
+non-zero `exit_code.txt` or a leftover `COMPLETE.json.tmp` overrides it. It is not a signature: someone who can write
+the campaign root can forge a consistent run.
 
 ## Analysis and verdicts
 
-- **Primary mask:** all pixels, less any pixel whose disposition class in any run is set to `exclude`.
-  Any incomplete, sentinel, non-finite, negative or beyond-cap value makes the pilot INVALID.
-- **Cap-engagement stratum:** primary pixels where both baselines progressed beyond the short cap.
-  A pixel is *engaged* when B also stopped at the short cap.
-- **Direction:** B is lower than each baseline on every stratum pixel (this follows from the cap checks), and B is
-  longer than a baseline on no primary pixel (this can fail).
-- **Repeatability:** A1 and A2 numerical planes and query dataset hashes are exactly equal.
+- **Primary mask:** all pixels, less any pixel whose disposition class in any run is set to `exclude`. Unique
+  excluded pixels and per-run occurrences are reported separately.
+- **Cap accounting**, per run: reached or approached the cap; terminated by the cap (raw `MaxDistance`);
+  `NoContact_RangeExhausted` disposition; exhausted the step budget (raw `MaxSteps`, whatever the disposition).
+- **Cap-engagement stratum:** primary pixels where both baselines progressed beyond the short cap. A pixel is
+  *engaged* only when B's raw termination is `MaxDistance`. Ending at the cap by absorption is not engagement.
+- **Direction:** B is lower than each baseline on every stratum pixel. Whole-mask "B longer than a baseline" is a
+  **diagnostic only**: no prefix invariant is established for the effective transport recipe.
+- **Repeatability:** A1 and A2 scientific planes, raw terminal planes and query dataset hashes are exactly equal.
+  Hit target and hit position drift is reported separately and gates only if `gate_auxiliary_repeat` is true.
+- **Cap arithmetic:** the engine's `traveled >= maxDistance - 1e-4f` in binary32. The analysis tolerances
+  (`BEYOND_CAP_TOLERANCE`, `STRATUM_MARGIN`) are declared separately in `compare.py`.
 
 | Verdict | Causes |
 |---|---|
-| INVALID | integrity, identity, settings, completeness, run order, ceilings, unconsumed treatment, unapproved manifest |
+| INVALID | integrity, identity, producer, consumed inputs, contradictory terminal evidence, completeness, run order, ceilings, unapproved manifest |
 | INCONCLUSIVE | A1/A2 differ, too little engagement, step budget binds on the primary mask, direction fails |
 | PASS | every gate held: diagnostic sensitivity in this fixture, nothing more |
 
@@ -75,23 +99,27 @@ and are not wrong-object findings. Images are not measurements. Pixels are not r
 
 ## Limitations
 
-- No sealed per-setting export exists. The Formal policy hash differs between the arms because the horizon does, so
-  it cannot show that nothing *else* differs between A and B; that rests on readbacks.
+- The consumed-input record, the evidence export and the harness call are compiled and unit-tested, **never executed
+  in Godot**.
+- The consumed-input list is maintained by hand. A test ties its key names to the comparator, not to every value
+  pass 1 reads; scene content read from the physics space is covered by the geometry and boundary identities only.
 - The `identity` values must be known before the first run. Camera, geometry and boundary values appear in retained
   smoke captures; the field digest and module id need a separately authorised preflight on the built DLL.
-- Per-pixel termination reason is not exported; disposition, step count and progress stand in for it.
-- Hit positions are not compared (diagnostic only, no qualified join to a terminal hit).
-- Frame, wall-time and size ceilings are enforced by the wrapper and comparator; size is polled once a second, so a
-  run can briefly exceed it before it is stopped.
-- The harness and C# getter have been compiled and unit-tested around, **never executed in Godot**.
+- The DLL on disk is checked and the loaded module reports its MVID. That does not prove the loaded bytes.
+- Hit positions have no qualified join to a terminal hit.
+- Output ceilings are checked once a second during a run and again after its records are written, so a run can
+  briefly exceed them; it is then marked failed.
+- Files are analysed from one in-memory read; capture verification runs on a private copy of those bytes.
 
 ## Execution checklist (none of it is authorised yet)
 
 1. Approve D1 (horizons and evidence), D2 (mask, classes, thresholds) and D6 (film size and ceilings); decide D4's
    identity values.
-2. Independent review of this tooling. Qualify the changed `GrinFilmCamera.cs` build (K1 against the baseline).
+2. Independent review of this tooling. Qualify the changed `GrinFilmCamera.cs` and `RayBeamRenderer.cs` build (K1
+   against the baseline), then a recorder-on preflight that exports and verifies `formal_evidence/`.
 3. Authorise a reviewed change enabling acquisition, and a preflight capture for `field_digest` and `dll_mvid`.
-4. Clean worktree at the approved commit; build; record DLL SHA-256, MVID and source fingerprint. Any untracked,
+4. Clean worktree at the approved commit, with no `XPRIME_*`, `GIT_*` or .NET hook variables set and the Godot
+   executable itself (not the `_console` wrapper); build; record DLL SHA-256, MVID and source fingerprint. Any untracked,
    non-ignored file (including Godot `.uid` sidecars) makes the tree `dirty` and the pilot INVALID. The
    `claude-reach-r1b-ladder` worktree, where this tooling was written, holds such files and cannot run the pilot.
 5. Write the manifest, hash it, and record the hash separately from the file.

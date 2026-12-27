@@ -153,7 +153,9 @@ def validate_manifest(doc) -> dict:
         settings[role] = declared
 
     analysis = campaign._keys(top["analysis"], {"engagement_rule", "min_engaged_pixels", "min_engaged_fraction",
-                                                "classes"}, "analysis")
+                                                "classes", "gate_auxiliary_repeat"}, "analysis")
+    if type(analysis["gate_auxiliary_repeat"]) is not bool:
+        raise ValueError("analysis.gate_auxiliary_repeat must be true or false")
     if analysis["engagement_rule"] != ENGAGEMENT_RULE:
         raise ValueError(f"analysis.engagement_rule must be {ENGAGEMENT_RULE!r}")
     campaign._positive_int(analysis["min_engaged_pixels"], "analysis.min_engaged_pixels")

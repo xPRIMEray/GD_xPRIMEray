@@ -11,6 +11,7 @@ extends SceneTree
 ## Usage (after "--"):
 ##   --out=<abs dir> --label=<name> [--steps=N] [--step-length=F] [--min-step=F] [--max-step=F]
 ##   [--max-distance=F] [--auto-range=true|false] [--field=on|off] [--recorder=true|false] [--film-scale=F]
+##   [--doe-evidence=true --execution-id=<id>]
 ##   [--budget-frames=N] [--settle-frames=N] [--commit=<sha>] [--source-state=clean|dirty]
 ##   [--diff-sha=<empty-or-sha>] --source-fingerprint=<sha> --dll-sha=<sha>
 ##   --campaign-root=<abs dir> --run-id=<id> [--prereg-sha=<sha> --cell-id=<id> --replicate-id=<id>]
@@ -262,6 +263,7 @@ func _initialize() -> void:
 			"os": OS.get_name(), "display_server": DisplayServer.get_name(),
 			"processor_name": OS.get_processor_name(), "processor_count": OS.get_processor_count(),
 			"pid": process_identity["pid"], "start_unix_time": process_identity["start_unix_time"],
+			"execution_id": str(opts.get("execution-id", "")),
 		},
 		"viewport_visible_size": [get_root().get_visible_rect().size.x, get_root().get_visible_rect().size.y],
 		"target_codes": code_names,
@@ -302,6 +304,11 @@ func _initialize() -> void:
 		if r2 == "":
 			r2 = "ok"
 	meta["disposition_bundle"] = r2
+	# DOE-R1B only: sealed consumed inputs and raw terminal reasons. Other campaigns do not request it.
+	var r3 := ""
+	if _b("doe-evidence", false):
+		r3 = film.call("CaptureFormalAcquisitionEvidenceBundle", out.path_join("formal_evidence"))
+		meta["formal_evidence"] = "ok" if r3 == "" else r3
 
 	# Per-pixel diagnostic hit record (film-side fixture diagnostics, not a sealed channel).
 	var target := PackedByteArray()
@@ -355,8 +362,8 @@ func _initialize() -> void:
 	meta["aux_planes"] = aux
 	if not _write_json(out.path_join("meta.json"), meta):
 		return
-	if r1 != "" or (recorder and r2 != "ok"):
-		_fail("bundle_failed portable=%s disposition=%s" % [r1, r2])
+	if r1 != "" or (recorder and r2 != "ok") or r3 != "":
+		_fail("bundle_failed portable=%s disposition=%s formal_evidence=%s" % [r1, r2, r3])
 		return
 	print("REACH_CAPTURE PASS label=%s state=%s pixels=%d elapsed_ms=%d physics_frames=%d policy_sha=%s steps=%s" % [
 		label, state, total, elapsed_us / 1000, physics_frames, meta["formal"]["formal_policy_sha256"],
