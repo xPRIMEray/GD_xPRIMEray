@@ -154,6 +154,7 @@ def capture(cap: Path, doc: dict, sha: str, index: int, command: list, child: di
         "recorder": {"enabled": True}, "artifacts": disposition,
     }
     manifest_portable = {
+        "artifact_class": "diagnostic_acquisition",  # required by the unpublished REACH candidate
         "acquisition": {"state": "Complete", "width": W, "height": H, "total_pixels": N, "unprocessed": 0,
                         "generation": generation},
         "same_generation_proof": {"assert_same_generation": True, "generation_at_export_start": generation,
