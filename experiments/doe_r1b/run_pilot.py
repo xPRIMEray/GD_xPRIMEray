@@ -274,7 +274,8 @@ def execute(manifest: Path, sha: str, root: str, godot: str, *, launcher=launch,
             except BaseException as exc:
                 (run_dir / "FAILED.json").write_text(json.dumps(
                     {"schema": FAILURE_SCHEMA, "run_id": run["run_id"], "role": run["role"],
-                     "execution_id": execution_id, "reason": f"{type(exc).__name__}: {exc}"}) + "\n",
+                     "execution_id": execution_id, "reason": f"{type(exc).__name__}: {exc}",
+                     "terminal_semantics": getattr(exc, "terminal", None)}) + "\n",
                     encoding="utf-8")
                 raise
         return real

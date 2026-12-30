@@ -146,10 +146,13 @@ def capture(cap: Path, doc: dict, sha: str, index: int, command: list, child: di
     derive("final_step_counts.bin", list(steps))
     derive("policy_max_steps.bin", [settings["steps"] + 1] * N)
     finite = [v if 0.0 <= v < float("inf") else 0.0 for v in progress]
-    derive("queried_chord_bits.bin", [fbits(v / 2) for v in finite])
-    derive("max_unqueried_gap_bits.bin", [fbits(min(0.5, v)) for v in finite])
+    questions = planes["question_count.bin"][1]  # without a question nothing is covered and the gap is everything
+    derive("queried_chord_bits.bin", [fbits(v / 2) if q else 0 for v, q in zip(finite, questions)])
+    derive("max_unqueried_gap_bits.bin",
+           [fbits(min(0.5, v)) if q else bits
+            for v, q, bits in zip(finite, questions, planes["traveled_bits.bin"][1])])
     contacts = planes["contact_counts.bin"][1]
-    derive("first_contact_step.bin", [1 if c else -2 for c in contacts])
+    derive("first_contact_step.bin", [2 if c else -2 for c in contacts])
     derive("remaps_before_first_contact.bin", [0 if c else -2 for c in contacts])
     derive("film_hit_position_f32x3.bin",
            [bits for code in planes["film_hit_target.bin"][1] for bits in [0x7fc00000 if code == 255 else 0] * 3])
@@ -701,7 +704,7 @@ class AuditFindings(Pilot):
                 ("flags contradict", {"raw_terminal_flags.bin": [4] * N}),
                 ("unsupported or unknown", {"termination.bin": [0] * N}),
                 ("budget termination incompatible", {"transport_disposition.bin": [6] * N}),
-                ("question or contact count", {"question_count.bin": [10 ** 6] * N})):
+                ("more questions than query opportunities", {"question_count.bin": [10 ** 6] * N})):
             with self.subTest(message):
                 self.verdict("INVALID", message, planes={"A1": planes})
 
@@ -900,6 +903,111 @@ class ClosureFindings(Pilot):
                                       result["denominators"]["engagement_excluded_final_iteration"]))
         result = self.verdict("PASS", planes={"B": {"steps_integrated.bin": [100] * N}})
         self.assertEqual(N, result["denominators"]["engaged_pixels"])
+
+
+class QueryAndTerminalClosure(Pilot):
+    """Query/coverage relationships of the recorder, and what a ray's end may be called."""
+
+    def every(self, change) -> dict:
+        return {role: change for role in contract.ROLES}
+
+    def all_rows(self, **values):
+        return self.every({name + ".bin": [value] * N for name, value in values.items()})
+
+    def test_reproduction_zero_queries_with_queried_chord(self):
+        self.doc["analysis"]["classes"]["no_probe"] = "include"
+        planes = {"transport_disposition.bin": [5] * N, "queried_chord_bits.bin": [fbits(LONG / 2)] * N,
+                  "max_unqueried_gap_bits.bin": [fbits(0.5)] * N}
+        self.verdict("INVALID", "queried chord without a question", planes=self.every(planes))
+
+    def test_reproduction_two_contacts_for_one_question(self):
+        self.verdict("INVALID", "more contacts than questions",
+                     planes=self.all_rows(transport_disposition=2, question_count=1, contact_counts=2))
+
+    def test_each_relationship(self):
+        launch = {"transport_disposition.bin": [5] * N}
+        cases = (("unqueried gap is not the whole progress", {**launch, "max_unqueried_gap_bits.bin": [fbits(0.5)] * N}),
+                 ("more questions than query opportunities", {"question_count.bin": [10 ** 6] * N}),
+                 ("more questions than query opportunities", {"question_count.bin": [-1] * N}),
+                 ("queried chord beside a whole-progress gap", {"max_unqueried_gap_bits.bin": [fbits(SHORT)] * N,
+                                                                "traveled_bits.bin": [fbits(SHORT)] * N}),
+                 ("contact detail outside", {"transport_disposition.bin": [2] * N, "first_contact_step.bin": [1] * N}),
+                 ("query failure without a question", {"transport_disposition.bin": [1] * N,
+                                                       "raw_terminal_flags.bin": [2 | 32] * N,
+                                                       "question_count.bin": [0] * N}))
+        for message, planes in cases:
+            with self.subTest(message=message, planes=sorted(planes)):
+                self.verdict("INVALID", message, planes={"B": planes})
+
+    def test_relationships_hold_outside_the_engagement_stratum(self):
+        one = [2] + [1] * (N - 1)  # a single pixel of one run
+        self.verdict("INVALID", "more contacts than questions",
+                     planes={"A2": {"transport_disposition.bin": [2] + [7] * (N - 1), "contact_counts.bin":
+                                    [one[0]] + [0] * (N - 1), "question_count.bin": [1] + [10] * (N - 1)}})
+
+    def terminal(self, result, role="B"):
+        return result["terminal_semantics"][role]
+
+    def test_absorption_at_zero_travel(self):
+        planes = {"transport_disposition.bin": [3] * N, "traveled_bits.bin": [0] * N, "steps_integrated.bin": [1] * N,
+                  "question_count.bin": [0] * N}
+        result = self.verdict("INCONCLUSIVE", "insufficient cap engagement", planes={"B": planes})
+        self.assertEqual((N, 0, 0, 0), tuple(self.terminal(result)[k] for k in (
+            "confirmed_field_absorption", "contact_related_early_stop", "unsupported_terminal_reason",
+            "recorder_incomplete_or_failed")))
+        self.assertEqual(0, self.terminal(result, "A1")["confirmed_field_absorption"])
+
+    def test_absorption_after_contact(self):
+        planes = {"transport_disposition.bin": [2] * N, "termination.bin": [1] * N, "raw_terminal_flags.bin": [1] * N,
+                  "traveled_bits.bin": [fbits(SHORT)] * N}
+        result = self.verdict("INCONCLUSIVE", "insufficient cap engagement", planes={"B": planes})
+        self.assertEqual((N, N, 0), tuple(self.terminal(result)[k] for k in (
+            "confirmed_field_absorption", "confirmed_field_absorption_after_contact", "contact_related_early_stop")))
+
+    def test_complete_contact_record_is_impossible_when_contact_stops_the_ray(self):
+        stop = {role: lambda m, d, e: e["consumed"]["inputs"].update(stop_on_hit="b:true") for role in contract.ROLES}
+        self.verdict("INVALID", "contact stops the ray as unsupported", mutate=stop,
+                     planes=self.all_rows(transport_disposition=2))
+
+    def refused_with(self, planes) -> dict:
+        result = self.verdict("INVALID", "incomplete or carry the unavailable sentinel", planes={"B": planes})
+        counts = self.terminal(result)
+        self.assertEqual((N, N, N), (counts["recorder_incomplete_or_failed"], counts["film_processed_pixels"],
+                                     counts["film_total_pixels"]))
+        self.assertEqual(0, counts["confirmed_field_absorption"])
+        return counts
+
+    def incomplete(self, **values) -> dict:
+        base = {"transport_status": 4, "transport_disposition": 0}
+        return {name + ".bin": [value] * N for name, value in {**base, **values}.items()}
+
+    def test_unsupported_contact_stop_is_not_absorption(self):
+        counts = self.refused_with(self.incomplete(termination=0, raw_terminal_flags=0, contact_counts=1, outcomes=4))
+        self.assertEqual((N, 0, N), (counts["contact_related_early_stop"], counts["unsupported_terminal_reason"],
+                                     counts["legacy_early_stop_outcome"]))
+
+    def test_unsupported_terminal_reason_without_contact(self):
+        counts = self.refused_with(self.incomplete(termination=0, raw_terminal_flags=0, outcomes=4))
+        self.assertEqual((0, N), (counts["contact_related_early_stop"], counts["unsupported_terminal_reason"]))
+
+    def test_incomplete_recorder_on_a_fully_processed_film(self):
+        for status in (1, 2, 3, 4):
+            with self.subTest(status=status):
+                shutil.rmtree(self.tmp / "root", True)
+                counts = self.refused_with(self.incomplete(transport_status=status))
+                self.assertEqual((0, 0), (counts["contact_related_early_stop"], counts["unsupported_terminal_reason"]))
+
+    def test_report_keeps_terminal_counts_for_a_refused_run(self):
+        root, path, sha = self.build(planes={"B": self.incomplete(termination=0, raw_terminal_flags=0,
+                                                                 contact_counts=1, outcomes=4)})
+        self.assertIn('"contact_related_early_stop": 8', compare.report(compare.evaluate(root, path, sha)))
+
+    def test_zero_coverage_matches_the_engine_formula(self):
+        source = (run_pilot.WORKTREE / "src" / "XPrimeRay.ObservationLayer" / "FormalQueryCoverageV1.cs").read_text(
+            encoding="utf-8")
+        for line in ("float covered = 0f, maxGap = 0f, cursor = 0f;", "maxGap = Math.Max(maxGap, traveled - cursor);",
+                     "BitConverter.SingleToUInt32Bits(Math.Min(traveled, covered)),"):
+            self.assertIn(line, source)
 
 
 class Runner(Pilot):

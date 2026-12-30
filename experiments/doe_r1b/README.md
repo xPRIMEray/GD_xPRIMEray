@@ -119,6 +119,41 @@ Three different statements: exit status 0 (the process ran), `COMPLETE` (the acq
 comparator verdict (the scientific result, which may be INCONCLUSIVE for a complete acquisition). A `FAILED` marker,
 non-zero `exit_code.txt` or leftover `COMPLETE.json.tmp` overrides `COMPLETE`. The record is not a signature.
 
+## Terminal semantics
+
+Portable outcome `4` (`StoppedEarlyAbsorbed`) is a legacy early-stop class: field absorption and a contact stop both
+produce it. It is not proof of absorption. Only the raw record decides. `result.json` reports these counts per run
+under `terminal_semantics`, also for a refused run; they can overlap.
+
+| Raw record of a pixel | Outcome | Reported as | Accepted |
+|---|---|---|---|
+| status 0, `AbsorbedAtSample` with only the absorbed flag, no contact | 4 | `confirmed_field_absorption` | yes (disposition 3) |
+| the same, after a contact (only possible with `stop_on_hit` off) | 4 | also `confirmed_field_absorption_after_contact` | yes (disposition 2) |
+| no terminal reason, contact count above 0 | 4 | `contact_related_early_stop` | no |
+| no terminal reason, no contact | any | `unsupported_terminal_reason` | no |
+| recorder status other than 0, any reason | any | `recorder_incomplete_or_failed` | no |
+| processed and total film pixels | - | `film_processed_pixels`, `film_total_pixels` | must be equal; does not imply the recorder was complete |
+
+## Query and coverage invariants
+
+Checked for every pixel of every run. Status must be 0 first; any other status is refused.
+
+| Invariant | Source that establishes it |
+|---|---|
+| `0 <= questions <= steps - 1` | one query per loop iteration at most; the first never emits without metric emission (`RayBeamRenderer` pass 1) |
+| `0 <= contacts <= questions` | the sealed replay counts at most one contact per recorded query (`SpatialKernelDualValidator`); questions equal queries (`CommitFormalProbeWorkUnit`, `QuestionsMatch`) |
+| no question: chord bits 0 and gap bits = progress bits | `FormalQueryCoverageV1.Measure` with no intervals |
+| progress above 0 and gap = progress: chord bits 0 | the same function: only an interval of zero length can follow such a gap |
+| chord and gap finite, in `0..progress` | `Measure` clamps; `TransportDispositionObservationMapV1` refuses otherwise |
+| query-failed flag: at least one question | `RecordProbeQueryFailed` follows the question; the observation map requires flag and event to agree |
+| with contacts: `2 <= first contact step <= steps - contacts + 1` | contacts fall on distinct querying steps |
+| with `stop_on_hit`: no status-0 pixel has a contact | the contact stop marks the termination unsupported |
+
+Not enforced, because source does not give an exact rule: any relation between a positive chord and a smaller gap
+(binary32 accumulation), a positive chord when questions were asked (a zero-length segment is possible with a fault),
+and remap counts beyond non-negative. These rest on the engine's recorder and are not re-derived from query
+endpoints, which the pilot does not export.
+
 ## Analysis and verdicts
 
 - **Primary mask:** all pixels, less any pixel whose disposition class in any run is set to `exclude`. Unique
@@ -152,16 +187,11 @@ and are not wrong-object findings. Images are not measurements. Pixels are not r
   in Godot**.
 - The consumed-input list is maintained by hand. Tests tie its key names and resolver calls to the source, not to
   every value pass 1 reads.
-- The recorder reports absorbed rays as incomplete (status 4) in the 2026-12-07 full-size captures of this fixture
-  (88 to 9,980 pixels). The pilot refuses incomplete pixels, so such a run is INVALID; the `absorbed` class cannot be
-  reached until that is resolved. Not re-checked on the current engine.
-- The `identity` values must be known before the first run. Camera, geometry and boundary values appear in retained
-  smoke captures; the field digest and module id need a separately authorised preflight on the built DLL.
-- The DLL on disk is checked and the loaded module reports its MVID. That does not prove the loaded bytes.
-- Hit positions have no qualified join to a terminal hit.
-- Output ceilings are checked once a second during a run and again after its records are written, so a run can
-  briefly exceed them; it is then marked failed.
-- Files are analysed from one in-memory read; capture verification runs on a private copy of those bytes.
+- **Contact stops the ray, and the pilot refuses that pixel.** With `stop_on_hit` in force (the fixture sets
+  `TerminateTrailOnHit`), a ray that touches geometry ends with no terminal reason, so the recorder reports it
+  incomplete (status 4) and the run is INVALID. In the three 2026-12-07 full-size captures every status-4 pixel
+  (88, 2,400 and 9,980) has a contact. Those captures hold no raw terminal reasons, so they show neither absorption
+  nor its absence. An earlier revision of this note called them absorbed rays; that was wrong.
 
 ## Execution checklist (none of it is authorised yet)
 

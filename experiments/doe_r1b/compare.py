@@ -83,6 +83,8 @@ SUPPORTED = {
 # ProbeOutcomeCode (CathedralProbe/ProbeOutcomeCode.cs). 0 Unprocessed and 255 Invalid cannot be evidence.
 OUTCOME_HIT, OUTCOME_BACKGROUND, OUTCOME_BUDGET, OUTCOME_ABSORBED, OUTCOME_NUMERICAL = 1, 2, 3, 4, 5
 NUMERICAL_FAILURE_FLAG = 16
+QUERY_FAILED_FLAG = 32
+NO_TERMINATION = 0  # Pass1TransportTerminationV1.None
 # film_hit_target codes written by reach_capture.gd: fixture colliders 0..24, 254 unknown collider, 255 no hit.
 HIT_TARGETS = frozenset(range(25)) | {254, 255}
 NO_HIT = 255
@@ -402,24 +404,31 @@ def verify_acquisition(staged: dict, stage: Path, root: str, doc: dict, settings
                 f"{role}: acquisition evidence hash mismatch: {name}")
         planes[name] = parse_plane({name: data}, name, code, pixels)
 
-    status, disposition = planes["transport_status.bin"], planes["transport_disposition.bin"]
-    bits = planes["traveled_bits.bin"]
-    incomplete = sum(1 for i in range(pixels) if status[i] != 0 or bits[i] == FLOAT_SENTINEL or disposition[i] == 0)
-    require(incomplete == 0, f"{role}: {incomplete} pixels are incomplete or carry the unavailable sentinel")
-    require(all(d < len(DISPOSITIONS) for d in disposition), f"{role}: unknown disposition code")
-    require(planes["terminal_traveled_bits.bin"] == bits, f"{role}: recorder progress disagrees with the sealed planes")
-    require(planes["terminal_steps.bin"] == planes["steps_integrated.bin"],
-            f"{role}: recorder step counts disagree with the sealed planes")
+    # Reported whatever happens next: a refused run still says why its rays ended.
+    terminal = terminal_report(planes, meta["formal"])
+    try:
+        status, disposition = planes["transport_status.bin"], planes["transport_disposition.bin"]
+        bits = planes["traveled_bits.bin"]
+        incomplete = sum(1 for i in range(pixels) if status[i] != 0 or bits[i] == FLOAT_SENTINEL or disposition[i] == 0)
+        require(incomplete == 0, f"{role}: {incomplete} pixels are incomplete or carry the unavailable sentinel")
+        require(all(d < len(DISPOSITIONS) for d in disposition), f"{role}: unknown disposition code")
+        require(planes["terminal_traveled_bits.bin"] == bits, f"{role}: recorder progress disagrees with the sealed planes")
+        require(planes["terminal_steps.bin"] == planes["steps_integrated.bin"],
+                f"{role}: recorder step counts disagree with the sealed planes")
 
-    progress = [as_float(b) for b in bits]
-    cap = settings[role]["max_distance"]
-    bad = sum(1 for v in progress if not (v >= 0.0 and v <= contract.float32(cap) + BEYOND_CAP_TOLERANCE))
-    require(bad == 0, f"{role}: {bad} pixels have non-finite, negative or beyond-cap progress")
-    budget = int(inputs["effective_loop_budget"][2:])
-    check_domains(planes, progress, settings[role]["steps"], role)
-    check_terminals(planes, progress, cap, budget, role)
+        progress = [as_float(b) for b in bits]
+        cap = settings[role]["max_distance"]
+        bad = sum(1 for v in progress if not (v >= 0.0 and v <= contract.float32(cap) + BEYOND_CAP_TOLERANCE))
+        require(bad == 0, f"{role}: {bad} pixels have non-finite, negative or beyond-cap progress")
+        budget = int(inputs["effective_loop_budget"][2:])
+        check_domains(planes, progress, settings[role]["steps"], inputs, role)
+        check_terminals(planes, progress, cap, budget, role)
+    except Invalid as exc:
+        exc.terminal = {role: terminal}
+        raise
     return {"role": role, "meta": meta, "planes": planes, "progress": progress, "inputs": inputs, "child": child,
-            "budget": budget, "execution_id": execution_id}
+            "budget": budget, "terminal": terminal,
+            "execution_id": execution_id}
 
 
 def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dict:
@@ -470,8 +479,6 @@ def check_terminals(planes: dict, progress: list[float], cap: float, budget: int
             broken["raw flags contradict the raw termination"] += 1
         if not 1 <= steps <= budget + 1:
             broken["integrated steps outside 1..budget+1"] += 1
-        if not 0 <= questions <= steps or contacts < 0:
-            broken["question or contact count incompatible with steps"] += 1
         if termination == MAX_DISTANCE and not value >= threshold:
             broken["range termination short of the engine's cap threshold"] += 1
         if termination == MAX_STEPS and not (steps >= budget + 1 and value < threshold):
@@ -490,7 +497,28 @@ def check_terminals(planes: dict, progress: list[float], cap: float, budget: int
     require(not broken, f"{role}: contradictory terminal evidence: {dict(broken)}")
 
 
-def check_domains(planes: dict, progress: list[float], steps_per_ray: int, role: str) -> None:
+def terminal_report(planes: dict, formal: dict) -> dict:
+    """Why rays ended, from the raw terminal record. Portable outcome 4 is the legacy "stopped early" class, which a
+    contact stop also produces, so it is counted but never read as absorption."""
+    pixels = range(len(planes["transport_status.bin"]))
+    status, termination = planes["transport_status.bin"], planes["termination.bin"]
+    flags, contacts = planes["raw_terminal_flags.bin"], planes["contact_counts.bin"]
+    absorbed = [i for i in pixels if status[i] == 0 and termination[i] == ABSORBED
+                and flags[i] & 0x0F == TERMINATION_FLAG[ABSORBED]]
+    unsupported = [i for i in pixels if termination[i] == NO_TERMINATION]
+    return {
+        "confirmed_field_absorption": len(absorbed),
+        "confirmed_field_absorption_after_contact": sum(1 for i in absorbed if contacts[i] > 0),
+        "contact_related_early_stop": sum(1 for i in unsupported if contacts[i] > 0),
+        "unsupported_terminal_reason": sum(1 for i in unsupported if contacts[i] <= 0),
+        "recorder_incomplete_or_failed": sum(1 for i in pixels if status[i] != 0),
+        "legacy_early_stop_outcome": sum(1 for v in planes["outcomes.bin"] if v == OUTCOME_ABSORBED),
+        "film_processed_pixels": formal.get("processed_pixels"),
+        "film_total_pixels": formal.get("total_pixels"),
+    }
+
+
+def check_domains(planes: dict, progress: list[float], steps_per_ray: int, inputs: dict, role: str) -> None:
     """Every required plane holds only values the engine can write, consistent with its neighbours."""
     broken = Counter()
     positions = planes["film_hit_position_f32x3.bin"]
@@ -509,13 +537,35 @@ def check_domains(planes: dict, progress: list[float], steps_per_ray: int, role:
             length = as_float(planes[name][i])
             if not (math.isfinite(length) and 0.0 <= length <= value):
                 broken[f"{name} outside 0..progress"] += 1
+        # One query is at most one question and at most one sealed-replay contact; the first loop iteration never
+        # queries (RayBeamRenderer pass 1, SpatialKernelDualValidator, FormalQueryCoverageV1).
+        questions = planes["question_count.bin"][i]
+        contacts = planes["contact_counts.bin"][i]
+        chord, gap = planes["queried_chord_bits.bin"][i], planes["max_unqueried_gap_bits.bin"][i]
+        traveled = planes["traveled_bits.bin"][i]
+        if not 0 <= questions <= max(0, steps - 1):
+            broken["more questions than query opportunities"] += 1
+        if not 0 <= contacts <= max(0, questions):
+            broken["more contacts than questions"] += 1
+        if questions == 0 and chord != 0:
+            broken["queried chord without a question"] += 1
+        if questions == 0 and gap != traveled:
+            broken["unqueried gap is not the whole progress without a question"] += 1
+        if value > 0.0 and gap == traveled and chord != 0:
+            broken["queried chord beside a whole-progress gap"] += 1
+        if planes["raw_terminal_flags.bin"][i] & QUERY_FAILED_FLAG and questions < 1:
+            broken["query failure without a question"] += 1
         first = planes["first_contact_step.bin"][i]
         remaps = planes["remaps_before_first_contact.bin"][i]
-        if planes["contact_counts.bin"][i] == 0:
+        if contacts == 0:
             if first != CONTACT_NOT_APPLICABLE or remaps != CONTACT_NOT_APPLICABLE:
                 broken["contact detail without a contact"] += 1
-        elif not (0 <= first <= steps and remaps >= 0):
-            broken["contact detail outside the recorded path"] += 1
+        elif contacts > 0:
+            # later contacts fall on later steps, so the first leaves room for them
+            if not (2 <= first <= steps - contacts + 1 and remaps >= 0):
+                broken["contact detail outside the recorded path"] += 1
+            if inputs["stop_on_hit"] == "b:true" and planes["transport_status.bin"][i] == 0:
+                broken["complete record although contact stops the ray as unsupported"] += 1
         target = planes["film_hit_target.bin"][i]
         point = [as_float(bits) for bits in positions[3 * i:3 * i + 3]]
         if target not in HIT_TARGETS:
@@ -696,6 +746,7 @@ def evaluate(root: Path, manifest_path: Path, sha: str, keep: dict | None = None
         runs = {}
         for index, role in enumerate(contract.ROLES):
             runs[role] = load_run(root, doc, settings, sha, index)
+            result.setdefault("terminal_semantics", {})[role] = runs[role]["terminal"]
         a1, b, a2 = (runs[r] for r in contract.ROLES)
 
         require(a1["child"]["finished_unix"] <= b["child"]["started_unix"]
@@ -741,6 +792,8 @@ def evaluate(root: Path, manifest_path: Path, sha: str, keep: dict | None = None
             result["reasons"].append("A1 and A2 issued different query datasets")
     except Exception as exc:  # every unexpected condition is a refusal, never a pass
         result.update(verdict="INVALID", reasons=[f"{type(exc).__name__}: {exc}"])
+        if getattr(exc, "terminal", None):
+            result.setdefault("terminal_semantics", {}).update(exc.terminal)
     return result
 
 
@@ -749,6 +802,9 @@ def report(result: dict) -> str:
              "Diagnostic sensitivity of this implementation in one fixture. Not a convergence, accuracy or "
              "physical-transport claim. Pixels are not independent replicates.", ""]
     lines += [f"- {reason}" for reason in result["reasons"]] or ["- All preregistered gates held."]
+    if "terminal_semantics" in result:
+        lines += ["", "## Terminal semantics (raw record; counts can overlap)", "", "```json",
+                  json.dumps(result["terminal_semantics"], indent=2), "```"]
     if "denominators" not in result:
         return "\n".join(lines) + "\n"
     lines += ["", "## Denominators", ""] + [f"- {k}: {v}" for k, v in result["denominators"].items()]
