@@ -10,7 +10,8 @@ extends SceneTree
 ##
 ## Usage (after "--"):
 ##   --out=<abs dir> --label=<name> [--steps=N] [--step-length=F] [--min-step=F] [--max-step=F]
-##   [--max-distance=F] [--auto-range=true|false] [--field=on|off] [--recorder=true|false]
+##   [--max-distance=F] [--auto-range=true|false] [--field=on|off] [--recorder=true|false] [--film-scale=F]
+##   [--doe-evidence=true --execution-id=<id>]
 ##   [--budget-frames=N] [--settle-frames=N] [--commit=<sha>] [--source-state=clean|dirty]
 ##   [--diff-sha=<empty-or-sha>] --source-fingerprint=<sha> --dll-sha=<sha>
 ##   --campaign-root=<abs dir> --run-id=<id> [--prereg-sha=<sha> --cell-id=<id> --replicate-id=<id>]
@@ -146,11 +147,14 @@ func _initialize() -> void:
 	if opts.has("auto-range"): film.set("AutoRangeDepth", _b("auto-range", true)); requested["AutoRangeDepth"] = _b("auto-range", true)
 	if opts.has("field"): field.set("Enabled", _b("field", true)); requested["FieldEnabled"] = _b("field", true)
 	if opts.has("smoke-film-scale"): film.set("FilmResolutionScale", float(opts["smoke-film-scale"])); requested["SMOKE_FilmResolutionScale"] = float(opts["smoke-film-scale"])
+	# DOE-R1B: preregistered film size. Distinct from the SMOKE key so a smoke rung can never pass as a pilot run.
+	if opts.has("film-scale"): film.set("FilmResolutionScale", float(opts["film-scale"])); requested["FilmResolutionScale"] = float(opts["film-scale"])
 	if opts.has("render-step-max-ms"): film.set("RenderStepMaxMs", int(opts["render-step-max-ms"])); requested["RenderStepMaxMs"] = int(opts["render-step-max-ms"])
 	if opts.has("verbosity"):
 		film.set("DiagnosticsVerbosityPreference", 1); film.set("DiagnosticsVerbosity", int(opts["verbosity"]))
 		requested["DIAG_Verbosity"] = int(opts["verbosity"])
 	if opts.has("live"): film.set("UpdateEveryFrame", _b("live", true)); requested["UpdateEveryFrame_LIVE"] = _b("live", true)
+	var process_identity := {"pid": OS.get_process_id(), "start_unix_time": Time.get_unix_time_from_system()}
 	var recorder := _b("recorder", true)
 	film.set("RecordFormalTransportLedger", recorder); requested["RecordFormalTransportLedger"] = recorder
 
@@ -249,6 +253,18 @@ func _initialize() -> void:
 			"basis": str(scene.get_node("FixtureGrinBasicVisual/Camera3D").global_transform.basis),
 			"fov": scene.get_node("FixtureGrinBasicVisual/Camera3D").fov,
 		},
+		# DOE-R1B identity: read from the sealed frame after the acquisition is terminal.
+		"sealed_identity": {
+			"field_source_content_sha256": str(film.get("SealedFrameFieldSourceContentSha256")),
+			"frozen_field_source_content_sha256": str(film.get("CathedralFrozenFieldSourceContentSha256")),
+			"loaded_module_mvid": str(film.get("DiagnosticAssemblyModuleVersionId")),
+		},
+		"execution_profile": {
+			"os": OS.get_name(), "display_server": DisplayServer.get_name(),
+			"processor_name": OS.get_processor_name(), "processor_count": OS.get_processor_count(),
+			"pid": process_identity["pid"], "start_unix_time": process_identity["start_unix_time"],
+			"execution_id": str(opts.get("execution-id", "")),
+		},
 		"viewport_visible_size": [get_root().get_visible_rect().size.x, get_root().get_visible_rect().size.y],
 		"target_codes": code_names,
 	}
@@ -288,6 +304,11 @@ func _initialize() -> void:
 		if r2 == "":
 			r2 = "ok"
 	meta["disposition_bundle"] = r2
+	# DOE-R1B only: sealed consumed inputs and raw terminal reasons. Other campaigns do not request it.
+	var r3 := ""
+	if _b("doe-evidence", false):
+		r3 = film.call("CaptureFormalAcquisitionEvidenceBundle", out.path_join("formal_evidence"))
+		meta["formal_evidence"] = "ok" if r3 == "" else r3
 
 	# Per-pixel diagnostic hit record (film-side fixture diagnostics, not a sealed channel).
 	var target := PackedByteArray()
@@ -341,8 +362,8 @@ func _initialize() -> void:
 	meta["aux_planes"] = aux
 	if not _write_json(out.path_join("meta.json"), meta):
 		return
-	if r1 != "" or (recorder and r2 != "ok"):
-		_fail("bundle_failed portable=%s disposition=%s" % [r1, r2])
+	if r1 != "" or (recorder and r2 != "ok") or r3 != "":
+		_fail("bundle_failed portable=%s disposition=%s formal_evidence=%s" % [r1, r2, r3])
 		return
 	print("REACH_CAPTURE PASS label=%s state=%s pixels=%d elapsed_ms=%d physics_frames=%d policy_sha=%s steps=%s" % [
 		label, state, total, elapsed_us / 1000, physics_frames, meta["formal"]["formal_policy_sha256"],

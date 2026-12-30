@@ -4534,6 +4534,80 @@ public partial class RayBeamRenderer : Node3D
 		return written;
 	}
 
+	private void ResolveIntegrationBudget(FieldSourceSnap[] fieldSnaps, bool hasSources,
+		out TransportModel activeTransport, out bool emitEveryMetricStep, out int maxIntegrationSteps)
+	{
+		activeTransport = hasSources ? ResolveActiveTransportModel(fieldSnaps) : TransportModel.GRIN_Optical;
+		emitEveryMetricStep = UseIntegratedField && activeTransport == TransportModel.Metric_NullGeodesic;
+		maxIntegrationSteps = emitEveryMetricStep
+			? Mathf.Max(1, StepsPerRay * GetMetricAdaptiveStepMultiplier())
+			: StepsPerRay;
+	}
+
+	/// <summary>
+	/// Read-only: adds every renderer setting that BuildRaySegmentsCamera_Pass1 reads from this instance, plus the
+	/// loop budget and integrator branch it derives. Call on the dispatching thread, immediately before dispatch.
+	/// </summary>
+	public void DescribeConsumedTransportSettings(FieldSourceSnap[] fieldSnaps, bool hasSources,
+		System.Collections.Generic.IDictionary<string, string> inputs)
+	{
+		ResolveIntegrationBudget(fieldSnaps, hasSources,
+			out TransportModel activeTransport, out bool emitEveryMetricStep, out int maxIntegrationSteps);
+		static string F(float value) => XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.F32(value);
+		static string I(long value) => XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.I32(value);
+		static string B(bool value) => XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.Bool(value);
+		inputs["active_transport_model"] = XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.Text(activeTransport.ToString());
+		inputs["emit_every_metric_step"] = B(emitEveryMetricStep);
+		inputs["effective_loop_budget"] = I(maxIntegrationSteps);
+		inputs["steps_per_ray"] = I(StepsPerRay);
+		inputs["step_length"] = F(StepLength);
+		inputs["min_step_length"] = F(MinStepLength);
+		inputs["max_step_length"] = F(MaxStepLength);
+		inputs["step_adapt_gain"] = F(StepAdaptGain);
+		inputs["low_curvature_perp_accel"] = F(LowCurvaturePerpAccel);
+		inputs["low_curvature_step_boost"] = F(LowCurvatureStepBoost);
+		inputs["radius_safety"] = F(RadiusSafety);
+		inputs["radius_min"] = F(RadiusMin);
+		inputs["use_integrated_field"] = B(UseIntegratedField);
+		inputs["bend_scale"] = F(BendScale);
+		inputs["field_strength"] = F(FieldStrength);
+		// Pass 1 reads these four through process-wide, command-line-resolved caches, not through the properties they
+		// override. Record what the resolvers return, and whether an override is in force.
+		bool derivativeAware = IsDerivativeAwareSteppingEnabled();
+		int derivativeMinimumSteps = ResolveDerivativeAwareMinimumActiveAcceptedSteps();
+		MetricSteeringLaw metricLaw = GetEffectiveMetricSteeringLaw();
+		float metricScalar = ResolveMetricComparisonScalarOverride();
+		inputs["metric_steering_law"] = XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.Text(metricLaw.ToString());
+		inputs["metric_comparison_scalar"] = F(metricScalar);
+		inputs["override_derivative_step"] = B(_derivativeAwareStepOverride.HasValue);
+		inputs["override_derivative_min_steps"] = B(_derivativeAwareMinimumActiveAcceptedStepsOverride.HasValue);
+		inputs["override_metric_law"] = B(metricLaw != MetricSteeringLawMode);
+		inputs["override_metric_scalar"] = B(metricScalar != 1f);
+		inputs["metric_turn_threshold_degrees"] = F(MetricAdaptiveTurnThresholdDegrees);
+		inputs["metric_error_tolerance"] = F(MetricAdaptiveErrorTolerance);
+		inputs["metric_curvature_gain"] = F(MetricAdaptiveCurvatureGain);
+		inputs["metric_max_subdivisions"] = I(MetricAdaptiveMaxSubdivisions);
+		inputs["derivative_aware_stepping"] = B(derivativeAware);
+		inputs["derivative_scale_strength"] = F(DerivativeAwareStepScaleStrength);
+		inputs["derivative_history_length"] = I(DerivativeAwareHistoryLength);
+		inputs["derivative_second_derivative"] = B(DerivativeAwareUseSecondDerivative);
+		inputs["derivative_smoothing_alpha"] = F(DerivativeAwareSmoothingAlpha);
+		inputs["derivative_max_scale_up"] = F(DerivativeAwareMaxStepScaleUp);
+		inputs["derivative_max_scale_down"] = F(DerivativeAwareMaxStepScaleDown);
+		inputs["derivative_deadband"] = F(DerivativeAwareStepDeadband);
+		inputs["derivative_difficulty_threshold"] = F(DerivativeAwareDifficultyThreshold);
+		inputs["derivative_hysteresis"] = B(DerivativeAwareUseHysteresis);
+		inputs["derivative_hysteresis_engage"] = F(DerivativeAwareHysteresisEngageDelta);
+		inputs["derivative_hysteresis_release"] = F(DerivativeAwareHysteresisReleaseDelta);
+		inputs["derivative_minimum_active_span"] = B(DerivativeAwareUseMinimumActiveSpan);
+		inputs["derivative_minimum_active_steps"] = I(derivativeMinimumSteps);
+		inputs["collision_every_n_steps"] = I(CollisionEveryNSteps);
+		inputs["screen_space_collision_cadence"] = B(UseScreenSpaceCollisionCadence);
+		inputs["collision_max_error_pixels"] = F(CollisionMaxErrorPixels);
+		inputs["min_depth_for_error"] = F(MinDepthForError);
+		inputs["min_collision_every_n_steps"] = I(MinCollisionEveryNSteps);
+	}
+
 	// Pass-1 variant to avoid per-pixel delegate allocations in Parallel.For.
 	public int BuildRaySegmentsCamera_Pass1(
 		PhysicsDirectSpaceState3D space,
@@ -4682,11 +4756,8 @@ public partial class RayBeamRenderer : Node3D
 		// DECISION: when cadence probing is off, set countdown to max to avoid triggering.
 		int probeCountdown = useProbeEvery ? probeEvery : int.MaxValue;
 		float traveledSinceProbe = 0f;
-		TransportModel activeTransport = hasSources ? ResolveActiveTransportModel(fieldSnaps) : TransportModel.GRIN_Optical;
-		bool emitEveryMetricStep = UseIntegratedField && activeTransport == TransportModel.Metric_NullGeodesic;
-		int maxIntegrationSteps = emitEveryMetricStep
-			? Mathf.Max(1, StepsPerRay * GetMetricAdaptiveStepMultiplier())
-			: StepsPerRay;
+		ResolveIntegrationBudget(fieldSnaps, hasSources,
+			out TransportModel activeTransport, out bool emitEveryMetricStep, out int maxIntegrationSteps);
 		float metricTurnThreshold = GetMetricAdaptiveTurnThresholdRadians();
 		float metricErrorTolerance = Mathf.Max(1e-5f, MetricAdaptiveErrorTolerance);
 		int metricMaxSubdivisions = Mathf.Max(0, MetricAdaptiveMaxSubdivisions);
