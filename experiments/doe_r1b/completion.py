@@ -1,5 +1,8 @@
 """DOE-R1B producer identity: the launched command, the completion record and the checks binding them to a capture.
 
+COMPLETE means: the process exited 0 and its evidence passed compare.verify_acquisition. It is not a scientific
+verdict; a complete acquisition may still be INCONCLUSIVE.
+
 The record detects stale, mismatched, interrupted and failed evidence. It is not a signature: someone who can write
 the campaign root can forge a whole consistent run.
 """
@@ -17,7 +20,7 @@ sys.path.insert(0, str(_HERE))
 import pilot_contract as contract  # noqa: E402
 import campaign  # noqa: E402
 
-SCHEMA = "xprimeray.doe-r1b.completion.v1"
+SCHEMA = "xprimeray.doe-r1b.completion.v2"
 RECORD = "COMPLETE.json"
 PENDING = "COMPLETE.json.tmp"
 SUMS = "SHA256SUMS.txt"
@@ -63,7 +66,7 @@ def record(doc: dict, sha: str, run: dict, index: int, execution_id: str, comman
            artifacts: dict[str, str]) -> dict:
     return {"schema": SCHEMA, "manifest_sha256": sha, "campaign_id": doc["campaign_id"], "run_id": run["run_id"],
             "role": run["role"], "order_index": index, "execution_id": execution_id,
-            "command_sha256": command_sha256(command), "child": child, "exit_code": 0, "verification": "verified",
+            "command_sha256": command_sha256(command), "child": child, "exit_code": 0, "verification": "acquisition_verified",
             "artifacts": artifacts}
 
 

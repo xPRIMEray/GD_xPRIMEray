@@ -4571,12 +4571,23 @@ public partial class RayBeamRenderer : Node3D
 		inputs["use_integrated_field"] = B(UseIntegratedField);
 		inputs["bend_scale"] = F(BendScale);
 		inputs["field_strength"] = F(FieldStrength);
-		inputs["metric_steering_law"] = XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.Text(MetricSteeringLawMode.ToString());
+		// Pass 1 reads these four through process-wide, command-line-resolved caches, not through the properties they
+		// override. Record what the resolvers return, and whether an override is in force.
+		bool derivativeAware = IsDerivativeAwareSteppingEnabled();
+		int derivativeMinimumSteps = ResolveDerivativeAwareMinimumActiveAcceptedSteps();
+		MetricSteeringLaw metricLaw = GetEffectiveMetricSteeringLaw();
+		float metricScalar = ResolveMetricComparisonScalarOverride();
+		inputs["metric_steering_law"] = XPrimeRay.ObserverInstrumentation.FormalConsumedTransportV1.Text(metricLaw.ToString());
+		inputs["metric_comparison_scalar"] = F(metricScalar);
+		inputs["override_derivative_step"] = B(_derivativeAwareStepOverride.HasValue);
+		inputs["override_derivative_min_steps"] = B(_derivativeAwareMinimumActiveAcceptedStepsOverride.HasValue);
+		inputs["override_metric_law"] = B(metricLaw != MetricSteeringLawMode);
+		inputs["override_metric_scalar"] = B(metricScalar != 1f);
 		inputs["metric_turn_threshold_degrees"] = F(MetricAdaptiveTurnThresholdDegrees);
 		inputs["metric_error_tolerance"] = F(MetricAdaptiveErrorTolerance);
 		inputs["metric_curvature_gain"] = F(MetricAdaptiveCurvatureGain);
 		inputs["metric_max_subdivisions"] = I(MetricAdaptiveMaxSubdivisions);
-		inputs["derivative_aware_stepping"] = B(UseDerivativeAwareStepping);
+		inputs["derivative_aware_stepping"] = B(derivativeAware);
 		inputs["derivative_scale_strength"] = F(DerivativeAwareStepScaleStrength);
 		inputs["derivative_history_length"] = I(DerivativeAwareHistoryLength);
 		inputs["derivative_second_derivative"] = B(DerivativeAwareUseSecondDerivative);
@@ -4589,7 +4600,7 @@ public partial class RayBeamRenderer : Node3D
 		inputs["derivative_hysteresis_engage"] = F(DerivativeAwareHysteresisEngageDelta);
 		inputs["derivative_hysteresis_release"] = F(DerivativeAwareHysteresisReleaseDelta);
 		inputs["derivative_minimum_active_span"] = B(DerivativeAwareUseMinimumActiveSpan);
-		inputs["derivative_minimum_active_steps"] = I(DerivativeAwareMinimumActiveAcceptedSteps);
+		inputs["derivative_minimum_active_steps"] = I(derivativeMinimumSteps);
 		inputs["collision_every_n_steps"] = I(CollisionEveryNSteps);
 		inputs["screen_space_collision_cadence"] = B(UseScreenSpaceCollisionCadence);
 		inputs["collision_max_error_pixels"] = F(CollisionMaxErrorPixels);

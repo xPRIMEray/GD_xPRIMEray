@@ -5820,6 +5820,26 @@ private sealed class OverlayRollingWindow
 			: reason;
 	}
 
+	/// <summary>Content identity of the cached curvature grid handed to pass 1, or "none". Read-only.</summary>
+	private static string DescribeCurvatureGridSha256(CurvatureBoundGrid grid)
+	{
+		if (grid == null)
+			return "none";
+		using var stream = new System.IO.MemoryStream();
+		using var writer = new System.IO.BinaryWriter(stream);
+		writer.Write(grid.OriginWorld.X);
+		writer.Write(grid.OriginWorld.Y);
+		writer.Write(grid.OriginWorld.Z);
+		writer.Write(grid.CellSize);
+		writer.Write(grid.DimX);
+		writer.Write(grid.DimY);
+		writer.Write(grid.DimZ);
+		foreach (float value in grid.Kmax)
+			writer.Write(value);
+		writer.Flush();
+		return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream.ToArray())).ToLowerInvariant();
+	}
+
 	/// <summary>
 	/// DOE-R1B: writes the sealed consumed transport inputs and raw per-pixel terminal reasons of the completed,
 	/// sealed Formal acquisition. Read-only. Returns an empty string on success or the refusal reason.
@@ -20949,7 +20969,7 @@ private sealed class OverlayRollingWindow
 					consumed["film_max_distance"] = F(cfg.Film.MaxDistance);
 					consumed["auto_range"] = B(cfg.AutoRangeDepth);
 					consumed["field_grid"] = B(fieldGridForPass1 != null);
-					consumed["curvature_grid"] = B(curvatureGridForPass1 != null);
+					consumed["curvature_grid_sha256"] = S(DescribeCurvatureGridSha256(curvatureGridForPass1));
 					consumed["field_center_x"] = F(center.X);
 					consumed["field_center_y"] = F(center.Y);
 					consumed["field_center_z"] = F(center.Z);

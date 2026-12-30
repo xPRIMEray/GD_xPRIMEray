@@ -83,7 +83,7 @@ WORKTREE = str(run_pilot.WORKTREE)
 
 
 def consumed_inputs(doc: dict, settings: dict) -> dict:
-    values = {"s": "s:fixture", "b": "b:false", "i": "i:1", "f32": compare.f32_bits(0.5)}
+    values = {"s": "s:fixture", "b": "b:false", "i": "i:1", "f32": "f32:" + format(fbits(0.5), "08x")}
     inputs = {key: values[kind] for key, kind in compare.CONSUMED_KEYS.items()}
     width, height = doc["film"]["size"]
     cap, identity = settings["max_distance"], doc["identity"]
@@ -97,6 +97,8 @@ def consumed_inputs(doc: dict, settings: dict) -> dict:
         "boundary_content_sha256": "s:" + identity["frozen_boundary_content_sha256"],
         "boundary_execution_sha256": "s:" + identity["boundary_execution_authority_sha256"],
         "boundary_ownership": "s:FrozenFormal", "active_transport_model": "s:GRIN_Optical",
+        "metric_steering_law": "s:MetricLaw_CurrentEnvelope", "curvature_grid_sha256": "s:" + HX["geom"],
+        "metric_comparison_scalar": "f32:3f800000", "has_field_sources": "b:true",
     })
     return inputs
 
@@ -125,14 +127,32 @@ def capture(cap: Path, doc: dict, sha: str, index: int, command: list, child: di
     for name, values in override.items():
         if name not in extra:
             planes[name] = (planes[name][0], values)
+
+    def derive(name, values):  # keep dependent planes what the engine would have written, unless a test sets them
+        if name not in override:
+            planes[name] = (planes[name][0] if name in planes else "B", values)
+
     dispositions = planes["transport_disposition.bin"][1]
-    if "question_count.bin" not in override:
-        planes["question_count.bin"] = ("i", [0 if d == 5 else q for d, q in
-                                              zip(dispositions, planes["question_count.bin"][1])])
-    if "contact_counts.bin" not in override:
-        planes["contact_counts.bin"] = ("i", [1 if d == 2 else 0 for d in dispositions])
+    progress = [compare.as_float(bits) for bits in planes["traveled_bits.bin"][1]]
+    steps = planes["steps_integrated.bin"][1]
+    derive("question_count.bin", [0 if d == 5 else q for d, q in zip(dispositions, planes["question_count.bin"][1])])
+    derive("contact_counts.bin", [1 if d == 2 else 0 for d in dispositions])
     planes["termination.bin"] = ("B", override.get("termination.bin", [RAW[d][0] for d in dispositions]))
     planes["raw_terminal_flags.bin"] = ("I", override.get("raw_terminal_flags.bin", [RAW[d][1] for d in dispositions]))
+    numerical = [bool(f & 16) for f in planes["raw_terminal_flags.bin"][1]]
+    derive("outcomes.bin", [5 if bad else {1: 4, 2: 1, 3: 3, 4: 1}.get(t, 1)
+                            for t, bad in zip(planes["termination.bin"][1], numerical)])
+    derive("effort_valid.bin", [0 if bad else 1 for bad in numerical])
+    derive("final_step_counts.bin", list(steps))
+    derive("policy_max_steps.bin", [settings["steps"] + 1] * N)
+    finite = [v if 0.0 <= v < float("inf") else 0.0 for v in progress]
+    derive("queried_chord_bits.bin", [fbits(v / 2) for v in finite])
+    derive("max_unqueried_gap_bits.bin", [fbits(min(0.5, v)) for v in finite])
+    contacts = planes["contact_counts.bin"][1]
+    derive("first_contact_step.bin", [1 if c else -2 for c in contacts])
+    derive("remaps_before_first_contact.bin", [0 if c else -2 for c in contacts])
+    derive("film_hit_position_f32x3.bin",
+           [bits for code in planes["film_hit_target.bin"][1] for bits in [0x7fc00000 if code == 255 else 0] * 3])
     planes["terminal_steps.bin"] = planes["steps_integrated.bin"]
     planes["terminal_traveled_bits.bin"] = planes["traveled_bits.bin"]
     encoded = {name: struct.pack(f"<{len(values)}{code}", *values) for name, (code, values) in planes.items()}
@@ -565,11 +585,40 @@ class Comparator(Pilot):
         shutil.rmtree(root)
         self.verdict("INVALID", "frame ceiling")
 
-    def test_cutsheet(self):
-        width, height, pixels = cutsheet.sheet(*self.build())
-        self.assertEqual((4 * W + 3 * cutsheet.GAP, H, width * H), (width, height, len(pixels)))
-        data = cutsheet.png_gray(width, height, pixels)
-        self.assertEqual(struct.unpack(">I", data[29:33])[0], zlib.crc32(data[12:29]))
+    def test_cutsheet_states_the_verdict(self):
+        sheets = {}
+        for verdict, minimum in (("PASS", 4), ("INCONCLUSIVE", N + 1)):
+            self.doc["analysis"]["min_engaged_pixels"] = minimum
+            shutil.rmtree(self.tmp / "root", True)
+            out = self.tmp / f"{verdict}.png"
+            meta = cutsheet.write_cutsheet(*self.build(), out)
+            data = out.read_bytes()
+            width, height = struct.unpack(">II", data[16:24])
+            self.assertEqual(verdict, meta["verdict"])
+            self.assertEqual(verdict, json.loads((self.tmp / f"{verdict}.png.json").read_text())["verdict"])
+            self.assertIn(cutsheet.BANNERS[verdict].encode(), data)
+            self.assertEqual(struct.unpack(">I", data[29:33])[0], zlib.crc32(data[12:29]))
+            _, _, pixels, _ = cutsheet.sheet(self.tmp / "root", *self.save())
+            text = cutsheet.BANNERS[verdict]
+            self.assertEqual(bytes(cutsheet.banner(text, width)), pixels[:width * cutsheet.TEXT_ROWS])
+            self.assertIn(0, pixels[:width * cutsheet.TEXT_ROWS])
+            self.assertEqual(width * height, len(pixels))
+            sheets[verdict] = pixels[:width * cutsheet.TEXT_ROWS]
+        self.assertNotEqual(sheets["PASS"], sheets["INCONCLUSIVE"])
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            cutsheet.write_cutsheet(self.tmp / "root", *self.save(), self.tmp / "PASS.png")
+
+    def test_cutsheet_refuses_invalid_and_does_not_reread(self):
+        root, path, sha = self.build()
+        calls = []
+        original = compare.load_run
+        self.addCleanup(setattr, compare, "load_run", original)
+        compare.load_run = lambda *a: calls.append(a[-1]) or original(*a)
+        cutsheet.sheet(root, path, sha)
+        self.assertEqual([0, 1, 2], calls)  # the drawing reuses the runs the verdict came from
+        (root / "run-B" / "FAILED.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            cutsheet.sheet(root, path, sha)
 
 
 def fake_assembly(mvid: str, decoy: str = "00000000-0000-0000-0000-0000000000d1") -> bytes:
@@ -628,7 +677,7 @@ class AuditFindings(Pilot):
                  ("never observed", lambda m, d, e: e["consumed"].update(observations=0)),
                  ("every row", lambda m, d, e: e["consumed"].update(rows_dispatched=H - 1)),
                  ("another acquisition", lambda m, d, e: e.update(capture_generation=2)),
-                 ("effective_loop_budget", lambda m, d, e: e["consumed"]["inputs"].update(effective_loop_budget="i:400")),
+                 ("effective loop budget contradict", lambda m, d, e: e["consumed"]["inputs"].update(effective_loop_budget="i:400")),
                  ("not exported", lambda m, d, e: m.pop("formal_evidence")))
         for message, change in cases:
             with self.subTest(message):
@@ -639,7 +688,7 @@ class AuditFindings(Pilot):
         result = self.verdict("INCONCLUSIVE", "insufficient cap engagement", planes={"B": planes})
         self.assertEqual(0, result["denominators"]["engaged_pixels"])
         self.assertEqual((N, 0), (result["cap_accounting"]["B"]["reached_or_approached_cap"],
-                                  result["cap_accounting"]["B"]["terminated_by_cap"]))
+                                  result["cap_accounting"]["B"]["range_termination_unambiguous"]))
 
     def test_zero_question_zero_step_cannot_claim_range_exhaustion(self):
         zero = {"question_count.bin": [0] * N, "steps_integrated.bin": [0] * N}
@@ -671,7 +720,7 @@ class AuditFindings(Pilot):
                   "traveled_bits.bin": [fbits(9.0)] + [fbits(LONG)] * (N - 1),
                   "steps_integrated.bin": [101] + [50] * (N - 1)}
         result = self.verdict("INCONCLUSIVE", "step budget binds", planes={"A1": planes, "A2": dict(planes)})
-        self.assertEqual(1, result["cap_accounting"]["A1"]["exhausted_step_budget"])
+        self.assertEqual(1, result["cap_accounting"]["A1"]["raw_budget_exhaustion"])
         self.assertNotIn("NoContact_BudgetExhausted", result["disposition_counts"]["A1"])
 
     def test_auxiliary_only_drift(self):
@@ -724,6 +773,133 @@ class AuditFindings(Pilot):
         os.replace(stage / completion.RECORD, stage / completion.PENDING)
         run_pilot.write_sums(stage)
         self.assertIn("interrupted", compare.evaluate(root, path, sha)["reasons"][0])
+
+
+class ClosureFindings(Pilot):
+    """Negative fixtures for the DOE-R1B offline-closure brief."""
+
+    def every(self, change) -> dict:
+        return {role: change for role in contract.ROLES}
+
+    def consumed(self, **values) -> dict:
+        return self.every(lambda m, d, e: e["consumed"]["inputs"].update(values))
+
+    def test_invalid_outcome_and_effort_bytes(self):
+        for name, message in (("outcomes.bin", "invalid outcome value"), ("effort_valid.bin", "invalid effort-valid")):
+            for value in (255, 0 if name == "outcomes.bin" else 2):
+                with self.subTest(name=name, value=value):
+                    self.verdict("INVALID", message, planes=self.every({name: [value] * N}))
+        self.verdict("INVALID", "invalid outcome value",
+                     planes=self.every({"outcomes.bin": [255] * N, "effort_valid.bin": [255] * N}))
+
+    def test_plane_values_that_contradict_their_neighbours(self):
+        for message, planes in (
+                ("outcome contradicts", {"outcomes.bin": [4] * N}),
+                ("outcome contradicts", {"outcomes.bin": [5] * N}),
+                ("no-numerical-failure", {"effort_valid.bin": [0] * N}),
+                ("final step count", {"final_step_counts.bin": [1] * N}),
+                ("policy step limit", {"policy_max_steps.bin": [100] * N}),
+                ("outside 0..progress", {"queried_chord_bits.bin": [fbits(LONG + 1)] * N}),
+                ("outside 0..progress", {"max_unqueried_gap_bits.bin": [0x7fc00000] * N}),
+                ("without a contact", {"first_contact_step.bin": [3] * N}),
+                ("outside the recorded path", {"contact_counts.bin": [1] * N, "first_contact_step.bin": [-2] * N,
+                                               "transport_disposition.bin": [2] * N}),
+                ("invalid hit-target", {"film_hit_target.bin": [200] * N}),
+                ("hit position contradicts", {"film_hit_target.bin": [3] * N,
+                                              "film_hit_position_f32x3.bin": [0x7fc00000] * (N * 3)})):
+            with self.subTest(message=message, planes=sorted(planes)):
+                self.verdict("INVALID", message, planes={"A1": planes})
+
+    def test_missing_wrong_or_extra_terminal_plane_content(self):
+        cases = (("plane hash mismatch", "termination.bin", bytes([3]) * N),
+                 ("files missing or unexpected", "terminal_steps.bin", None),
+                 ("files missing or unexpected", "extra.bin", b"x"))
+        for message, name, data in cases:
+            with self.subTest(name):
+                shutil.rmtree(self.tmp / "root", True)
+                root, path, sha = self.build()
+                target = root / "run-B" / "B" / "cap" / "formal_evidence" / name
+                if data is None:
+                    target.unlink()
+                else:
+                    target.write_bytes(data)
+                reseal(root, "B")
+                message = "evidence hash mismatch" if message == "plane hash mismatch" else message
+                self.assertIn(message, compare.evaluate(root, path, sha)["reasons"][0])
+        self.verdict("INVALID", "wrong acquisition evidence schema",
+                     mutate={"B": lambda m, d, e: e.update(note="extra")})
+
+    def test_consumed_encodings_are_strict(self):
+        for key, value, message in (("hit_back_faces", "b:maybe", "not a boolean"),
+                                    ("hit_back_faces", "b:True", "not a boolean"),
+                                    ("collision_every_n_steps", "i:01", "not a canonical integer"),
+                                    ("collision_every_n_steps", "i:1.0", "not a canonical integer"),
+                                    ("beta", "f32:7fc00000", "not a finite binary32"),
+                                    ("beta", "f32:3F000000", "not a finite binary32"),
+                                    ("boundary_ownership", "s:", "is empty"),
+                                    ("curvature_grid_sha256", "s:latest", "not a SHA-256"),
+                                    ("metric_steering_law", "s:Other", "unknown metric steering law"),
+                                    ("active_transport_model", "s:Other", "unknown transport model")):
+            with self.subTest(key=key, value=value):
+                self.verdict("INVALID", message, mutate=self.consumed(**{key: value}))
+
+    def test_contradictory_branch_and_budget(self):
+        self.verdict("INVALID", "contradict each other",
+                     mutate=self.consumed(emit_every_metric_step="b:true", effective_loop_budget="i:400"))
+        self.verdict("INVALID", "contradict each other", mutate=self.consumed(effective_loop_budget="i:400"))
+
+    def test_budget_derivation_follows_the_engine_resolver(self):
+        base = {"use_integrated_field": "b:true", "steps_per_ray": "i:100", "metric_max_subdivisions": "i:2",
+                "active_transport_model": "s:Metric_NullGeodesic"}
+        self.assertEqual((True, 400), compare.resolve_budget(base))
+        self.assertEqual((True, 3200), compare.resolve_budget({**base, "metric_max_subdivisions": "i:9"}))
+        self.assertEqual((False, 100), compare.resolve_budget({**base, "use_integrated_field": "b:false"}))
+        self.assertEqual((False, 100), compare.resolve_budget({**base, "active_transport_model": "s:GRIN_Optical"}))
+        source = (run_pilot.WORKTREE / "RayBeamRenderer.cs").read_text(encoding="utf-8")
+        for line in ("emitEveryMetricStep = UseIntegratedField && activeTransport == TransportModel.Metric_NullGeodesic;",
+                     "? Mathf.Max(1, StepsPerRay * GetMetricAdaptiveStepMultiplier())",
+                     "int subdivisions = Mathf.Clamp(MetricAdaptiveMaxSubdivisions, 0, 5);",
+                     "return 1 << subdivisions;"):
+            self.assertIn(line, source)
+
+    def test_unsupported_branch_or_active_override(self):
+        cases = ({"override_derivative_step": "b:true"}, {"derivative_aware_stepping": "b:true"},
+                 {"override_derivative_min_steps": "b:true"}, {"override_metric_law": "b:true"},
+                 {"override_metric_scalar": "b:true"}, {"metric_comparison_scalar": "f32:40000000"},
+                 {"field_grid": "b:true"}, {"insight_plane": "b:true"},
+                 {"active_transport_model": "s:Metric_NullGeodesic", "emit_every_metric_step": "b:true",
+                  "metric_max_subdivisions": "i:2", "effective_loop_budget": "i:400"})
+        for values in cases:
+            with self.subTest(values=sorted(values)):
+                self.verdict("INVALID", "unsupported branch or active override", mutate=self.consumed(**values))
+
+    def test_curvature_grid_content_must_match(self):
+        self.verdict("INVALID", "horizon only",
+                     mutate={"B": lambda m, d, e: e["consumed"]["inputs"].update(curvature_grid_sha256="s:none")})
+
+    def test_record_reads_resolved_values(self):
+        source = (run_pilot.WORKTREE / "RayBeamRenderer.cs").read_text(encoding="utf-8")
+        for call in ("IsDerivativeAwareSteppingEnabled()", "ResolveDerivativeAwareMinimumActiveAcceptedSteps()",
+                     "GetEffectiveMetricSteeringLaw()", "ResolveMetricComparisonScalarOverride()"):
+            start = source.index("public void DescribeConsumedTransportSettings(")
+            self.assertIn(call, source[start:source.index("public int BuildRaySegmentsCamera_Pass1(")])
+
+    def test_range_classification_on_the_final_iteration(self):
+        coincident = {"steps_integrated.bin": [101] * N}
+        result = self.verdict("INCONCLUSIVE", "final budget iteration", planes={"B": coincident})
+        counts = result["denominators"]
+        self.assertEqual((0, N), (counts["engaged_pixels"], counts["engagement_excluded_final_iteration"]))
+        accounting = result["cap_accounting"]["B"]
+        self.assertEqual((100, 0, N, 0, 0), tuple(accounting[k] for k in (
+            "effective_loop_budget", "range_termination_unambiguous", "range_termination_on_final_iteration",
+            "raw_budget_exhaustion", "other_termination")))
+        # A baseline on its final iteration disqualifies that pixel too; step 100 of budget 100 does not.
+        one = {"steps_integrated.bin": [101] + [50] * (N - 1)}
+        result = self.verdict("PASS", planes={"A1": one, "A2": one})
+        self.assertEqual((N - 1, 1), (result["denominators"]["engaged_pixels"],
+                                      result["denominators"]["engagement_excluded_final_iteration"]))
+        result = self.verdict("PASS", planes={"B": {"steps_integrated.bin": [100] * N}})
+        self.assertEqual(N, result["denominators"]["engaged_pixels"])
 
 
 class Runner(Pilot):
@@ -813,8 +989,73 @@ class Runner(Pilot):
             self.run_pilot(identity=drift)
         self.assertTrue((Path(self.root) / "run-A1" / "FAILED.json").is_file())
 
+    def damaged(self, damage):
+        def launcher(command, stage, wall, ceiling):
+            self.launched.append(stage.name)
+            now = time.time()
+            child = {"pid": 7, "started_unix": now, "finished_unix": now}
+            capture(stage / "cap", self.doc, self.save()[1], contract.ROLES.index(stage.name), command, child,
+                    *damage[1:])
+            damage[0](stage / "cap")
+            return 0, child
+        return launcher
+
+    def assert_no_completion(self, message: str, damage) -> None:
+        self.root = str(self.tmp / f"damaged-{len(self.launched)}")
+        with self.assertRaisesRegex(ValueError, message):
+            self.run_pilot(launcher=self.damaged(damage))
+        root = Path(self.root)
+        self.assertEqual([], sorted(root.rglob(completion.RECORD)))
+        failure = json.loads((root / "run-A1" / "FAILED.json").read_text())
+        self.assertEqual((run_pilot.FAILURE_SCHEMA, "A1"), (failure["schema"], failure["role"]))
+        self.assertTrue((root / "run-A1" / "A1" / "cap" / "meta.json").is_file())  # evidence is retained
+        self.assertFalse((root / "run-B").exists())
+        self.assertEqual("INVALID", compare.evaluate(root, *self.save())["verdict"])
+
+    def test_missing_formal_evidence_publishes_no_completion(self):
+        self.assert_no_completion("files missing or unexpected",
+                                  (lambda cap: shutil.rmtree(cap / "formal_evidence"),))
+
+    def test_unverifiable_evidence_publishes_no_completion(self):
+        self.assert_no_completion("evidence hash mismatch",
+                                  (lambda cap: (cap / "formal_evidence" / "termination.bin").write_bytes(b"\3" * N),))
+        self.assert_no_completion("files missing or unexpected",
+                                  (lambda cap: (cap / "formal_evidence" / "manifest.json").unlink(),))
+        self.assert_no_completion("invalid outcome value", (lambda cap: None, {"outcomes.bin": [255] * N}))
+        self.assert_no_completion("another acquisition", (lambda cap: None, None,
+                                                          lambda m, d, e: e.update(formal_policy_sha256="0" * 64)))
+        self.assert_no_completion("not a boolean", (lambda cap: None, None,
+                                                    lambda m, d, e: e["consumed"]["inputs"].update(has_camera="b:1")))
+
+    def test_complete_acquisition_may_still_be_inconclusive(self):
+        self.doc["analysis"]["min_engaged_pixels"] = N + 1
+        path, sha = self.run_pilot()
+        records = sorted(Path(self.root).rglob(completion.RECORD))
+        self.assertEqual(3, len(records))
+        self.assertEqual("acquisition_verified", json.loads(records[0].read_text())["verification"])
+        self.assertNotIn("verdict", records[0].read_text())
+        self.assertEqual("INCONCLUSIVE", compare.evaluate(Path(self.root), path, sha)["verdict"])
+
+    def test_completion_is_the_last_write(self):
+        seen = []
+        real_replace = os.replace
+        self.addCleanup(setattr, run_pilot.os, "replace", real_replace)
+
+        def recording(source, target):
+            run_dir = Path(target).parent.parent
+            seen.append((sorted(p.name for p in Path(target).parent.glob("*")), (run_dir / "FAILED.json").exists()))
+            real_replace(source, target)
+        run_pilot.os.replace = recording
+        self.run_pilot()
+        for names, failed in seen:
+            self.assertIn("SHA256SUMS.txt", names)
+            self.assertNotIn(completion.RECORD, names)
+            self.assertFalse(failed)
+        self.assertEqual(3, len(seen))
+
     def test_environment_and_console_wrapper_refused(self):
-        for name in ("XPRIME_WORKTREE", "XPRIME_PYTHON", "XPRIME_GODOT", "git_dir", "BASH_ENV", "DOTNET_STARTUP_HOOKS"):
+        for name in ("XPRIME_WORKTREE", "XPRIME_PYTHON", "XPRIME_GODOT", "git_dir", "BASH_ENV", "DOTNET_STARTUP_HOOKS",
+                     "XPRIMERAY_BUILD_FINGERPRINT", "WORMHOLE_PASS2_FIRST_HIT_REFINEMENT", "OVERSPACE_CAPTURE_PATH"):
             with self.subTest(name), self.assertRaisesRegex(ValueError, "environment overrides"):
                 self.run_pilot(environ={name: "elsewhere"})
         path, sha = self.save()

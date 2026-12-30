@@ -12,7 +12,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -23,7 +25,7 @@ _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 import pilot_contract as contract  # noqa: E402
 import completion  # noqa: E402
-from verify_capture import load_json, verify_rung  # noqa: E402
+from verify_capture import verify_capture, verify_rung  # noqa: E402
 
 # RayBeamRenderer.cs classifies a ray as MaxDistance when, in binary32, traveled >= maxDistance - 1e-4f.
 ENGINE_RANGE_EPSILON = 1e-4
@@ -45,8 +47,9 @@ EVIDENCE_PLANES = (("termination.bin", "B"), ("raw_terminal_flags.bin", "I"), ("
 # Canonical consumed inputs: key -> value type prefix. A missing or extra key is a refusal.
 CONSUMED_TYPES = {
     "s": ("active_transport_model", "boundary_content_sha256", "boundary_execution_sha256", "boundary_ownership",
-          "field_source_content_sha256", "metric_steering_law"),
-    "b": ("auto_range", "curvature_grid", "derivative_aware_stepping",
+          "curvature_grid_sha256", "field_source_content_sha256", "metric_steering_law"),
+    "b": ("auto_range", "derivative_aware_stepping", "override_derivative_min_steps", "override_derivative_step",
+          "override_metric_law", "override_metric_scalar",
           "derivative_hysteresis", "derivative_minimum_active_span", "derivative_second_derivative",
           "emit_every_metric_step", "field_grid", "has_camera", "has_field_sources", "hit_back_faces",
           "hit_from_inside", "insight_plane", "pass1_hit_test", "screen_space_collision_cadence", "stop_on_hit",
@@ -59,11 +62,31 @@ CONSUMED_TYPES = {
             "derivative_hysteresis_release", "derivative_max_scale_down", "derivative_max_scale_up",
             "derivative_scale_strength", "derivative_smoothing_alpha", "far_for_sim", "field_center_x",
             "field_center_y", "field_center_z", "field_strength", "film_max_distance", "gamma", "insight_epsilon",
+            "metric_comparison_scalar",
             "low_curvature_perp_accel", "low_curvature_step_boost", "max_step_length", "metric_curvature_gain",
             "metric_error_tolerance", "metric_turn_threshold_degrees", "min_depth_for_error", "min_step_length",
             "probe_min_travel_delta", "radius_min", "radius_safety", "step_adapt_gain", "step_length"),
 }
 CONSUMED_KEYS = {key: kind for kind, keys in CONSUMED_TYPES.items() for key in keys}
+# Value domains. TransportModel and MetricSteeringLaw: RendererCore/Config/ResearchModeConfig.cs.
+TRANSPORT_MODELS = ("GRIN_Optical", "Metric_NullGeodesic", "Hybrid_Research", "Metric_Adapter_EffectiveMedium")
+STEERING_LAWS = ("MetricLaw_CurrentEnvelope", "MetricLaw_ImpactParameterApprox")
+SHA256_HEX = re.compile(r"[0-9a-f]{64}\Z")
+# The only configuration this pilot supports. Every other branch or active override is refused, not interpreted.
+SUPPORTED = {
+    "active_transport_model": "s:GRIN_Optical", "emit_every_metric_step": "b:false",
+    "derivative_aware_stepping": "b:false", "override_derivative_step": "b:false",
+    "override_derivative_min_steps": "b:false", "override_metric_law": "b:false",
+    "override_metric_scalar": "b:false", "metric_comparison_scalar": "f32:3f800000", "field_grid": "b:false",
+    "insight_plane": "b:false",
+}
+# ProbeOutcomeCode (CathedralProbe/ProbeOutcomeCode.cs). 0 Unprocessed and 255 Invalid cannot be evidence.
+OUTCOME_HIT, OUTCOME_BACKGROUND, OUTCOME_BUDGET, OUTCOME_ABSORBED, OUTCOME_NUMERICAL = 1, 2, 3, 4, 5
+NUMERICAL_FAILURE_FLAG = 16
+# film_hit_target codes written by reach_capture.gd: fixture colliders 0..24, 254 unknown collider, 255 no hit.
+HIT_TARGETS = frozenset(range(25)) | {254, 255}
+NO_HIT = 255
+CONTACT_NOT_APPLICABLE = -2  # TransportDispositionObservationMapV1: no contact
 TREATMENT_INPUTS = {"far_for_sim", "film_max_distance"}
 AUXILIARY_PLANES = ("film_hit_target.bin", "film_hit_position_f32x3.bin")
 # TransportDispositionV1 (src/XPrimeRay.ObserverInstrumentation/TransportDispositionObservationMapV1.cs)
@@ -83,6 +106,9 @@ PLANES = (
     ("portable", "final_step_counts.bin", "i"), ("portable", "policy_max_steps.bin", "i"),
     ("", "film_hit_target.bin", "B"), ("", "film_hit_position_f32x3.bin", "I"),
 )
+EVIDENCE_KEYS = {"schema", "capture_generation", "formal_policy_sha256", "canonical_query_dataset_sha256",
+                 "total_pixels", "consumed", "artifacts"}
+EVIDENCE_FILES = {name for name, _ in EVIDENCE_PLANES} | {"manifest.json"}
 EXECUTION_KEYS = {"os", "display_server", "processor_name", "processor_count"}
 PROFILE_KEYS = EXECUTION_KEYS | {"pid", "start_unix_time", "execution_id"}
 
@@ -228,7 +254,7 @@ def check_consumed(consumed: dict, doc: dict, settings: dict, role: str) -> dict
             f"{role}: consumed input set differs from {CONSUMED_SCHEMA}: "
             f"missing={sorted(set(CONSUMED_KEYS) - set(inputs or {}))} unknown={sorted(set(inputs or {}) - set(CONSUMED_KEYS))}")
     for key, kind in CONSUMED_KEYS.items():
-        require(isinstance(inputs[key], str) and inputs[key].startswith(kind + ":"), f"{role}: consumed {key} mistyped")
+        check_encoding(inputs[key], kind, f"{role}: consumed {key}")
 
     width, height = doc["film"]["size"]
     cap, identity = settings["max_distance"], doc["identity"]
@@ -237,7 +263,7 @@ def check_consumed(consumed: dict, doc: dict, settings: dict, role: str) -> dict
         "steps_per_ray": f"i:{settings['steps']}",
         "step_length": f32_bits(settings["step_length"]), "min_step_length": f32_bits(settings["min_step"]),
         "max_step_length": f32_bits(settings["max_step"]), "use_integrated_field": "b:true",
-        "field_grid": "b:false", "film_stride": "i:1", "film_width": f"i:{width}", "film_height": f"i:{height}",
+        "has_field_sources": "b:true", "film_stride": "i:1", "film_width": f"i:{width}", "film_height": f"i:{height}",
         "field_source_content_sha256": "s:" + identity["field_digest"],
         "boundary_content_sha256": "s:" + identity["frozen_boundary_content_sha256"],
         "boundary_execution_sha256": "s:" + identity["boundary_execution_authority_sha256"],
@@ -245,37 +271,52 @@ def check_consumed(consumed: dict, doc: dict, settings: dict, role: str) -> dict
     }
     for key, expected in wanted.items():
         require(inputs[key] == expected, f"{role}: consumed {key}={inputs[key]} but the preregistration needs {expected}")
-    budget = int(inputs["effective_loop_budget"][2:])
-    require(budget >= 1 and (inputs["emit_every_metric_step"] == "b:true" or budget == settings["steps"]),
-            f"{role}: consumed effective_loop_budget={budget} does not follow from steps={settings['steps']}")
+    require(inputs["active_transport_model"][2:] in TRANSPORT_MODELS, f"{role}: unknown transport model")
+    require(inputs["metric_steering_law"][2:] in STEERING_LAWS, f"{role}: unknown metric steering law")
+    require(inputs["curvature_grid_sha256"] == "s:none" or SHA256_HEX.fullmatch(inputs["curvature_grid_sha256"][2:]),
+            f"{role}: curvature grid identity is not a SHA-256")
+    emit, budget = resolve_budget(inputs)
+    require(inputs["emit_every_metric_step"] == ("b:true" if emit else "b:false")
+            and inputs["effective_loop_budget"] == f"i:{budget}",
+            f"{role}: integrator branch, emission flag and effective loop budget contradict each other: the engine's "
+            f"resolver gives emit={emit}, budget={budget}")
+    for key, expected in SUPPORTED.items():
+        require(inputs[key] == expected,
+                f"{role}: unsupported branch or active override: consumed {key}={inputs[key]}, pilot needs {expected}")
     return inputs
 
 
-def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dict:
+def check_encoding(value, kind: str, what: str) -> None:
+    """One canonical spelling per type, as FormalConsumedTransportV1 writes it."""
+    require(isinstance(value, str) and value.startswith(kind + ":"), f"{what} is mistyped")
+    text = value[len(kind) + 1:]
+    if kind == "b":
+        require(text in ("true", "false"), f"{what} is not a boolean: {value}")
+    elif kind == "i":
+        require(re.fullmatch(r"0|-?[1-9][0-9]*", text) is not None, f"{what} is not a canonical integer: {value}")
+    elif kind == "f32":
+        require(re.fullmatch(r"[0-9a-f]{8}", text) is not None and math.isfinite(as_float(int(text, 16))),
+                f"{what} is not a finite binary32: {value}")
+    else:
+        require(text != "", f"{what} is empty")
+
+
+def resolve_budget(inputs: dict) -> tuple[bool, int]:
+    """RayBeamRenderer.ResolveIntegrationBudget with GetMetricAdaptiveStepMultiplier."""
+    number = lambda key: int(inputs[key][2:])
+    emit = inputs["use_integrated_field"] == "b:true" and inputs["active_transport_model"] == "s:Metric_NullGeodesic"
+    steps = number("steps_per_ray")
+    if not emit:
+        return emit, steps
+    return emit, max(1, steps * (1 << min(max(number("metric_max_subdivisions"), 0), 5)))
+
+
+def verify_acquisition(staged: dict, stage: Path, root: str, doc: dict, settings: dict, sha: str, index: int,
+                       execution_id: str, command, child: dict, verify=verify_capture) -> dict:
+    """Everything one run's evidence must satisfy. The runner calls it before publishing COMPLETE and the comparator
+    calls it again. Passing says the acquisition is complete and coherent, not that the pilot's contrast holds."""
     run, role = doc["runs"][index], contract.ROLES[index]
-    run_dir = root / run["run_id"]
-    files = snapshot(run_dir)
-    stage = run_dir / role
-    staged = {name[len(role) + 1:]: data for name, data in files.items() if name.startswith(role + "/")}
-
-    # Failure evidence takes precedence over anything that claims completion.
-    require(not any(Path(name).name.startswith("FAILED") for name in files), f"{role}: run is marked failed")
-    require(staged.get("exit_code.txt", b"").strip() == b"0", f"{role}: no observed zero exit status")
-    require(completion.PENDING not in staged, f"{role}: completion publication was interrupted")
-    require(completion.RECORD in staged, f"{role}: no completion record")
-
-    entry = parse_json(files, "RUN.json")
-    require(isinstance(entry, dict) and set(entry) == {"run_id", "prereg_sha256", "role", "order_index",
-                                                       "execution_id"}
-            and entry["run_id"] == run["run_id"] and entry["prereg_sha256"] == sha and entry["role"] == role
-            and type(entry["order_index"]) is int and entry["order_index"] == index
-            and isinstance(entry["execution_id"], str) and completion.EXECUTION_ID.fullmatch(entry["execution_id"]),
-            f"{role}: run record does not match its preregistered position")
-    execution_id = entry["execution_id"]
-    command = completion.check_command(parse_json(staged, "command.json"), stage, str(root), doc, run, sha,
-                                       execution_id)
-    child = completion.check_record(parse_json(staged, completion.RECORD), doc, sha, run, index, execution_id,
-                                    command, completion.artifact_hashes(staged))
+    command = completion.check_command(command, stage, root, doc, run, sha, execution_id)
 
     with tempfile.TemporaryDirectory(prefix="doe_r1b_verify_") as private:
         copy = Path(private) / "rung"
@@ -283,11 +324,11 @@ def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dic
             (copy / name).parent.mkdir(parents=True, exist_ok=True)
             (copy / name).write_bytes(data)
         try:
-            meta = verify_rung(copy / "cap")
+            meta = verify(copy / "cap")
         except Exception as exc:
             raise Invalid(f"{role}: capture verification failed: {exc}") from exc
 
-    binding = {"root": str(root), "run_id": run["run_id"], "prereg_sha256": sha, "cell_id": role, "replicate_id": role}
+    binding = {"root": root, "run_id": run["run_id"], "prereg_sha256": sha, "cell_id": role, "replicate_id": role}
     require(meta["campaign_binding"] == binding and meta.get("label") == role,
             f"{role}: capture is bound to a different run")
     completion.check_capture_binding(meta, command, execution_id, child)
@@ -325,18 +366,27 @@ def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dic
     require(manifest.get("recorder", {}).get("enabled") is True, f"{role}: recorder was not enabled")
     check_settings(meta, settings[role], doc["film"]["resolution_scale"], role)
 
+    formal = meta["formal"]
+    frames = formal.get("process_frames")
+    require(type(frames) is int and 0 <= frames <= doc["resources"]["max_engine_frames"],
+            f"{role}: frame ceiling exceeded")
+
     # Sealed consumed inputs and raw terminal reasons of the same acquisition.
     require(meta.get("formal_evidence") == "ok", f"{role}: sealed acquisition evidence was not exported")
-    evidence = parse_json(staged, "cap/formal_evidence/manifest.json")
-    formal = meta["formal"]
-    require(evidence.get("schema") == EVIDENCE_SCHEMA, f"{role}: wrong acquisition evidence schema")
+    prefix = "cap/formal_evidence/"
+    present = {name[len(prefix):] for name in staged if name.startswith(prefix)}
+    require(present == EVIDENCE_FILES, f"{role}: acquisition evidence files missing or unexpected: "
+                                       f"missing={sorted(EVIDENCE_FILES - present)} extra={sorted(present - EVIDENCE_FILES)}")
+    evidence = parse_json(staged, prefix + "manifest.json")
+    require(isinstance(evidence, dict) and set(evidence) == EVIDENCE_KEYS and evidence["schema"] == EVIDENCE_SCHEMA,
+            f"{role}: wrong acquisition evidence schema")
     for key, wanted in (("capture_generation", formal["generation"]), ("total_pixels", width * height),
                         ("formal_policy_sha256", formal["formal_policy_sha256"]),
                         ("canonical_query_dataset_sha256", formal["query_dataset_sha256"])):
-        require(type(evidence.get(key)) is type(wanted) and evidence[key] == wanted,
+        require(type(evidence[key]) is type(wanted) and evidence[key] == wanted,
                 f"{role}: acquisition evidence {key} belongs to another acquisition")
-    inputs = check_consumed(evidence.get("consumed"), doc, settings[role], role)
-    artifacts = evidence.get("artifacts")
+    inputs = check_consumed(evidence["consumed"], doc, settings[role], role)
+    artifacts = evidence["artifacts"]
     require(isinstance(artifacts, dict) and set(artifacts) == {name for name, _ in EVIDENCE_PLANES},
             f"{role}: acquisition evidence plane set mismatch")
 
@@ -347,7 +397,7 @@ def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dic
         relative = "/".join(part for part in ("cap", directory, name) if part)
         planes[name] = parse_plane({name: staged.get(relative)}, name, code, count)
     for name, code in EVIDENCE_PLANES:
-        data = staged.get(f"cap/formal_evidence/{name}", b"")
+        data = staged[prefix + name]
         require(artifacts[name] == {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()},
                 f"{role}: acquisition evidence hash mismatch: {name}")
         planes[name] = parse_plane({name: data}, name, code, pixels)
@@ -366,9 +416,41 @@ def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dic
     bad = sum(1 for v in progress if not (v >= 0.0 and v <= contract.float32(cap) + BEYOND_CAP_TOLERANCE))
     require(bad == 0, f"{role}: {bad} pixels have non-finite, negative or beyond-cap progress")
     budget = int(inputs["effective_loop_budget"][2:])
+    check_domains(planes, progress, settings[role]["steps"], role)
     check_terminals(planes, progress, cap, budget, role)
-    return {"role": role, "budget": budget, "meta": meta, "planes": planes, "progress": progress, "inputs": inputs, "child": child,
-            "execution_id": execution_id, "bytes": sum(len(data) for data in files.values())}
+    return {"role": role, "meta": meta, "planes": planes, "progress": progress, "inputs": inputs, "child": child,
+            "budget": budget, "execution_id": execution_id}
+
+
+def load_run(root: Path, doc: dict, settings: dict, sha: str, index: int) -> dict:
+    run, role = doc["runs"][index], contract.ROLES[index]
+    run_dir = root / run["run_id"]
+    files = snapshot(run_dir)
+    stage = run_dir / role
+    staged = {name[len(role) + 1:]: data for name, data in files.items() if name.startswith(role + "/")}
+
+    # Failure evidence takes precedence over anything that claims completion.
+    require(not any(Path(name).name.startswith("FAILED") for name in files), f"{role}: run is marked failed")
+    require(staged.get("exit_code.txt", b"").strip() == b"0", f"{role}: no observed zero exit status")
+    require(completion.PENDING not in staged, f"{role}: completion publication was interrupted")
+    require(completion.RECORD in staged, f"{role}: no completion record")
+
+    entry = parse_json(files, "RUN.json")
+    require(isinstance(entry, dict) and set(entry) == {"run_id", "prereg_sha256", "role", "order_index",
+                                                       "execution_id"}
+            and entry["run_id"] == run["run_id"] and entry["prereg_sha256"] == sha and entry["role"] == role
+            and type(entry["order_index"]) is int and entry["order_index"] == index
+            and isinstance(entry["execution_id"], str) and completion.EXECUTION_ID.fullmatch(entry["execution_id"]),
+            f"{role}: run record does not match its preregistered position")
+    execution_id = entry["execution_id"]
+    command = completion.check_command(parse_json(staged, "command.json"), stage, str(root), doc, run, sha,
+                                       execution_id)
+    child = completion.check_record(parse_json(staged, completion.RECORD), doc, sha, run, index, execution_id,
+                                    command, completion.artifact_hashes(staged))
+    result = verify_acquisition(staged, stage, str(root), doc, settings, sha, index, execution_id, command, child,
+                                verify=verify_rung)
+    result["bytes"] = sum(len(data) for data in files.values())
+    return result
 
 
 def check_terminals(planes: dict, progress: list[float], cap: float, budget: int, role: str) -> None:
@@ -396,7 +478,58 @@ def check_terminals(planes: dict, progress: list[float], cap: float, budget: int
             broken["budget termination incompatible with steps or progress"] += 1
         if planes["transport_disposition.bin"][i] != classify(flags, contacts, termination, questions):
             broken["disposition contradicts the raw terminal record"] += 1
+        # GrinFilmCamera.ClassifyCathedralProbeOutcome, restricted to the terminations admitted above.
+        numerical = bool(flags & NUMERICAL_FAILURE_FLAG)
+        allowed = ((OUTCOME_NUMERICAL,) if numerical else
+                   {ABSORBED: (OUTCOME_ABSORBED,), MAX_DISTANCE: (OUTCOME_HIT, OUTCOME_BACKGROUND),
+                    MAX_STEPS: (OUTCOME_BUDGET,), CAPACITY: (OUTCOME_HIT, OUTCOME_BACKGROUND, OUTCOME_BUDGET)}[termination])
+        if planes["outcomes.bin"][i] not in allowed:
+            broken["outcome contradicts the raw terminal record"] += 1
+        if planes["effort_valid.bin"][i] != (0 if numerical else 1):
+            broken["effort-valid byte is not the engine's no-numerical-failure flag"] += 1
     require(not broken, f"{role}: contradictory terminal evidence: {dict(broken)}")
+
+
+def check_domains(planes: dict, progress: list[float], steps_per_ray: int, role: str) -> None:
+    """Every required plane holds only values the engine can write, consistent with its neighbours."""
+    broken = Counter()
+    positions = planes["film_hit_position_f32x3.bin"]
+    for i, value in enumerate(progress):
+        steps = planes["steps_integrated.bin"][i]
+        if planes["outcomes.bin"][i] not in (OUTCOME_HIT, OUTCOME_BACKGROUND, OUTCOME_BUDGET, OUTCOME_ABSORBED,
+                                             OUTCOME_NUMERICAL):
+            broken["invalid outcome value"] += 1
+        if planes["effort_valid.bin"][i] not in (0, 1):
+            broken["invalid effort-valid value"] += 1
+        if planes["final_step_counts.bin"][i] != steps:
+            broken["final step count differs from integrated steps"] += 1
+        if planes["policy_max_steps.bin"][i] != steps_per_ray + 1:
+            broken["policy step limit is not steps + 1"] += 1
+        for name in ("queried_chord_bits.bin", "max_unqueried_gap_bits.bin"):
+            length = as_float(planes[name][i])
+            if not (math.isfinite(length) and 0.0 <= length <= value):
+                broken[f"{name} outside 0..progress"] += 1
+        first = planes["first_contact_step.bin"][i]
+        remaps = planes["remaps_before_first_contact.bin"][i]
+        if planes["contact_counts.bin"][i] == 0:
+            if first != CONTACT_NOT_APPLICABLE or remaps != CONTACT_NOT_APPLICABLE:
+                broken["contact detail without a contact"] += 1
+        elif not (0 <= first <= steps and remaps >= 0):
+            broken["contact detail outside the recorded path"] += 1
+        target = planes["film_hit_target.bin"][i]
+        point = [as_float(bits) for bits in positions[3 * i:3 * i + 3]]
+        if target not in HIT_TARGETS:
+            broken["invalid hit-target code"] += 1
+        elif not (all(map(math.isnan, point)) if target == NO_HIT else all(map(math.isfinite, point))):
+            broken["hit position contradicts the hit-target code"] += 1
+    require(not broken, f"{role}: impossible plane values: {dict(broken)}")
+
+
+def final_iteration(run: dict, i: int) -> bool:
+    """The loop runs for steps 1..budget+1. A range classification on the last one cannot be told from a ray the
+    budget would have stopped."""
+    return (run["planes"]["termination.bin"][i] == MAX_DISTANCE
+            and run["planes"]["steps_integrated.bin"][i] >= run["budget"] + 1)
 
 
 def summary(values: list[float]) -> dict:
@@ -470,7 +603,9 @@ def analyse(doc: dict, settings: dict, runs: dict) -> dict:
     stratum = [i for i in primary if a1["progress"][i] > short_cap + STRATUM_MARGIN
                and a2["progress"][i] > short_cap + STRATUM_MARGIN]
     # Cap-caused termination is read from the raw terminal reason, never inferred from where a ray ended.
-    engaged = [i for i in stratum if b["planes"]["termination.bin"][i] == MAX_DISTANCE]
+    reached = [i for i in stratum if b["planes"]["termination.bin"][i] == MAX_DISTANCE]
+    ambiguous = [i for i in reached if any(final_iteration(run, i) for run in (a1, b, a2))]
+    engaged = [i for i in reached if i not in set(ambiguous)]
 
     scientific = {name: sum(1 for x, y in zip(a1["planes"][name], a2["planes"][name]) if x != y)
                   for name in a1["planes"] if name not in AUXILIARY_PLANES}
@@ -481,14 +616,18 @@ def analyse(doc: dict, settings: dict, runs: dict) -> dict:
         cap, budget = settings[run["role"]]["max_distance"], run["budget"]
         threshold = range_threshold(cap)
         termination = run["planes"]["termination.bin"]
+        unambiguous = sum(1 for i, t in enumerate(termination) if t == MAX_DISTANCE and not final_iteration(run, i))
+        coincident = sum(1 for i in range(pixels) if final_iteration(run, i))
+        exhausted = sum(1 for t in termination if t == MAX_STEPS)
         cap_accounting[run["role"]] = {
+            "effective_loop_budget": budget,
             "reached_or_approached_cap": sum(1 for v in run["progress"] if v >= threshold),
-            "terminated_by_cap": sum(1 for t in termination if t == MAX_DISTANCE),
+            "range_termination_unambiguous": unambiguous,
+            "range_termination_on_final_iteration": coincident,
+            "raw_budget_exhaustion": exhausted,
+            "other_termination": pixels - unambiguous - coincident - exhausted,
             "range_exhausted_disposition": sum(1 for d in run["planes"]["transport_disposition.bin"] if d == RANGE),
-            "exhausted_step_budget": sum(1 for t in termination if t == MAX_STEPS),
             "exhausted_step_budget_on_primary": sum(1 for i in primary if termination[i] == MAX_STEPS),
-            "reached_cap_on_last_budget_step": sum(1 for i, t in enumerate(termination) if t == MAX_DISTANCE
-                                                   and run["planes"]["steps_integrated.bin"][i] >= budget + 1),
         }
     budget = {r: cap_accounting[r]["exhausted_step_budget_on_primary"] for r in contract.ROLES}
 
@@ -502,7 +641,9 @@ def analyse(doc: dict, settings: dict, runs: dict) -> dict:
         inconclusive.append("the primary analysis mask is empty")
     fraction = len(engaged) / len(primary) if primary else 0.0
     if len(engaged) < doc["analysis"]["min_engaged_pixels"] or fraction < doc["analysis"]["min_engaged_fraction"]:
-        inconclusive.append(f"insufficient cap engagement: {len(engaged)} pixels ({fraction:.6f} of the primary mask)")
+        inconclusive.append(f"insufficient cap engagement: {len(engaged)} pixels ({fraction:.6f} of the primary mask); "
+                            f"{len(ambiguous)} more are excluded because a range termination fell on the final budget "
+                            "iteration")
     if any(budget.values()):
         inconclusive.append(f"the step budget binds on the primary mask: {budget}")
     monotonicity = {}
@@ -523,6 +664,7 @@ def analyse(doc: dict, settings: dict, runs: dict) -> dict:
             "unique_excluded_by_class": {name: len(found) for name, found in sorted(by_class.items())},
             "excluded_occurrences_by_run": occurrences, "primary_pixels": len(primary),
             "cap_engagement_stratum": len(stratum), "engaged_pixels": len(engaged),
+            "engagement_excluded_final_iteration": len(ambiguous),
             "engaged_fraction_of_primary": fraction,
         },
         "cap_accounting": cap_accounting,
@@ -544,7 +686,8 @@ def analyse(doc: dict, settings: dict, runs: dict) -> dict:
     }
 
 
-def evaluate(root: Path, manifest_path: Path, sha: str) -> dict:
+def evaluate(root: Path, manifest_path: Path, sha: str, keep: dict | None = None) -> dict:
+    """`keep`, when given, receives the manifest and the verified runs this verdict was computed from."""
     result = {"schema": "xprimeray.doe-r1b.result.v1", "prereg_sha256": sha, "authority": "diagnostic-only",
               "replicates": "one B process; pixels are paired observations, not replicates"}
     try:
@@ -578,12 +721,12 @@ def evaluate(root: Path, manifest_path: Path, sha: str) -> dict:
         limits = doc["resources"]
         for run in runs.values():
             require(run["bytes"] <= limits["max_output_bytes_per_run"], f"{run['role']}: output ceiling exceeded")
-            frames = run["meta"]["formal"]["process_frames"]
-            require(type(frames) is int and frames <= limits["max_engine_frames"], f"{run['role']}: frame ceiling exceeded")
         require(sum(r["bytes"] for r in runs.values()) <= limits["max_output_bytes_total"],
                 "aggregate output ceiling exceeded")
 
         result.update(analyse(doc, settings, runs))
+        if keep is not None:
+            keep.update(doc=doc, runs=runs)
         result["identity"] = {
             "consumed_inputs": {r: runs[r]["inputs"] for r in contract.ROLES},
             "execution_ids": {r: runs[r]["execution_id"] for r in contract.ROLES},

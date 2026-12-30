@@ -20,9 +20,9 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 import pilot_contract as contract  # noqa: E402
+import compare  # noqa: E402
 import completion  # noqa: E402
 import campaign  # noqa: E402
-from verify_capture import verify_capture, verify_rung  # noqa: E402
 
 ACQUISITION_ENABLED = False
 WORKTREE = _HERE.parent.parent
@@ -35,8 +35,15 @@ FORBIDDEN_ENV = ("XPRIME_WORKTREE", "XPRIME_GODOT", "XPRIME_PYTHON", "XPRIME_EXP
                  "CORECLR_PROFILER", "CORECLR_PROFILER_PATH")
 
 
+# Prefixes the engine reads: build identity and launcher variables, pass-2 overrides, capture switches.
+FORBIDDEN_PREFIXES = ("XPRIMERAY_", "WORMHOLE_", "OVERSPACE_")
+FAILURE_SCHEMA = "xprimeray.doe-r1b.failure.v1"
+
+
 def check_environment(environ) -> None:
-    found = sorted(name for name in FORBIDDEN_ENV if name in {key.upper() for key in environ})
+    names = {key.upper() for key in environ}
+    found = sorted({name for name in FORBIDDEN_ENV if name in names}
+                   | {name for name in names if name.startswith(FORBIDDEN_PREFIXES)})
     if found:
         raise ValueError(f"unexpected environment overrides: {found}")
 
@@ -176,10 +183,16 @@ def launch(command: list[str], stage: Path, wall: int, ceiling: int) -> tuple[in
     return process.returncode, {"pid": process.pid, "started_unix": started, "finished_unix": time.time()}
 
 
-def write_sums(directory: Path) -> None:
-    files = sorted(p for p in directory.rglob("*") if p.is_file() and p.name != "SHA256SUMS.txt")
-    lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  ./{p.relative_to(directory).as_posix()}" for p in files]
-    (directory / "SHA256SUMS.txt").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+def write_sums(stage: Path, publishing: tuple[str, str] | None = None) -> dict:
+    """Checksum every stage file. `publishing` lists a pending file under the name it is about to be renamed to."""
+    names = {p.relative_to(stage).as_posix(): p for p in stage.rglob("*")
+             if p.is_file() and p.name != "SHA256SUMS.txt"}
+    if publishing:
+        pending, final = publishing
+        names[final] = names.pop(pending)
+    digests = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in sorted(names.items())}
+    (stage / "SHA256SUMS.txt").write_bytes("".join(f"{d}  {n}\n" for n, d in digests.items()).encode())
+    return digests
 
 
 def canonical_directory(path: Path) -> None:
@@ -195,7 +208,7 @@ def execute(manifest: Path, sha: str, root: str, godot: str, *, launcher=launch,
     check_environment(os.environ if environ is None else environ)
     if godot.lower().endswith("_console.exe"):
         raise ValueError("use the Godot executable itself: a console wrapper hides the capture's process identity")
-    doc, _ = contract.load_manifest(manifest, sha)
+    doc, settings = contract.load_manifest(manifest, sha)
     limits = doc["resources"]
     if worktrees is None:
         worktrees = campaign.registered_worktrees(WORKTREE)
@@ -242,28 +255,27 @@ def execute(manifest: Path, sha: str, root: str, godot: str, *, launcher=launch,
                     raise ValueError(f"capture process exited {code}")
                 canonical_directory(stage)
                 check_identity(identity(godot, doc), doc)
-                meta = verify_capture(stage / "cap", expected_commit=doc["expected"]["commit"],
-                                      expected_label=run["role"],
-                                      expected_source_fingerprint=doc["expected"]["source_fingerprint_sha256"],
-                                      expected_dll_sha256=doc["expected"]["dll_sha256"], expected_source_state="clean")
-                completion.check_capture_binding(meta, command, execution_id, child)
-                files = {p.relative_to(stage).as_posix(): p.read_bytes() for p in stage.rglob("*") if p.is_file()}
-                value = completion.record(doc, sha, run, index, execution_id, command, child,
-                                          completion.artifact_hashes(files))
+                files = compare.snapshot(stage)
+                compare.verify_acquisition(files, stage, real, doc, settings, sha, index, execution_id, command, child)
+                artifacts = completion.artifact_hashes(files)
+                value = completion.record(doc, sha, run, index, execution_id, command, child, artifacts)
                 pending = stage / completion.PENDING
-                pending.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-                os.replace(pending, stage / completion.RECORD)  # published only here, after exit 0 and verification
-                write_sums(stage)
-                verify_rung(stage / "cap")
-                size = tree_bytes(run_dir)  # includes the records just written
+                pending.write_bytes((json.dumps(value, indent=2, sort_keys=True) + "\n").encode())
+                digests = write_sums(stage, publishing=(completion.PENDING, completion.RECORD))
+                if {n: d for n, d in digests.items() if n != completion.RECORD} != artifacts:
+                    raise ValueError("stage files changed after they were verified")
+                size = tree_bytes(run_dir)
                 total += size
                 if size > limits["max_output_bytes_per_run"] or total > limits["max_output_bytes_total"]:
                     raise ValueError("output ceiling exceeded")
                 if free() < limits["min_free_bytes"]:
                     raise ValueError("free space fell below the preregistered minimum")
+                os.replace(pending, stage / completion.RECORD)  # the last step: nothing can fail after it
             except BaseException as exc:
                 (run_dir / "FAILED.json").write_text(json.dumps(
-                    {"role": run["role"], "reason": f"{type(exc).__name__}: {exc}"}) + "\n", encoding="utf-8")
+                    {"schema": FAILURE_SCHEMA, "run_id": run["run_id"], "role": run["role"],
+                     "execution_id": execution_id, "reason": f"{type(exc).__name__}: {exc}"}) + "\n",
+                    encoding="utf-8")
                 raise
         return real
     finally:

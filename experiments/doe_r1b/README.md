@@ -11,9 +11,9 @@ mask or resource ceiling is approved. The REACH-R1B seven-cell campaign validato
 |---|---|
 | `pilot_contract.py` | Manifest schema `xprimeray.doe-r1b.pilot.v1` and strict validator |
 | `run_pilot.py` | `validate`, `plan`, `run` (refuses while disabled) |
-| `completion.py` | Launch command, strict completion record `xprimeray.doe-r1b.completion.v1` and producer binding |
+| `completion.py` | Launch command, strict completion record `xprimeray.doe-r1b.completion.v2` and producer binding |
 | `compare.py` | Verification, paired comparison, verdict, `result.json` and `report.md` |
-| `cutsheet.py` | Optional A1 / B / A2 / abs(B-A1) image from verified planes |
+| `cutsheet.py` | Optional A1 / B / A2 / abs(B-A1) image with the verdict in the pixels, PNG comment and `.json` sidecar |
 | `test_doe_r1b.py` | Offline positive and adversarial tests (synthetic captures) |
 
 Offline tests: `python -I -B experiments/doe_r1b/test_doe_r1b.py`
@@ -59,28 +59,77 @@ JSON types are strict: a float setting is written `4.0`, not `4`.
 ### Consumed inputs (`xprimeray.formal-consumed-transport.v1`)
 
 `GrinFilmCamera` records them at the dispatch that uses them, for recorded Formal snapshot acquisitions only, and
-seals the record with the recorder snapshot. It holds `farForSim`, auto-range, every `RayBeamRenderer` setting
-pass 1 reads, the effective loop budget and integrator branch, collision and query cadence, the field, boundary and
-dispatch arguments, and whether any later dispatch differed. A1 and A2 must be equal in every key. B must differ in
-`far_for_sim` and `film_max_distance` only. A missing or unknown key is a refusal.
+seals the record with the recorder snapshot. Values are resolved values: the four settings pass 1 reads through
+process-wide, command-line-resolved caches are read through the same resolvers. Each value has one canonical
+encoding (`b:true|false`, `i:` decimal, `f32:` eight lower-case hex digits and finite, `s:` non-empty). A missing,
+unknown or mistyped key is a refusal. A1 and A2 must be equal in every key; B may differ in `far_for_sim` and
+`film_max_distance` only.
+
+Supported configuration, anything else INVALID: GRIN_Optical, no metric emission (so budget = `steps`), derivative-aware
+stepping off, no active derivative or metric override, metric comparison scalar 1, field grid off, insight plane
+off, field sources present. The budget is re-derived from the engine's resolver and compared.
+
+### Coverage matrix
+
+Frozen: preregistered and checked against the manifest. Derived: computed by the engine from other inputs. Mutable:
+engine state the manifest does not fix. Cached: resolved once per process. "A/B" says whether a value may differ
+between A1, B and A2 in an accepted run.
+
+| Input (keys) | Execution source | Kind | A/B | Active validation |
+|---|---|---|---|---|
+| `far_for_sim`, `film_max_distance`, `auto_range` | film camera values at dispatch | frozen | B only (horizon) | equal to the cap; auto-range false |
+| `steps_per_ray`, `step_length`, `min/max_step_length`, `use_integrated_field` | `RayBeamRenderer` after research-mode clamps | frozen | no | equal to manifest |
+| `active_transport_model`, `emit_every_metric_step`, `effective_loop_budget` | `ResolveIntegrationBudget` (also used by pass 1) | derived | no | enum, resolver re-derivation, supported set |
+| `metric_steering_law`, `override_metric_law` | `GetEffectiveMetricSteeringLaw` | cached (first caller's fallback) | no | enum, no override |
+| `metric_comparison_scalar`, `override_metric_scalar` | `ResolveMetricComparisonScalarOverride` | cached | no | exactly 1 |
+| `derivative_aware_stepping`, `override_derivative_step` | `IsDerivativeAwareSteppingEnabled` | cached | no | off, no override |
+| `derivative_minimum_active_steps`, `override_derivative_min_steps` | `ResolveDerivativeAwareMinimumActiveAcceptedSteps` | cached | no | no override |
+| other `derivative_*`, `metric_*`, `step_adapt_gain`, `low_curvature_*`, `radius_*`, `bend_scale`, `field_strength` | instance properties | mutable | no | A1 = B = A2 |
+| `collision_*`, `min_collision_every_n_steps`, `min_depth_for_error`, `screen_space_collision_cadence` | instance properties | mutable | no | A1 = B = A2 |
+| `field_grid`, `insight_plane`, `insight_epsilon` | dispatch arguments | frozen / mutable | no | grid and plane off |
+| `curvature_grid_sha256` | grid rebuilt each frame around the camera (segment radius bound) | derived | no | content digest or `none`, A1 = B = A2 |
+| `field_source_content_sha256`, `has_field_sources`, `boundary_*_sha256`, `boundary_ownership`, `field_center_*`, `beta`, `gamma` | frozen frame snapshot | frozen / mutable | no | digests equal the manifest |
+| `stop_on_hit`, `pass1_hit_test`, `probe_*`, `collision_mask`, `hit_from_inside`, `hit_back_faces`, `max_segments_per_ray` | dispatch arguments | mutable | no | A1 = B = A2 |
+| `film_width/height/stride`, `camera_pixels_per_radian`, `has_camera` | dispatch arguments | frozen / derived | no | size and stride equal the manifest |
+
+Not recorded in the consumed record:
+
+| Input | Why it cannot move the result, or what binds it instead |
+|---|---|
+| camera pose and basis, physics geometry | sealed disposition manifest, equal to the manifest identity |
+| scene, fixture and mode name strings; log warning counters | read for log text only |
+| command-line overrides | the launched command is compared whole; cached overrides are also recorded above |
+| environment | the runner refuses the named build variables and every `XPRIMERAY_`, `WORMHOLE_`, `OVERSPACE_` variable |
+| tile scheduling, HUD | ordering and display; not shown to be inert on a running engine |
+
+The matrix comes from reading the source (the pass-1 call graph), not from an execution trace.
 
 A selected pre-Formal cap that differs from the treatment is refused, even though the engine restores the canonical
 cap before Formal: the run did not set up the preregistered recipe.
 
 ### Completion record
 
-`COMPLETE.json` is written by rename only after exit status 0 and capture verification. A `FAILED` marker, a
-non-zero `exit_code.txt` or a leftover `COMPLETE.json.tmp` overrides it. It is not a signature: someone who can write
-the campaign root can forge a consistent run.
+`compare.verify_acquisition` is the one per-run check, called by the runner before publication and again by the
+comparator: capture verification, run/role/manifest/producer binding, sealed generation and policy, Formal evidence
+files, schema and hashes, consumed inputs, plane domains and cross-field rules. `COMPLETE.json` is renamed into place
+as the last write, only after it passes, the stage is unchanged since it was verified, and ceilings hold. Otherwise
+`FAILED.json` (`xprimeray.doe-r1b.failure.v1`) is written and the evidence stays.
+
+Three different statements: exit status 0 (the process ran), `COMPLETE` (the acquisition verified), and the
+comparator verdict (the scientific result, which may be INCONCLUSIVE for a complete acquisition). A `FAILED` marker,
+non-zero `exit_code.txt` or leftover `COMPLETE.json.tmp` overrides `COMPLETE`. The record is not a signature.
 
 ## Analysis and verdicts
 
 - **Primary mask:** all pixels, less any pixel whose disposition class in any run is set to `exclude`. Unique
   excluded pixels and per-run occurrences are reported separately.
-- **Cap accounting**, per run: reached or approached the cap; terminated by the cap (raw `MaxDistance`);
-  `NoContact_RangeExhausted` disposition; exhausted the step budget (raw `MaxSteps`, whatever the disposition).
+- **Cap accounting**, per run, disjoint: range termination before the final budget iteration; range termination on
+  the final iteration (step `budget + 1`); raw budget exhaustion; other. The engine classifies budget exhaustion
+  first, so a `MaxDistance` result on the final iteration cannot be told from a ray the budget would have stopped.
 - **Cap-engagement stratum:** primary pixels where both baselines progressed beyond the short cap. A pixel is
-  *engaged* only when B's raw termination is `MaxDistance`. Ending at the cap by absorption is not engagement.
+  *engaged* only when B's raw termination is `MaxDistance` and none of A1, B, A2 ended on range on the final
+  iteration. The excluded ones are counted as `engagement_excluded_final_iteration`. Ending at the cap by absorption
+  is not engagement. Raw budget exhaustion on the primary mask is INCONCLUSIVE.
 - **Direction:** B is lower than each baseline on every stratum pixel. Whole-mask "B longer than a baseline" is a
   **diagnostic only**: no prefix invariant is established for the effective transport recipe.
 - **Repeatability:** A1 and A2 scientific planes, raw terminal planes and query dataset hashes are exactly equal.
@@ -101,8 +150,11 @@ and are not wrong-object findings. Images are not measurements. Pixels are not r
 
 - The consumed-input record, the evidence export and the harness call are compiled and unit-tested, **never executed
   in Godot**.
-- The consumed-input list is maintained by hand. A test ties its key names to the comparator, not to every value
-  pass 1 reads; scene content read from the physics space is covered by the geometry and boundary identities only.
+- The consumed-input list is maintained by hand. Tests tie its key names and resolver calls to the source, not to
+  every value pass 1 reads.
+- The recorder reports absorbed rays as incomplete (status 4) in the 2026-12-07 full-size captures of this fixture
+  (88 to 9,980 pixels). The pilot refuses incomplete pixels, so such a run is INVALID; the `absorbed` class cannot be
+  reached until that is resolved. Not re-checked on the current engine.
 - The `identity` values must be known before the first run. Camera, geometry and boundary values appear in retained
   smoke captures; the field digest and module id need a separately authorised preflight on the built DLL.
 - The DLL on disk is checked and the loaded module reports its MVID. That does not prove the loaded bytes.
