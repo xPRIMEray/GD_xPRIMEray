@@ -98,7 +98,7 @@ def consumed_inputs(doc: dict, settings: dict) -> dict:
         "boundary_execution_sha256": "s:" + identity["boundary_execution_authority_sha256"],
         "boundary_ownership": "s:FrozenFormal", "active_transport_model": "s:GRIN_Optical",
         "metric_steering_law": "s:MetricLaw_CurrentEnvelope", "curvature_grid_sha256": "s:" + HX["geom"],
-        "metric_comparison_scalar": "f32:3f800000", "has_field_sources": "b:true",
+        "metric_comparison_scalar": "f32:3f800000", "has_field_sources": "b:true", "pass1_hit_test": "b:true",
     })
     return inputs
 
@@ -944,6 +944,14 @@ class QueryAndTerminalClosure(Pilot):
         self.verdict("INVALID", "more contacts than questions",
                      planes={"A2": {"transport_disposition.bin": [2] + [7] * (N - 1), "contact_counts.bin":
                                     [one[0]] + [0] * (N - 1), "question_count.bin": [1] + [10] * (N - 1)}})
+
+    def test_questions_while_hit_testing_is_off(self):
+        off = lambda m, d, e: e["consumed"]["inputs"].update(pass1_hit_test="b:false")
+        self.verdict("INVALID", "pass 1 had hit testing off", mutate=dict.fromkeys(contract.ROLES, off))
+
+    def test_positive_progress_neither_queried_nor_unqueried(self):
+        planes = self.all_rows(question_count=1, queried_chord_bits=0, max_unqueried_gap_bits=0)
+        self.verdict("INVALID", "neither queried nor unqueried", planes=planes)
 
     def terminal(self, result, role="B"):
         return result["terminal_semantics"][role]

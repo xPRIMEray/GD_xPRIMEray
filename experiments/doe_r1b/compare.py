@@ -555,6 +555,11 @@ def check_domains(planes: dict, progress: list[float], steps_per_ray: int, input
             broken["queried chord beside a whole-progress gap"] += 1
         if planes["raw_terminal_flags.bin"][i] & QUERY_FAILED_FLAG and questions < 1:
             broken["query failure without a question"] += 1
+        if inputs["pass1_hit_test"] == "b:false" and questions != 0:
+            broken["question although pass 1 had hit testing off"] += 1
+        # any queried length is covered, anything else is a gap: both cannot be zero over a positive path
+        if value > 0.0 and chord == 0 and gap == 0:
+            broken["positive progress neither queried nor unqueried"] += 1
         first = planes["first_contact_step.bin"][i]
         remaps = planes["remaps_before_first_contact.bin"][i]
         if contacts == 0:

@@ -144,6 +144,8 @@ Checked for every pixel of every run. Status must be 0 first; any other status i
 | `0 <= contacts <= questions` | the sealed replay counts at most one contact per recorded query (`SpatialKernelDualValidator`); questions equal queries (`CommitFormalProbeWorkUnit`, `QuestionsMatch`) |
 | no question: chord bits 0 and gap bits = progress bits | `FormalQueryCoverageV1.Measure` with no intervals |
 | progress above 0 and gap = progress: chord bits 0 | the same function: only an interval of zero length can follow such a gap |
+| `pass1_hit_test` false: no questions | pass 1 probes only when its hit-test argument is true |
+| progress above 0: chord and gap bits are not both 0 | `FormalQueryCoverageV1.Measure`: a covered length or an uncovered one |
 | chord and gap finite, in `0..progress` | `Measure` clamps; `TransportDispositionObservationMapV1` refuses otherwise |
 | query-failed flag: at least one question | `RecordProbeQueryFailed` follows the question; the observation map requires flag and event to agree |
 | with contacts: `2 <= first contact step <= steps - contacts + 1` | contacts fall on distinct querying steps |
